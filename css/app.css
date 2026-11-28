@@ -253,3 +253,5 @@
             .editorial-hero.is-returning h2 em::before { content: ' '; }
             .home-agenda-first { margin-top: 18px; }
         }
+        /* 휴대폰: 아래 메뉴에 '전체 메뉴'가 있으므로 위쪽 같은 버튼은 숨김 (QR·앱 설치는 그대로) */
+        @media (max-width: 767.98px) { .editorial-header-actions .editorial-menu-trigger { display: none; } }
