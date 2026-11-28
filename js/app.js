@@ -5858,6 +5858,41 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             const ok = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
             if (!ok) return;
             navigator.serviceWorker.register('sw.js').catch(err => console.warn('[교직백서] 오프라인 기능 등록 실패:', err));
+            watchForUpdates();
+        }
+        // 새 버전 알림: 앱을 다시 볼 때·15분마다 서버의 js/app.js 변경 표시(ETag·수정 시각)를 비교해, 바뀌었으면 아래에 새로고침 띠를 보여 줌
+        let updateMark = null, updateCheckedAt = 0, updateShown = false;
+        async function appFileMark() {
+            try {
+                const res = await fetch('js/app.js', { method: 'HEAD', cache: 'no-store' });
+                if (!res.ok) return null;
+                return res.headers.get('etag') || res.headers.get('last-modified') || null;
+            } catch (_) { return null; } // 오프라인이면 건너뜀
+        }
+        async function checkForUpdate() {
+            if (updateShown || Date.now() - updateCheckedAt < 5 * 60 * 1000) return;
+            updateCheckedAt = Date.now();
+            const mark = await appFileMark(); if (!mark) return;
+            if (updateMark === null) { updateMark = mark; return; }
+            if (mark !== updateMark) showUpdateBanner();
+        }
+        function watchForUpdates() {
+            appFileMark().then(m => { updateMark = m; updateCheckedAt = Date.now(); });
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+            setInterval(checkForUpdate, 15 * 60 * 1000);
+        }
+        function showUpdateBanner() {
+            if (updateShown || document.getElementById('update-banner')) return;
+            updateShown = true;
+            const bar = document.createElement('div');
+            bar.id = 'update-banner'; bar.className = 'update-banner'; bar.setAttribute('role', 'status');
+            bar.innerHTML = '<span>새 기능이 있어요</span><button type="button" data-act="reload" class="update-banner-go">새로고침</button><button type="button" data-act="later" class="update-banner-later" aria-label="나중에">나중에</button>';
+            bar.addEventListener('click', e => {
+                const act = e.target.closest('[data-act]')?.dataset.act;
+                if (act === 'reload') { if (router.current === 'tools-record' && typeof saveRecordDraftNow === 'function') saveRecordDraftNow(); location.reload(); }
+                else if (act === 'later') bar.remove();
+            });
+            document.body.appendChild(bar);
         }
 
         let menuTrigger = null;
