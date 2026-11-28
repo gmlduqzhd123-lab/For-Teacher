@@ -8,6 +8,21 @@
         const CHO_LIST = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
         function getChosung(str) { let r=""; for(let i=0; i<str.length; i++){ const c=str.charCodeAt(i)-44032; if(c>-1&&c<11172) r+=CHO_LIST[Math.floor(c/588)]; else r+=str.charAt(i); } return r; }
         function highlightText(text, query) { if(!query||!text) return escapeHTML(text); const sT=escapeHTML(text); const sQ=escapeHTML(query); try{ const r=new RegExp(`(${sQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'); return sT.replace(r, '<span class="bg-amber-200 dark:bg-amber-800 text-slate-900 dark:text-white px-0.5 rounded">$1</span>'); } catch(e){ return sT; } }
+        // 저장 상태 표시: 제목 옆 [data-save-badge="키,키"]에 마지막 저장 시각과 암호화 여부를 보여 줌
+        const savedAt = {};
+        function noteSaved(k) { savedAt[k] = Date.now(); refreshSaveBadges(); }
+        function saveBadgeHTML(keys) { return `<span class="save-badge" data-save-badge="${keys.join(',')}" aria-live="polite"></span>`; }
+        function refreshSaveBadges() {
+            document.querySelectorAll('[data-save-badge]').forEach(el => {
+                const keys = el.dataset.saveBadge.split(',');
+                const last = Math.max(0, ...keys.map(k => savedAt[k] || 0));
+                const locked = typeof Vault !== 'undefined' && Vault.state === 'unlocked' && keys.some(k => Vault.KEYS.includes(k));
+                const ago = !last ? '' : Date.now() - last < 60000 ? '방금' : `${Math.floor((Date.now() - last) / 60000)}분 전`;
+                const left = locked ? Math.max(1, Math.ceil((Vault.IDLE_MS - (Date.now() - (Vault.lastTouch || Date.now()))) / 60000)) : 0;
+                el.innerHTML = `${locked ? '<i class="fa-solid fa-lock" aria-hidden="true"></i> 암호화 저장' : '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> 이 기기에 저장'}${ago ? ` · ${ago}` : ''}${locked ? ` · ${left}분 뒤 자동 잠금` : ''}`;
+            });
+        }
+        setInterval(refreshSaveBadges, 30000);
         // 알림: 한 번에 하나만 (새 알림이 오면 앞의 것을 바로 바꿈). action = { label, run } 이면 버튼을 붙이고 5초 동안 보여 줌
         let toastTimer = null;
         function showToast(msg, type = 'success', action = null) {
@@ -86,7 +101,7 @@
                 return def;
             },
             set(k, v) {
-                if (typeof Vault !== 'undefined' && Vault && Vault.protects(k)) return Vault.set(k, v);
+                if (typeof Vault !== 'undefined' && Vault && Vault.protects(k)) { const ok = Vault.set(k, v); if (ok) noteSaved(k); return ok; }
                 try {
                     // A damaged current value is kept intact for recovery instead of being overwritten.
                     const raw = localStorage.getItem(this.PREFIX+k);
@@ -95,6 +110,7 @@
                     if (typeof serialized !== 'string') throw new Error('invalid');
                     localStorage.setItem(this.PREFIX+k, serialized);
                     this.error = null;
+                    noteSaved(k);
                     return true;
                 } catch (_) {
                     this.error = { key: k, kind: 'write-failed' };
@@ -1171,6 +1187,7 @@
                         case 'start': renderStartCourses(viewContainer); break;
                         default: this.current = 'home'; renderHome(viewContainer); break;
                     }
+                    refreshSaveBadges();
                 } catch (error) { this.renderError(error); }
             },
             renderError(error) {
@@ -4729,6 +4746,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             },
             touch() {
                 if (this.state !== 'unlocked') return;
+                this.lastTouch = Date.now();
                 clearTimeout(this.idleTimer);
                 this.idleTimer = setTimeout(() => this.lock('15분 동안 사용하지 않아 개인 기록을 잠갔습니다.'), this.IDLE_MS);
             },
@@ -5368,7 +5386,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">생기부 문장 도우미</h2><p class="text-sm text-slate-500 dark:text-slate-400">우리 반 학생별로 문장을 조합·저장하고, 나이스 바이트와 기재 금지어를 점검한 뒤 엑셀(CSV)로 한 번에 내보내세요.</p></div>
+                        <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">생기부 문장 도우미 ${saveBadgeHTML(['record_drafts'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">우리 반 학생별로 문장을 조합·저장하고, 나이스 바이트와 기재 금지어를 점검한 뒤 엑셀(CSV)로 한 번에 내보내세요.</p></div>
                         <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="exportRecordsCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow"><i class="fa-solid fa-file-csv mr-1"></i>학급 전체 엑셀(CSV) 내보내기</button>
                             <button type="button" onclick="openRecordAudit()" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-200 text-xs font-bold"><i class="fa-solid fa-list-check mr-1"></i>반 전체 마감 점검</button>
@@ -5674,7 +5692,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             const sorted = [...all].sort((a, b) => (a.received - b.received) || (attendanceDue(a) - attendanceDue(b)));
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
-                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">출결 증빙 체크</h2><p class="text-sm text-slate-500 dark:text-slate-400">결석 종류를 고르면 받아야 할 서류와 마감을 알려 주고, 받았는지 체크해 학기말 누락을 막아요.</p></div>
+                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">출결 증빙 체크 ${saveBadgeHTML(['attendance_evidence'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">결석 종류를 고르면 받아야 할 서류와 마감을 알려 주고, 받았는지 체크해 학기말 누락을 막아요.</p></div>
                     <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
                         <b><i class="fa-solid fa-lock"></i> 개인정보 안내</b> — 학생 이름과 결석 기록은 서버로 보내지 않고 <b>이 기기에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 암호화되어 있어요.' : `<button type="button" onclick="router.navigate('mybox', 'vault')" class="font-bold underline">나의 교직함 › 개인 기록 잠금</button>을 켜면 비밀번호로 암호화돼요.`} 서류 마감(결석 후 며칠 이내)은 일반적인 기준이며 <b>학교 학업성적관리규정</b>을 따르세요. 공식 출결 처리는 나이스에서 합니다.
                     </div>
@@ -5747,7 +5765,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             const sopt = counselScheduleOpts();
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
-                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">상담 기록장</h2><p class="text-sm text-slate-500 dark:text-slate-400">학부모·학생 상담 내용을 기록하고, 상담주간 일정표를 만들어요.</p></div>
+                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">상담 기록장 ${saveBadgeHTML(['counsel_records', 'counsel_schedule_opts'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">학부모·학생 상담 내용을 기록하고, 상담주간 일정표를 만들어요.</p></div>
                     <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
                         <b><i class="fa-solid fa-lock"></i> 개인정보 안내</b> — 상담 기록은 서버로 전송되지 않고 <b>이 기기의 이 브라우저에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 비밀번호 암호화되어 있어요. ' : `비밀번호로 잠가 두려면 <button type="button" onclick="router.navigate('mybox', 'vault')" class="underline font-bold">나의 교직함 › 개인 기록 잠금</button>을 켜세요. `}공용 PC에서는 쓰지 마시고, 기기를 바꿀 때는 아래 '암호화 백업'으로 옮기세요. 민감한 내용은 학교 공식 상담 기록(나이스 등) 지침을 우선 따르세요.
                     </div>
