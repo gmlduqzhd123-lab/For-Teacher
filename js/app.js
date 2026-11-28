@@ -1196,8 +1196,43 @@
             Storage.set('recent_searches', [q, ...recents].slice(0, 20));
         }
 
-        let homeDockTab = 'class';
+        let homeDockTab = null; // 처음엔 고른 역할에 맞춘 탭, 이후엔 마지막으로 누른 탭
         function switchHomeDock(tab) { homeDockTab = tab; renderHome(document.getElementById('app-view')); }
+        // 첫 방문 역할 선택: 고르면 홈 도구 탭·시작 코스를 맞추고 3단계 사용법을 보여 줌 (settings.role, settings.onboarded)
+        const ONBOARD_ROLES = [
+            { id: 'newbie', label: '신규 교사', dock: 'monthly' },
+            { id: 'homeroom', label: '담임', dock: 'class' },
+            { id: 'transfer', label: '새 학교 전입', dock: 'monthly' },
+            { id: 'manager', label: '부장·업무담당', dock: 'admin' }
+        ];
+        function chooseOnboardRole(id) {
+            const role = ONBOARD_ROLES.find(r => r.id === id); if (!role) return;
+            const st = startCourseState(); st.active = id; Storage.set('start_courses', st);
+            const cur = getSettings(); Storage.set('settings', { ...cur, role: id });
+            homeDockTab = role.dock;
+            renderHome(document.getElementById('app-view'));
+            document.getElementById('home-onboard')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+        function dismissOnboard() { saveSetting('onboarded', '1'); renderHome(document.getElementById('app-view')); }
+        function onboardHTML(s) {
+            if (s.onboarded) return '';
+            const role = ONBOARD_ROLES.find(r => r.id === s.role);
+            const course = role && START_COURSES.find(c => c.id === role.id);
+            return `
+                    <section id="home-onboard" class="mt-5 p-4 rounded-2xl border border-blue-200 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-900/20 space-y-3" aria-label="처음 쓰는 분 안내">
+                        ${role ? `
+                        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHTML(role.label)} 선생님께 맞췄어요</h3><button type="button" onclick="dismissOnboard()" class="shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">다 봤어요</button></div>
+                        <ol class="grid gap-2 sm:grid-cols-3 text-xs text-slate-700 dark:text-slate-200">
+                            <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">① 일상어로 검색</b>"학생이 다쳤어요", "물건 살 때"처럼 물어보세요.</li>
+                            <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">② 이번 주 할 일 체크</b>이 달 업무와 마감이 홈에 모여요.</li>
+                            <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">③ 시작 코스 따라가기</b>${course ? `'${escapeHTML(course.label)}' 코스를 골라 두었어요.` : '역할별 코스를 순서대로 열어 보세요.'}</li>
+                        </ol>
+                        <div class="flex flex-wrap gap-2"><button type="button" onclick="router.navigate('start', '${role.id}')" class="min-h-[40px] px-4 rounded-xl bg-blue-700 text-white text-xs font-bold">시작 코스 열기</button><button type="button" onclick="openSetupWizard()" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold">우리 반 정보 넣기</button></div>` : `
+                        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">처음 오셨나요? 지금 상황을 골라 주세요</h3><button type="button" onclick="dismissOnboard()" class="shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">괜찮아요</button></div>
+                        <div class="flex flex-wrap gap-2">${ONBOARD_ROLES.map(r => `<button type="button" onclick="chooseOnboardRole('${r.id}')" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-sm font-bold text-blue-800 dark:text-blue-200">${r.label}</button>`).join('')}</div>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">고르면 홈 도구와 시작 코스를 맞춰 드려요. 나중에 역할별 시작 코스에서 바꿀 수 있어요.</p>`}
+                    </section>`;
+        }
         function getActiveSituationRun() {
             const candidates = SITUATIONS.map(sit => {
                 const pr = situationProgress(sit);
@@ -1252,6 +1287,7 @@
                 const t = DB.find(d => d.id === id);
                 return t ? { icon: 'fa-thumbtack text-amber-500', title: t.keyword, sub: t.simple, action: `openDetail(${t.id})` } : null;
             }).filter(Boolean).slice(0, 5);
+            if (!homeDockTab) homeDockTab = (ONBOARD_ROLES.find(r => r.id === s.role) || {}).dock || 'class';
             const dockItems = homeDockTab === 'class' ? classDockItems : homeDockTab === 'admin' ? adminDockItems : homeDockTab === 'monthly' ? monthlyBriefItems : pinnedDockItems;
             const dockCaption = homeDockTab === 'class'
                 ? '전자칠판·TV에 바로 띄우는 수업 진행 도구'
@@ -1302,6 +1338,7 @@ ${weeklyAgendaHTML()}
                             </div>
                         </div>
                     </section>
+                    ${onboardHTML(s)}
                     ${agendaFirst ? agendaSection : ''}
 
                     ${hasSetup ? `<div class="mt-6 p-4 rounded-2xl border border-slate-200/90 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
