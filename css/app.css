@@ -245,3 +245,11 @@
         .update-banner-go { background: #fff; color: var(--paper-deep); }
         .update-banner-later { background: transparent; color: #fff; text-decoration: underline; }
         @media (min-width: 768px) { .update-banner { bottom: 24px; } }
+        /* 두 번째 방문부터 휴대폰 홈: 큰 문구를 한 줄로, 이번 주 할 일을 검색 아래로 */
+        @media (max-width: 767.98px) {
+            .editorial-hero.is-returning { padding-top: 10px; gap: 10px; }
+            .editorial-hero.is-returning h2 { font-size: 17px; line-height: 1.4; }
+            .editorial-hero.is-returning h2 br { display: none; }
+            .editorial-hero.is-returning h2 em::before { content: ' '; }
+            .home-agenda-first { margin-top: 18px; }
+        }

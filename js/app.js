@@ -1267,9 +1267,16 @@
                 ['mybox', '나의 교직함 · 백업', '즐겨찾기와 통합 암호화 백업'],
                 ...(!hasSetup ? [['start', '역할별 시작 코스', '처음 맡은 역할에 맞춰 둘러보기']] : [])
             ];
+            // 두 번째 방문부터 휴대폰 홈: 큰 문구를 줄이고 '이번 주 할 일'을 검색 바로 아래로
+            const returning = homeVisitCount() >= 2;
+            const agendaFirst = returning && narrowScreen();
+            const agendaSection = `<section aria-label="이번 주 할 일"${agendaFirst ? ' class="home-agenda-first"' : ''}>
+                            <div class="editorial-section-head"><h3>이번 주 할 일</h3><button type="button" onclick="router.navigate('year')">교사의 1년 →</button></div>
+${weeklyAgendaHTML()}
+                        </section>`;
             container.innerHTML = `
                 <div class="editorial-home animate-fade-in">
-                    <section class="editorial-hero" aria-label="교직 업무 검색">
+                    <section class="editorial-hero${returning ? ' is-returning' : ''}" aria-label="교직 업무 검색">
                         <div>
                             <h2>필요한 근거는 빠르게,<br><em>오늘 할 일은 분명하게</em></h2>
                         </div>
@@ -1295,6 +1302,7 @@
                             </div>
                         </div>
                     </section>
+                    ${agendaFirst ? agendaSection : ''}
 
                     ${hasSetup ? `<div class="mt-6 p-4 rounded-2xl border border-slate-200/90 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
                             <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
@@ -1345,10 +1353,7 @@
                                 ${shortcuts.map(([route, title, desc]) => `<button type="button" class="editorial-shortcut" onclick="router.navigate('${route}')"><strong>${title}</strong><small>${desc}</small></button>`).join('')}
                             </div>
                         </section>
-                        <section aria-label="이번 주 할 일">
-                            <div class="editorial-section-head"><h3>이번 주 할 일</h3><button type="button" onclick="router.navigate('year')">교사의 1년 →</button></div>
-${weeklyAgendaHTML()}
-                        </section>
+                        ${agendaFirst ? '' : agendaSection}
                     </div>
                     <div class="editorial-recent"><span>자주 찾는 주제</span>${['관외 전보', '학교폭력', '품의', '안전사고', '출석인정결석', '생기부'].map(kw => `<button type="button" data-kw="${escapeHTML(kw)}" onclick="router.navigate('search', this.dataset.kw)">${escapeHTML(kw)}</button>`).join('')}</div>
                 </div>
@@ -1357,6 +1362,14 @@ ${weeklyAgendaHTML()}
             startClock();
         }
 
+        // 앱을 연 횟수 (이 기기 화면 배치용 편의 값, 브라우저 탭을 새로 열 때마다 1 증가)
+        function homeVisitCount() {
+            try {
+                let n = Number(localStorage.getItem('gb1000_home_visits')) || 0;
+                if (!sessionStorage.getItem('gb1000_home_counted')) { n += 1; localStorage.setItem('gb1000_home_visits', String(n)); sessionStorage.setItem('gb1000_home_counted', '1'); }
+                return n;
+            } catch (_) { return 1; }
+        }
         function openFeaturedSituation() {
             const feature = SITUATIONS.find(s => s.title.includes('체험학습')) || SITUATIONS[0];
             router.navigate('situations');
