@@ -8,7 +8,43 @@
         const CHO_LIST = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
         function getChosung(str) { let r=""; for(let i=0; i<str.length; i++){ const c=str.charCodeAt(i)-44032; if(c>-1&&c<11172) r+=CHO_LIST[Math.floor(c/588)]; else r+=str.charAt(i); } return r; }
         function highlightText(text, query) { if(!query||!text) return escapeHTML(text); const sT=escapeHTML(text); const sQ=escapeHTML(query); try{ const r=new RegExp(`(${sQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'); return sT.replace(r, '<span class="bg-amber-200 dark:bg-amber-800 text-slate-900 dark:text-white px-0.5 rounded">$1</span>'); } catch(e){ return sT; } }
-        function showToast(msg, type='success') { const c=document.getElementById('toast-container'); if(!c)return; const t=document.createElement('div'); const bgs={success:'bg-slate-900 dark:bg-white text-white dark:text-slate-900', error:'bg-rose-600 text-white', info:'bg-blue-600 text-white'}; t.className=`${bgs[type]||bgs.success} px-4 py-3 rounded-2xl shadow-xl text-xs font-bold pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 flex items-center gap-2`; t.innerHTML=`<i class="fa-solid fa-${type==='error'?'circle-exclamation':'circle-check'}"></i> ${escapeHTML(msg)}`; c.appendChild(t); setTimeout(()=>t.classList.remove('translate-y-2','opacity-0'),10); setTimeout(()=>{t.classList.add('translate-y-2','opacity-0'); setTimeout(()=>t.remove(),300);},2500); }
+        // 저장 상태 표시: 제목 옆 [data-save-badge="키,키"]에 마지막 저장 시각과 암호화 여부를 보여 줌
+        const savedAt = {};
+        function noteSaved(k) { savedAt[k] = Date.now(); refreshSaveBadges(); }
+        function saveBadgeHTML(keys) { return `<span class="save-badge" data-save-badge="${keys.join(',')}" aria-live="polite"></span>`; }
+        function refreshSaveBadges() {
+            document.querySelectorAll('[data-save-badge]').forEach(el => {
+                const keys = el.dataset.saveBadge.split(',');
+                const last = Math.max(0, ...keys.map(k => savedAt[k] || 0));
+                const locked = typeof Vault !== 'undefined' && Vault.state === 'unlocked' && keys.some(k => Vault.KEYS.includes(k));
+                const ago = !last ? '' : Date.now() - last < 60000 ? '방금' : `${Math.floor((Date.now() - last) / 60000)}분 전`;
+                const left = locked ? Math.max(1, Math.ceil((Vault.IDLE_MS - (Date.now() - (Vault.lastTouch || Date.now()))) / 60000)) : 0;
+                el.innerHTML = `${locked ? '<i class="fa-solid fa-lock" aria-hidden="true"></i> 암호화 저장' : '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> 이 기기에 저장'}${ago ? ` · ${ago}` : ''}${locked ? ` · ${left}분 뒤 자동 잠금` : ''}`;
+            });
+        }
+        setInterval(refreshSaveBadges, 30000);
+        // 알림: 한 번에 하나만 (새 알림이 오면 앞의 것을 바로 바꿈). action = { label, run } 이면 버튼을 붙이고 5초 동안 보여 줌
+        let toastTimer = null;
+        function showToast(msg, type = 'success', action = null) {
+            const c = document.getElementById('toast-container'); if (!c) return;
+            clearTimeout(toastTimer); c.replaceChildren();
+            const t = document.createElement('div');
+            const bgs = { success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900', error: 'bg-rose-700 text-white', info: 'bg-blue-700 text-white' };
+            t.className = `${bgs[type] || bgs.success} max-w-full px-4 py-3 rounded-2xl shadow-xl text-xs font-bold pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 flex items-center gap-2`;
+            t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            t.innerHTML = `<i class="fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}" aria-hidden="true"></i> <span class="min-w-0">${escapeHTML(msg)}</span>`;
+            if (action) {
+                const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label;
+                b.className = 'ml-1 shrink-0 min-h-[32px] px-3 rounded-full bg-white text-slate-900 border border-slate-300';
+                b.addEventListener('click', () => { clearTimeout(toastTimer); t.remove(); action.run(); });
+                t.appendChild(b);
+            }
+            c.appendChild(t);
+            setTimeout(() => t.classList.remove('translate-y-2', 'opacity-0'), 10);
+            toastTimer = setTimeout(() => { t.classList.add('translate-y-2', 'opacity-0'); setTimeout(() => t.remove(), 300); }, action ? 5000 : 2500);
+        }
+        // 지우기 되돌리기: 바로 지우고 5초 동안 '되돌리기' (확인 창 대신)
+        function deleteWithUndo(msg, restore) { showToast(msg, 'info', { label: '되돌리기', run: () => { if (restore() !== false) showToast('되돌렸어요.'); } }); }
 
         // 클립보드 복사 (카카오톡 인앱 브라우저 등 Clipboard API가 막힌 환경용 대체 경로 포함)
         function copyText(text, msg = '클립보드에 복사되었습니다.') {
@@ -65,7 +101,7 @@
                 return def;
             },
             set(k, v) {
-                if (typeof Vault !== 'undefined' && Vault && Vault.protects(k)) return Vault.set(k, v);
+                if (typeof Vault !== 'undefined' && Vault && Vault.protects(k)) { const ok = Vault.set(k, v); if (ok && typeof noteSaved === 'function') noteSaved(k); return ok; }
                 try {
                     // A damaged current value is kept intact for recovery instead of being overwritten.
                     const raw = localStorage.getItem(this.PREFIX+k);
@@ -74,6 +110,7 @@
                     if (typeof serialized !== 'string') throw new Error('invalid');
                     localStorage.setItem(this.PREFIX+k, serialized);
                     this.error = null;
+                    if (typeof noteSaved === 'function') noteSaved(k);
                     return true;
                 } catch (_) {
                     this.error = { key: k, kind: 'write-failed' };
@@ -1067,7 +1104,7 @@
             return { view: params.get('view') || 'home', param };
         }
         function isModalOpen() { const m = document.getElementById('detail-modal'); return !!m && !m.classList.contains('hidden'); }
-        function scrollViewTop() { const v = document.getElementById('app-view'); if (v) v.scrollTop = 0; }
+        function scrollViewTop() { const v = document.getElementById('app-view'); if (v) v.scrollTo({ top: 0, behavior: 'instant' }); } // 화면 이동 때는 부드러운 스크롤 없이 바로 맨 위로
         function updateBookmarkBadge() { const badge = document.getElementById('bookmark-badge'); if (badge) badge.classList.toggle('hidden', Storage.get('bookmarks', []).length === 0); }
 
         const router = {
@@ -1150,6 +1187,7 @@
                         case 'start': renderStartCourses(viewContainer); break;
                         default: this.current = 'home'; renderHome(viewContainer); break;
                     }
+                    refreshSaveBadges();
                 } catch (error) { this.renderError(error); }
             },
             renderError(error) {
@@ -1196,8 +1234,43 @@
             Storage.set('recent_searches', [q, ...recents].slice(0, 20));
         }
 
-        let homeDockTab = 'class';
+        let homeDockTab = null; // 처음엔 고른 역할에 맞춘 탭, 이후엔 마지막으로 누른 탭
         function switchHomeDock(tab) { homeDockTab = tab; renderHome(document.getElementById('app-view')); }
+        // 첫 방문 역할 선택: 고르면 홈 도구 탭·시작 코스를 맞추고 3단계 사용법을 보여 줌 (settings.role, settings.onboarded)
+        const ONBOARD_ROLES = [
+            { id: 'newbie', label: '신규 교사', dock: 'monthly' },
+            { id: 'homeroom', label: '담임', dock: 'class' },
+            { id: 'transfer', label: '새 학교 전입', dock: 'monthly' },
+            { id: 'manager', label: '부장·업무담당', dock: 'admin' }
+        ];
+        function chooseOnboardRole(id) {
+            const role = ONBOARD_ROLES.find(r => r.id === id); if (!role) return;
+            const st = startCourseState(); st.active = id; Storage.set('start_courses', st);
+            const cur = getSettings(); Storage.set('settings', { ...cur, role: id });
+            homeDockTab = role.dock;
+            renderHome(document.getElementById('app-view'));
+            document.getElementById('home-onboard')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+        function dismissOnboard() { saveSetting('onboarded', '1'); renderHome(document.getElementById('app-view')); }
+        function onboardHTML(s) {
+            if (s.onboarded) return '';
+            const role = ONBOARD_ROLES.find(r => r.id === s.role);
+            const course = role && START_COURSES.find(c => c.id === role.id);
+            return `
+                    <section id="home-onboard" class="mt-5 p-4 rounded-2xl border border-blue-200 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-900/20 space-y-3" aria-label="처음 쓰는 분 안내">
+                        ${role ? `
+                        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHTML(role.label)} 선생님께 맞췄어요</h3><button type="button" onclick="dismissOnboard()" class="shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">다 봤어요</button></div>
+                        <ol class="grid gap-2 sm:grid-cols-3 text-xs text-slate-700 dark:text-slate-200">
+                            <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">① 일상어로 검색</b>"학생이 다쳤어요", "물건 살 때"처럼 물어보세요.</li>
+                            <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">② 이번 주 할 일 체크</b>이 달 업무와 마감이 홈에 모여요.</li>
+                            <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">③ 시작 코스 따라가기</b>${course ? `'${escapeHTML(course.label)}' 코스를 골라 두었어요.` : '역할별 코스를 순서대로 열어 보세요.'}</li>
+                        </ol>
+                        <div class="flex flex-wrap gap-2"><button type="button" onclick="router.navigate('start', '${role.id}')" class="min-h-[40px] px-4 rounded-xl bg-blue-700 text-white text-xs font-bold">시작 코스 열기</button><button type="button" onclick="openSetupWizard()" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold">우리 반 정보 넣기</button></div>` : `
+                        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">처음 오셨나요? 지금 상황을 골라 주세요</h3><button type="button" onclick="dismissOnboard()" class="shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">괜찮아요</button></div>
+                        <div class="flex flex-wrap gap-2">${ONBOARD_ROLES.map(r => `<button type="button" onclick="chooseOnboardRole('${r.id}')" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-sm font-bold text-blue-800 dark:text-blue-200">${r.label}</button>`).join('')}</div>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">고르면 홈 도구와 시작 코스를 맞춰 드려요. 나중에 역할별 시작 코스에서 바꿀 수 있어요.</p>`}
+                    </section>`;
+        }
         function getActiveSituationRun() {
             const candidates = SITUATIONS.map(sit => {
                 const pr = situationProgress(sit);
@@ -1252,6 +1325,7 @@
                 const t = DB.find(d => d.id === id);
                 return t ? { icon: 'fa-thumbtack text-amber-500', title: t.keyword, sub: t.simple, action: `openDetail(${t.id})` } : null;
             }).filter(Boolean).slice(0, 5);
+            if (!homeDockTab) homeDockTab = (ONBOARD_ROLES.find(r => r.id === s.role) || {}).dock || 'class';
             const dockItems = homeDockTab === 'class' ? classDockItems : homeDockTab === 'admin' ? adminDockItems : homeDockTab === 'monthly' ? monthlyBriefItems : pinnedDockItems;
             const dockCaption = homeDockTab === 'class'
                 ? '전자칠판·TV에 바로 띄우는 수업 진행 도구'
@@ -1267,9 +1341,16 @@
                 ['mybox', '나의 교직함 · 백업', '즐겨찾기와 통합 암호화 백업'],
                 ...(!hasSetup ? [['start', '역할별 시작 코스', '처음 맡은 역할에 맞춰 둘러보기']] : [])
             ];
+            // 두 번째 방문부터 휴대폰 홈: 큰 문구를 줄이고 '이번 주 할 일'을 검색 바로 아래로
+            const returning = homeVisitCount() >= 2;
+            const agendaFirst = returning && narrowScreen();
+            const agendaSection = `<section aria-label="이번 주 할 일"${agendaFirst ? ' class="home-agenda-first"' : ''}>
+                            <div class="editorial-section-head"><h3>이번 주 할 일</h3><button type="button" onclick="router.navigate('year')">교사의 1년 →</button></div>
+${weeklyAgendaHTML()}
+                        </section>`;
             container.innerHTML = `
                 <div class="editorial-home animate-fade-in">
-                    <section class="editorial-hero" aria-label="교직 업무 검색">
+                    <section class="editorial-hero${returning ? ' is-returning' : ''}" aria-label="교직 업무 검색">
                         <div>
                             <h2>필요한 근거는 빠르게,<br><em>오늘 할 일은 분명하게</em></h2>
                         </div>
@@ -1295,6 +1376,8 @@
                             </div>
                         </div>
                     </section>
+                    ${onboardHTML(s)}
+                    ${agendaFirst ? agendaSection : ''}
 
                     ${hasSetup ? `<div class="mt-6 p-4 rounded-2xl border border-slate-200/90 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
                             <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
@@ -1345,10 +1428,7 @@
                                 ${shortcuts.map(([route, title, desc]) => `<button type="button" class="editorial-shortcut" onclick="router.navigate('${route}')"><strong>${title}</strong><small>${desc}</small></button>`).join('')}
                             </div>
                         </section>
-                        <section aria-label="이번 주 할 일">
-                            <div class="editorial-section-head"><h3>이번 주 할 일</h3><button type="button" onclick="router.navigate('year')">교사의 1년 →</button></div>
-${weeklyAgendaHTML()}
-                        </section>
+                        ${agendaFirst ? '' : agendaSection}
                     </div>
                     <div class="editorial-recent"><span>자주 찾는 주제</span>${['관외 전보', '학교폭력', '품의', '안전사고', '출석인정결석', '생기부'].map(kw => `<button type="button" data-kw="${escapeHTML(kw)}" onclick="router.navigate('search', this.dataset.kw)">${escapeHTML(kw)}</button>`).join('')}</div>
                 </div>
@@ -1357,6 +1437,14 @@ ${weeklyAgendaHTML()}
             startClock();
         }
 
+        // 앱을 연 횟수 (이 기기 화면 배치용 편의 값, 브라우저 탭을 새로 열 때마다 1 증가)
+        function homeVisitCount() {
+            try {
+                let n = Number(localStorage.getItem('gb1000_home_visits')) || 0;
+                if (!sessionStorage.getItem('gb1000_home_counted')) { n += 1; localStorage.setItem('gb1000_home_visits', String(n)); sessionStorage.setItem('gb1000_home_counted', '1'); }
+                return n;
+            } catch (_) { return 1; }
+        }
         function openFeaturedSituation() {
             const feature = SITUATIONS.find(s => s.title.includes('체험학습')) || SITUATIONS[0];
             router.navigate('situations');
@@ -1673,9 +1761,10 @@ ${weeklyAgendaHTML()}
         }
         function deleteTpl() {
             if (!currentDocTemplate || !currentDocTemplate.custom) return;
-            if (!confirm(`'${currentDocTemplate.title}' 양식을 삭제할까요?`)) return;
-            if (!Storage.set('custom_templates', getCustomTemplates().filter(t => t.id !== currentDocTemplate.id))) return;
-            showToast('삭제했습니다.', 'info'); renderToolsDoc(document.getElementById('app-view'));
+            const before = getCustomTemplates(), title = currentDocTemplate.title;
+            if (!Storage.set('custom_templates', before.filter(t => t.id !== currentDocTemplate.id))) return;
+            renderToolsDoc(document.getElementById('app-view'));
+            deleteWithUndo(`'${title}' 양식을 지웠어요.`, () => { if (!Storage.set('custom_templates', before)) return false; if (router.current === 'tools-doc') renderToolsDoc(document.getElementById('app-view')); });
         }
 
 
@@ -2199,7 +2288,11 @@ ${weeklyAgendaHTML()}
 
         function toggleBoardTask(id) { const tasks = getBoardTasks(); if(tasks[id]) tasks[id].done = !tasks[id].done; Storage.set('board_tasks', tasks); renderBoardTasks(tasks); }
         function updateBoardTaskTitle(id, title) { const tasks = getBoardTasks(); if(tasks[id]) tasks[id].title = title; Storage.set('board_tasks', tasks); }
-        function deleteBoardTask(id) { const tasks = getBoardTasks(); delete tasks[id]; Storage.set('board_tasks', tasks); renderBoardTasks(tasks); }
+        function deleteBoardTask(id) {
+            const before = getBoardTasks(); const tasks = { ...before }; const title = String(tasks[id]?.title || '').trim();
+            delete tasks[id]; if (!Storage.set('board_tasks', tasks)) return; renderBoardTasks(tasks);
+            deleteWithUndo(title ? `'${title.slice(0, 20)}'을(를) 지웠어요.` : '할 일을 지웠어요.', () => { if (!Storage.set('board_tasks', before)) return false; renderBoardTasks(before); });
+        }
         function addBoardTask() {
             const tasks = getBoardTasks();
             tasks['t_' + Date.now()] = { title: '', done: false };
@@ -2291,9 +2384,11 @@ ${weeklyAgendaHTML()}
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
                         <span id="result-count" aria-live="polite">교직어 ${new Set(DB.map(item => canonicalTermId(item.id))).size}개</span>
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <details class="search-tools-menu relative"><summary class="search-tool cursor-pointer list-none">도구 ▾</summary><div class="search-tools-pop absolute right-0 z-20 mt-1 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex flex-col items-stretch gap-1.5 min-w-[160px]">
                             <button type="button" onclick="openCalcModal()" class="search-tool">출석·병가 계산기</button>
                             <button type="button" onclick="printTermCheatSheet('search')" class="whitespace-nowrap shrink-0 px-2.5 sm:px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-bold hover:bg-slate-200 transition" title="현재 목록을 A4 1장 요약표로 인쇄"><i class="fa-solid fa-print mr-1"></i>요약표 인쇄</button>
                             <button onclick="const c=curatedTerms(); openDetail(c[Math.floor(Math.random()*c.length)].id)" class="whitespace-nowrap shrink-0 px-2.5 sm:px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg font-bold transition"><i class="fa-solid fa-dice"></i> 랜덤</button>
+                            </div></details>
                             <select id="sort-select" aria-label="검색 결과 정렬" onchange="handleSearch()" class="whitespace-nowrap shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2 sm:px-2.5 py-1 focus:outline-none"><option value="accuracy">관련도순</option><option value="name">가나다순</option></select>
                         </div>
                     </div>
@@ -2319,6 +2414,13 @@ ${weeklyAgendaHTML()}
                 if (input?.isConnected) container.scrollTo({ top: savedResults.top, behavior: 'instant' });
             });
             container.addEventListener('scroll', rememberSearchAfterIdle, { passive: true });
+            // 휴대폰: 내려도 검색창이 위에 붙어 있고, 내려가면 예시 칩을 접어 공간 확보 (경계에서 깜빡이지 않게 여유를 둠)
+            const panel = container.querySelector('.editorial-search-panel');
+            if (panel) container.addEventListener('scroll', () => {
+                if (!panel.isConnected) return;
+                const y = container.scrollTop;
+                if (y > 160) panel.classList.add('search-stuck'); else if (y < 40) panel.classList.remove('search-stuck');
+            }, { passive: true });
         }
 
         function syncSearchFilters() {
@@ -2534,7 +2636,7 @@ ${weeklyAgendaHTML()}
                 const hasNote = !!getTermNote(item.id);
                 const topMetric = (item.metrics && item.metrics[0]) || '';
                 return `
-                <div onclick="openDetail(${item.id})" class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:border-blue-500 dark:hover:border-blue-500 transition cursor-pointer flex flex-col justify-between group">
+                <div onclick="openDetail(${item.id})" class="search-term-card bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:border-blue-500 dark:hover:border-blue-500 transition cursor-pointer flex flex-col justify-between group">
                     <div>
                         <div class="flex items-center justify-between gap-1.5 mb-2">
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -2545,9 +2647,9 @@ ${weeklyAgendaHTML()}
                         </div>
                         <h3 class="font-bold group-hover:text-blue-600 dark:group-hover:text-blue-400 mb-1 text-slate-800 dark:text-white">${highlightText(item.keyword, query)}</h3>
                         <p class="text-xs text-blue-600 dark:text-blue-400 mb-2">${highlightText(item.simple, query)}</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-2.5">${highlightText(item._shortDesc || item.description, query)}</p>
+                        <p class="st-desc text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-2.5">${highlightText(item._shortDesc || item.description, query)}</p>
                     </div>
-                    ${topMetric ? `<div class="pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400"><span class="truncate font-semibold">${escapeHTML(topMetric)}</span><span class="shrink-0 text-blue-600 dark:text-blue-400 font-bold">상세 →</span></div>` : ''}
+                    ${topMetric ? `<div class="st-foot pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400"><span class="truncate font-semibold">${escapeHTML(topMetric)}</span><span class="shrink-0 text-blue-600 dark:text-blue-400 font-bold">상세 →</span></div>` : ''}
                 </div>`;
             }).join('');
             loadMoreBtn.classList.toggle('hidden', otherTerms.length <= searchDisplayLimit);
@@ -2847,11 +2949,16 @@ ${weeklyAgendaHTML()}
         }
 
         function renderSituations(container) {
+            situationCat = ''; // 화면에 새로 들어오면 전체 목록부터 (링크로 연 상황이 분류에 가려지지 않게)
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">상황 가이드</h2><p class="editorial-help">상황을 검색해 먼저 확인할 사항과 처리 순서를 보세요.</p></div>
                     <div class="relative max-w-md"><input type="text" id="situation-search-input" aria-label="상황 가이드 검색" enterkeyhint="search" placeholder="다침, 학폭, 예산 검색" class="editorial-field w-full pl-10 pr-4 py-2.5 rounded-xl"><i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i></div>
-                    <div id="situations-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+                    <div class="flex flex-nowrap items-center gap-2 min-w-0">
+                        <div id="situation-cats" class="flex flex-nowrap gap-2 overflow-x-auto hide-scrollbar min-w-0 flex-1" role="group" aria-label="상황 분류"></div>
+                        <button type="button" onclick="toggleAllSituations()" id="situation-toggle-all" class="shrink-0 min-h-[40px] px-3 rounded-full border border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800">모두 펼치기</button>
+                    </div>
+                    <div id="situations-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
                 </div>
             ` + FOOTER_HTML;
             const sitInput = document.getElementById('situation-search-input');
@@ -2859,9 +2966,41 @@ ${weeklyAgendaHTML()}
             updateSituationsGrid('');
         }
 
+        // 상황 가이드는 제목 목록 + 펼치기. 펼친 상황은 이 탭이 열려 있는 동안 기억 (링크·검색으로 들어온 상황은 자동으로 펼침)
+        let situationCat = '';
+        const situationOpen = new Set((() => { try { return JSON.parse(sessionStorage.getItem('gb1000_sit_open') || '[]'); } catch (_) { return []; } })());
+        function saveSituationOpen() { try { sessionStorage.setItem('gb1000_sit_open', JSON.stringify([...situationOpen])); } catch (_) {} }
+        function setSituationCardOpen(card, open) {
+            const btn = card.querySelector('.situation-toggle'), body = card.querySelector('.situation-body'); if (!btn || !body) return;
+            btn.setAttribute('aria-expanded', String(open)); body.hidden = !open; card.classList.toggle('is-open', open);
+        }
+        function toggleSituationCard(publicId) {
+            const card = document.getElementById(`situation-${publicId}`); if (!card) return;
+            const open = card.querySelector('.situation-toggle').getAttribute('aria-expanded') !== 'true';
+            if (open) situationOpen.add(publicId); else situationOpen.delete(publicId);
+            saveSituationOpen(); setSituationCardOpen(card, open); updateSituationToggleAll();
+        }
+        function updateSituationToggleAll() {
+            const btn = document.getElementById('situation-toggle-all'); if (!btn) return;
+            const cards = [...document.querySelectorAll('#situations-grid .situation-card')];
+            btn.textContent = cards.length && cards.every(c => c.classList.contains('is-open')) ? '모두 접기' : '모두 펼치기';
+        }
+        function toggleAllSituations() {
+            const cards = [...document.querySelectorAll('#situations-grid .situation-card')];
+            const open = !cards.every(c => c.classList.contains('is-open'));
+            cards.forEach(c => { const id = c.id.replace(/^situation-/, ''); if (open) situationOpen.add(id); else situationOpen.delete(id); setSituationCardOpen(c, open); });
+            saveSituationOpen(); updateSituationToggleAll();
+        }
+        function setSituationCat(cat) {
+            situationCat = cat;
+            updateSituationsGrid(document.getElementById('situation-search-input')?.value.trim() || '');
+        }
         function updateSituationsGrid(filterQuery) {
             const grid = document.getElementById('situations-grid'); if(!grid) return;
-            const filtered = matchingSituations(filterQuery);
+            const cats = [...new Set(SITUATIONS.map(x => x.category))];
+            const catBox = document.getElementById('situation-cats');
+            if (catBox) catBox.innerHTML = ['', ...cats].map(c => `<button type="button" data-cat="${escapeHTML(c)}" onclick="setSituationCat(this.dataset.cat)" aria-pressed="${situationCat === c}" class="shrink-0 min-h-[40px] px-3 rounded-full border text-xs font-bold ${situationCat === c ? 'bg-slate-800 text-white border-slate-800 dark:bg-slate-100 dark:text-slate-900' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'}">${c ? escapeHTML(c) : '전체'} ${c ? SITUATIONS.filter(x => x.category === c).length : SITUATIONS.length}</button>`).join('');
+            const filtered = matchingSituations(filterQuery).filter(sit => !situationCat || sit.category === situationCat);
             if(filtered.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700"><p class="text-slate-400 text-sm">검색 결과가 없습니다.</p></div>`; return; }
             grid.innerHTML = filtered.map(sit => {
                 const keyword = sit.relatedKeywords[0];
@@ -2869,13 +3008,18 @@ ${weeklyAgendaHTML()}
                 const workflow = NAVIGATOR_COURSES.find(course => course.id === action.course);
                 const progress = situationProgress(sit);
                 const selected = sit.publicId === router.param || String(sit.id) === router.param;
+                const open = selected || situationOpen.has(sit.publicId) || (filterQuery && filtered.indexOf(sit) < 2);
+                const bodyId = `situation-body-${sit.id}`;
                 return `
-                    <article id="situation-${escapeHTML(sit.publicId)}" class="situation-card bg-white dark:bg-slate-800 p-5 sm:p-6 rounded-2xl border ${selected ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm">
+                    <article id="situation-${escapeHTML(sit.publicId)}" data-open="${open}" class="${open ? 'is-open ' : ''}situation-card bg-white dark:bg-slate-800 p-5 sm:p-6 rounded-2xl border ${selected ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm">
                         <header>
-                            <span class="featured-search-type">${escapeHTML(sit.category)}</span>
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHTML(sit.title)}</h3>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white"><button type="button" class="situation-toggle" aria-expanded="${open}" aria-controls="${bodyId}" data-public-id="${escapeHTML(sit.publicId)}" onclick="toggleSituationCard(this.dataset.publicId)">
+                                <span class="min-w-0"><span class="featured-search-type block">${escapeHTML(sit.category)}${progress ? ` · 처리 중 ${progress.done}/${progress.total}` : ''}</span><span class="block">${escapeHTML(sit.title)}</span></span>
+                                <i class="fa-solid fa-chevron-down situation-chevron" aria-hidden="true"></i>
+                            </button></h3>
                             ${sit.summary ? `<p class="editorial-help">${escapeHTML(sit.summary)}</p>` : ''}
                         </header>
+                        <div id="${bodyId}" class="situation-body"${open ? '' : ' hidden'}>
                         ${sit.firstCheck.length ? `<div class="situation-first">
                             <h4 class="text-sm font-bold text-emerald-700 dark:text-emerald-300">먼저 확인할 것</h4>
                             <ul class="space-y-1 text-sm text-slate-700 dark:text-slate-200">${sit.firstCheck.map(text => `<li>${escapeHTML(text)}</li>`).join('')}</ul>
@@ -2909,9 +3053,11 @@ ${weeklyAgendaHTML()}
                                 <div class="mt-2">${officeGuideHTML(OFFICE_GUIDE_QUERIES[sit.category] || sit.title.replace(/요$/, ''))}</div>
                             </details>
                         </div>
+                        </div>
                     </article>`;
             }).join('');
-            if (router.param) requestAnimationFrame(() => document.getElementById(`situation-${SITUATIONS.find(item => item.publicId === router.param || String(item.id) === router.param)?.publicId}`)?.scrollIntoView({ block: 'start' }));
+            updateSituationToggleAll();
+            if (router.param) requestAnimationFrame(() => document.getElementById(`situation-${SITUATIONS.find(item => item.publicId === router.param || String(item.id) === router.param)?.publicId}`)?.scrollIntoView({ block: 'start', behavior: 'instant' }));
         }
 
         // 상황 가이드 단계별 처리: 체크한 시각만 이 기기에 저장 (메모·이름 등 자유 입력 없음)
@@ -3752,7 +3898,7 @@ ${weeklyAgendaHTML()}
         let quizState = { active: false, mode: 'normal', count: 10, index: 0, correct: 0, score: 0, items: [], answers: [], level: "" };
         function getWrongs() { const w = Storage.get('quiz_wrongs', []); return Array.isArray(w) ? w.filter(id => DB.some(d => d.id === id)) : []; }
         function removeWrong(id) { const w = Storage.get('quiz_wrongs', []); if (w.includes(id)) return Storage.set('quiz_wrongs', w.filter(x => x !== id)) ? true : null; return false; }
-        function clearWrongs() { if (!confirm('오답 노트를 비울까요?')) return; if (!Storage.set('quiz_wrongs', [])) return; showToast('오답 노트를 비웠습니다.', 'info'); router.render(); }
+        function clearWrongs() { const before = Storage.get('quiz_wrongs', []); if (!Storage.set('quiz_wrongs', [])) return; deleteWithUndo('오답 노트를 비웠어요.', () => { if (!Storage.set('quiz_wrongs', before)) return false; if (router.current === 'quiz') router.render(); }); router.render(); }
 
         function renderQuiz(container) {
             if (quizState.active) { renderQuizActive(container); return; }
@@ -4099,11 +4245,50 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 </div>
             ` + FOOTER_HTML;
             updateOfflineStatus();
+            applyMyboxTabs(container);
             if (router.param === 'calendar') requestAnimationFrame(() => document.getElementById('school-calendar-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'ai') requestAnimationFrame(() => document.getElementById('ai-settings-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'vault') requestAnimationFrame(() => document.getElementById('vault-card')?.scrollIntoView({ block: 'center' }));
         }
 
+        // 나의 교직함을 4개 탭으로: 카드 제목으로 탭을 정함 (새 카드는 '학급·화면 설정'에 들어감)
+        const MYBOX_TABS = [
+            { id: 'mine', label: '내 자료', match: /즐겨찾기|메모한|최근 본/ },
+            { id: 'settings', label: '학급·화면 설정', match: /기본 정보|학사일정|화면 테마|AI 문장/ },
+            { id: 'backup', label: '백업·보안', match: /개인 기록 잠금|저장과 백업|앱 설치|전체 초기화/ },
+            { id: 'info', label: '정보', match: /내용 검수|사용 통계/ }
+        ];
+        let myboxTab = (() => { try { return sessionStorage.getItem('gb1000_mybox_tab') || 'mine'; } catch (_) { return 'mine'; } })();
+        function applyMyboxTabs(container) {
+            const wrap = container.firstElementChild; if (!wrap) return;
+            const byParam = { calendar: 'settings', ai: 'settings', vault: 'backup' }[router.param] || (MYBOX_TABS.some(t => t.id === router.param) ? router.param : null);
+            if (byParam) myboxTab = byParam;
+            const cards = [...wrap.children].slice(1);
+            cards.forEach(c => {
+                const title = c.querySelector('h2,h3,h4')?.textContent || '';
+                c.dataset.myboxTab = (MYBOX_TABS.find(t => t.match.test(title)) || MYBOX_TABS[1]).id;
+                // 내 자료가 비어 있으면 한 줄 안내 크기로
+                if (c.dataset.myboxTab === 'mine' && /없습니다|여기에 모입니다/.test(c.textContent) && !c.querySelector('[onclick^="openDetail"]')) c.classList.add('mybox-empty');
+            });
+            const bar = document.createElement('div');
+            bar.className = 'mybox-tabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', '나의 교직함 구역');
+            bar.innerHTML = MYBOX_TABS.map(t => `<button type="button" role="tab" id="mybox-tab-${t.id}" data-tab="${t.id}" aria-selected="false" class="mybox-tab">${t.label}</button>`).join('');
+            wrap.children[0].after(bar);
+            bar.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setMyboxTab(b.dataset.tab); });
+            bar.addEventListener('keydown', e => {
+                if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+                const i = MYBOX_TABS.findIndex(t => t.id === myboxTab); const n = MYBOX_TABS[(i + (e.key === 'ArrowRight' ? 1 : MYBOX_TABS.length - 1)) % MYBOX_TABS.length];
+                setMyboxTab(n.id); document.getElementById(`mybox-tab-${n.id}`)?.focus();
+            });
+            setMyboxTab(myboxTab, false);
+        }
+        function setMyboxTab(id, remember = true) {
+            if (!MYBOX_TABS.some(t => t.id === id)) id = 'mine';
+            myboxTab = id;
+            if (remember) { try { sessionStorage.setItem('gb1000_mybox_tab', id); } catch (_) {} }
+            document.querySelectorAll('.mybox-tab').forEach(b => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+            document.querySelectorAll('[data-mybox-tab]').forEach(c => { c.hidden = c.dataset.myboxTab !== id; c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', `mybox-tab-${c.dataset.myboxTab}`); });
+        }
         async function updateOfflineStatus() {
             const label = document.getElementById('offline-status'); if (!label) return;
             if (!('caches' in window)) { label.textContent = '이 브라우저에서는 오프라인 상태를 확인할 수 없습니다.'; return; }
@@ -4561,6 +4746,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             },
             touch() {
                 if (this.state !== 'unlocked') return;
+                this.lastTouch = Date.now();
                 clearTimeout(this.idleTimer);
                 this.idleTimer = setTimeout(() => this.lock('15분 동안 사용하지 않아 개인 기록을 잠갔습니다.'), this.IDLE_MS);
             },
@@ -4988,8 +5174,9 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             tt.periods.push({ start: f(s), end: f(s + 40) }); saveTimetable(tt); rerenderKeepScroll();
         }
         function removePeriod(i) {
-            if (!confirm(`${i + 1}교시를 삭제할까요? (요일별 과목도 함께 지워져요)`)) return;
-            const tt = getTimetable(); tt.periods.splice(i, 1); TT_DAYS.forEach((_, di) => tt.grid[di].splice(i, 1)); saveTimetable(tt); rerenderKeepScroll();
+            const before = JSON.parse(JSON.stringify(getTimetable()));
+            const tt = getTimetable(); tt.periods.splice(i, 1); TT_DAYS.forEach((_, di) => tt.grid[di].splice(i, 1)); if (!saveTimetable(tt)) return; rerenderKeepScroll();
+            deleteWithUndo(`${i + 1}교시를 지웠어요. (요일별 과목 포함)`, () => { if (!saveTimetable(before)) return false; if (router.current === 'timetable') rerenderKeepScroll(); });
         }
         function resetPeriods() {
             if (!confirm('교시 시간을 기본값(40분 수업 · 6교시)으로 되돌릴까요? 과목은 그대로 둡니다.')) return;
@@ -5199,7 +5386,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">생기부 문장 도우미</h2><p class="text-sm text-slate-500 dark:text-slate-400">우리 반 학생별로 문장을 조합·저장하고, 나이스 바이트와 기재 금지어를 점검한 뒤 엑셀(CSV)로 한 번에 내보내세요.</p></div>
+                        <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">생기부 문장 도우미 ${saveBadgeHTML(['record_drafts'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">우리 반 학생별로 문장을 조합·저장하고, 나이스 바이트와 기재 금지어를 점검한 뒤 엑셀(CSV)로 한 번에 내보내세요.</p></div>
                         <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="exportRecordsCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow"><i class="fa-solid fa-file-csv mr-1"></i>학급 전체 엑셀(CSV) 내보내기</button>
                             <button type="button" onclick="openRecordAudit()" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-200 text-xs font-bold"><i class="fa-solid fa-list-check mr-1"></i>반 전체 마감 점검</button>
@@ -5505,7 +5692,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             const sorted = [...all].sort((a, b) => (a.received - b.received) || (attendanceDue(a) - attendanceDue(b)));
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
-                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">출결 증빙 체크</h2><p class="text-sm text-slate-500 dark:text-slate-400">결석 종류를 고르면 받아야 할 서류와 마감을 알려 주고, 받았는지 체크해 학기말 누락을 막아요.</p></div>
+                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">출결 증빙 체크 ${saveBadgeHTML(['attendance_evidence'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">결석 종류를 고르면 받아야 할 서류와 마감을 알려 주고, 받았는지 체크해 학기말 누락을 막아요.</p></div>
                     <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
                         <b><i class="fa-solid fa-lock"></i> 개인정보 안내</b> — 학생 이름과 결석 기록은 서버로 보내지 않고 <b>이 기기에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 암호화되어 있어요.' : `<button type="button" onclick="router.navigate('mybox', 'vault')" class="font-bold underline">나의 교직함 › 개인 기록 잠금</button>을 켜면 비밀번호로 암호화돼요.`} 서류 마감(결석 후 며칠 이내)은 일반적인 기준이며 <b>학교 학업성적관리규정</b>을 따르세요. 공식 출결 처리는 나이스에서 합니다.
                     </div>
@@ -5550,8 +5737,9 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             if (Storage.set('attendance_evidence', list)) router.render();
         }
         function deleteAttendance(id) {
-            if (!confirm('이 기록을 지울까요?')) return;
-            if (Storage.set('attendance_evidence', getAttendance().filter(x => x.id !== id))) router.render();
+            const before = getAttendance(); const r = before.find(x => x.id === id);
+            if (!Storage.set('attendance_evidence', before.filter(x => x.id !== id))) return; router.render();
+            deleteWithUndo(`${r ? r.student + ' 학생 ' : ''}기록을 지웠어요.`, () => { if (!Storage.set('attendance_evidence', before)) return false; if (router.current === 'attendance') router.render(); });
         }
         function clearReceivedAttendance() {
             const list = getAttendance(); const n = list.filter(x => x.received).length;
@@ -5577,7 +5765,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             const sopt = counselScheduleOpts();
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
-                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">상담 기록장</h2><p class="text-sm text-slate-500 dark:text-slate-400">학부모·학생 상담 내용을 기록하고, 상담주간 일정표를 만들어요.</p></div>
+                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">상담 기록장 ${saveBadgeHTML(['counsel_records', 'counsel_schedule_opts'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">학부모·학생 상담 내용을 기록하고, 상담주간 일정표를 만들어요.</p></div>
                     <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
                         <b><i class="fa-solid fa-lock"></i> 개인정보 안내</b> — 상담 기록은 서버로 전송되지 않고 <b>이 기기의 이 브라우저에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 비밀번호 암호화되어 있어요. ' : `비밀번호로 잠가 두려면 <button type="button" onclick="router.navigate('mybox', 'vault')" class="underline font-bold">나의 교직함 › 개인 기록 잠금</button>을 켜세요. `}공용 PC에서는 쓰지 마시고, 기기를 바꿀 때는 아래 '암호화 백업'으로 옮기세요. 민감한 내용은 학교 공식 상담 기록(나이스 등) 지침을 우선 따르세요.
                     </div>
@@ -5666,7 +5854,11 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             if (!saveCounsel(list)) return;
             showToast(counselEditId ? '수정했습니다.' : '상담 기록을 저장했습니다.'); counselEditId = null; router.render();
         }
-        function deleteCounselRecord(id) { if (!confirm('이 상담 기록을 삭제할까요?')) return; if (!saveCounsel(getCounsel().filter(r => r.id !== id))) return; if (counselEditId === id) counselEditId = null; router.render(); }
+        function deleteCounselRecord(id) {
+            const before = getCounsel();
+            if (!saveCounsel(before.filter(r => r.id !== id))) return; if (counselEditId === id) counselEditId = null; router.render();
+            deleteWithUndo('상담 기록을 지웠어요.', () => { if (!saveCounsel(before)) return false; if (router.current === 'counsel') router.render(); });
+        }
         function toggleCounselDone(id) { const list = getCounsel(); const r = list.find(x => x.id === id); if (r) { r.done = !r.done; if (!saveCounsel(list)) return; } updateCounselList(); }
 
         function counselScheduleOpts() {
@@ -5766,6 +5958,41 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             const ok = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
             if (!ok) return;
             navigator.serviceWorker.register('sw.js').catch(err => console.warn('[교직백서] 오프라인 기능 등록 실패:', err));
+            watchForUpdates();
+        }
+        // 새 버전 알림: 앱을 다시 볼 때·15분마다 서버의 js/app.js 변경 표시(ETag·수정 시각)를 비교해, 바뀌었으면 아래에 새로고침 띠를 보여 줌
+        let updateMark = null, updateCheckedAt = 0, updateShown = false;
+        async function appFileMark() {
+            try {
+                const res = await fetch('js/app.js', { method: 'HEAD', cache: 'no-store' });
+                if (!res.ok) return null;
+                return res.headers.get('etag') || res.headers.get('last-modified') || null;
+            } catch (_) { return null; } // 오프라인이면 건너뜀
+        }
+        async function checkForUpdate() {
+            if (updateShown || Date.now() - updateCheckedAt < 5 * 60 * 1000) return;
+            updateCheckedAt = Date.now();
+            const mark = await appFileMark(); if (!mark) return;
+            if (updateMark === null) { updateMark = mark; return; }
+            if (mark !== updateMark) showUpdateBanner();
+        }
+        function watchForUpdates() {
+            appFileMark().then(m => { updateMark = m; updateCheckedAt = Date.now(); });
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+            setInterval(checkForUpdate, 15 * 60 * 1000);
+        }
+        function showUpdateBanner() {
+            if (updateShown || document.getElementById('update-banner')) return;
+            updateShown = true;
+            const bar = document.createElement('div');
+            bar.id = 'update-banner'; bar.className = 'update-banner'; bar.setAttribute('role', 'status');
+            bar.innerHTML = '<span>새 기능이 있어요</span><button type="button" data-act="reload" class="update-banner-go">새로고침</button><button type="button" data-act="later" class="update-banner-later" aria-label="나중에">나중에</button>';
+            bar.addEventListener('click', e => {
+                const act = e.target.closest('[data-act]')?.dataset.act;
+                if (act === 'reload') { if (router.current === 'tools-record' && typeof saveRecordDraftNow === 'function') saveRecordDraftNow(); location.reload(); }
+                else if (act === 'later') bar.remove();
+            });
+            document.body.appendChild(bar);
         }
 
         let menuTrigger = null;
