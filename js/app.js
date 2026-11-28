@@ -8,7 +8,28 @@
         const CHO_LIST = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
         function getChosung(str) { let r=""; for(let i=0; i<str.length; i++){ const c=str.charCodeAt(i)-44032; if(c>-1&&c<11172) r+=CHO_LIST[Math.floor(c/588)]; else r+=str.charAt(i); } return r; }
         function highlightText(text, query) { if(!query||!text) return escapeHTML(text); const sT=escapeHTML(text); const sQ=escapeHTML(query); try{ const r=new RegExp(`(${sQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'); return sT.replace(r, '<span class="bg-amber-200 dark:bg-amber-800 text-slate-900 dark:text-white px-0.5 rounded">$1</span>'); } catch(e){ return sT; } }
-        function showToast(msg, type='success') { const c=document.getElementById('toast-container'); if(!c)return; const t=document.createElement('div'); const bgs={success:'bg-slate-900 dark:bg-white text-white dark:text-slate-900', error:'bg-rose-600 text-white', info:'bg-blue-600 text-white'}; t.className=`${bgs[type]||bgs.success} px-4 py-3 rounded-2xl shadow-xl text-xs font-bold pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 flex items-center gap-2`; t.innerHTML=`<i class="fa-solid fa-${type==='error'?'circle-exclamation':'circle-check'}"></i> ${escapeHTML(msg)}`; c.appendChild(t); setTimeout(()=>t.classList.remove('translate-y-2','opacity-0'),10); setTimeout(()=>{t.classList.add('translate-y-2','opacity-0'); setTimeout(()=>t.remove(),300);},2500); }
+        // 알림: 한 번에 하나만 (새 알림이 오면 앞의 것을 바로 바꿈). action = { label, run } 이면 버튼을 붙이고 5초 동안 보여 줌
+        let toastTimer = null;
+        function showToast(msg, type = 'success', action = null) {
+            const c = document.getElementById('toast-container'); if (!c) return;
+            clearTimeout(toastTimer); c.replaceChildren();
+            const t = document.createElement('div');
+            const bgs = { success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900', error: 'bg-rose-700 text-white', info: 'bg-blue-700 text-white' };
+            t.className = `${bgs[type] || bgs.success} max-w-full px-4 py-3 rounded-2xl shadow-xl text-xs font-bold pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 flex items-center gap-2`;
+            t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            t.innerHTML = `<i class="fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}" aria-hidden="true"></i> <span class="min-w-0">${escapeHTML(msg)}</span>`;
+            if (action) {
+                const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label;
+                b.className = 'ml-1 shrink-0 min-h-[32px] px-3 rounded-full bg-white/20 dark:bg-slate-900/10 underline';
+                b.addEventListener('click', () => { clearTimeout(toastTimer); t.remove(); action.run(); });
+                t.appendChild(b);
+            }
+            c.appendChild(t);
+            setTimeout(() => t.classList.remove('translate-y-2', 'opacity-0'), 10);
+            toastTimer = setTimeout(() => { t.classList.add('translate-y-2', 'opacity-0'); setTimeout(() => t.remove(), 300); }, action ? 5000 : 2500);
+        }
+        // 지우기 되돌리기: 바로 지우고 5초 동안 '되돌리기' (확인 창 대신)
+        function deleteWithUndo(msg, restore) { showToast(msg, 'info', { label: '되돌리기', run: () => { if (restore() !== false) showToast('되돌렸어요.'); } }); }
 
         // 클립보드 복사 (카카오톡 인앱 브라우저 등 Clipboard API가 막힌 환경용 대체 경로 포함)
         function copyText(text, msg = '클립보드에 복사되었습니다.') {
@@ -1723,9 +1744,10 @@ ${weeklyAgendaHTML()}
         }
         function deleteTpl() {
             if (!currentDocTemplate || !currentDocTemplate.custom) return;
-            if (!confirm(`'${currentDocTemplate.title}' 양식을 삭제할까요?`)) return;
-            if (!Storage.set('custom_templates', getCustomTemplates().filter(t => t.id !== currentDocTemplate.id))) return;
-            showToast('삭제했습니다.', 'info'); renderToolsDoc(document.getElementById('app-view'));
+            const before = getCustomTemplates(), title = currentDocTemplate.title;
+            if (!Storage.set('custom_templates', before.filter(t => t.id !== currentDocTemplate.id))) return;
+            renderToolsDoc(document.getElementById('app-view'));
+            deleteWithUndo(`'${title}' 양식을 지웠어요.`, () => { if (!Storage.set('custom_templates', before)) return false; if (router.current === 'tools-doc') renderToolsDoc(document.getElementById('app-view')); });
         }
 
 
@@ -2249,7 +2271,11 @@ ${weeklyAgendaHTML()}
 
         function toggleBoardTask(id) { const tasks = getBoardTasks(); if(tasks[id]) tasks[id].done = !tasks[id].done; Storage.set('board_tasks', tasks); renderBoardTasks(tasks); }
         function updateBoardTaskTitle(id, title) { const tasks = getBoardTasks(); if(tasks[id]) tasks[id].title = title; Storage.set('board_tasks', tasks); }
-        function deleteBoardTask(id) { const tasks = getBoardTasks(); delete tasks[id]; Storage.set('board_tasks', tasks); renderBoardTasks(tasks); }
+        function deleteBoardTask(id) {
+            const before = getBoardTasks(); const tasks = { ...before }; const title = String(tasks[id]?.title || '').trim();
+            delete tasks[id]; if (!Storage.set('board_tasks', tasks)) return; renderBoardTasks(tasks);
+            deleteWithUndo(title ? `'${title.slice(0, 20)}'을(를) 지웠어요.` : '할 일을 지웠어요.', () => { if (!Storage.set('board_tasks', before)) return false; renderBoardTasks(before); });
+        }
         function addBoardTask() {
             const tasks = getBoardTasks();
             tasks['t_' + Date.now()] = { title: '', done: false };
@@ -3855,7 +3881,7 @@ ${weeklyAgendaHTML()}
         let quizState = { active: false, mode: 'normal', count: 10, index: 0, correct: 0, score: 0, items: [], answers: [], level: "" };
         function getWrongs() { const w = Storage.get('quiz_wrongs', []); return Array.isArray(w) ? w.filter(id => DB.some(d => d.id === id)) : []; }
         function removeWrong(id) { const w = Storage.get('quiz_wrongs', []); if (w.includes(id)) return Storage.set('quiz_wrongs', w.filter(x => x !== id)) ? true : null; return false; }
-        function clearWrongs() { if (!confirm('오답 노트를 비울까요?')) return; if (!Storage.set('quiz_wrongs', [])) return; showToast('오답 노트를 비웠습니다.', 'info'); router.render(); }
+        function clearWrongs() { const before = Storage.get('quiz_wrongs', []); if (!Storage.set('quiz_wrongs', [])) return; deleteWithUndo('오답 노트를 비웠어요.', () => { if (!Storage.set('quiz_wrongs', before)) return false; if (router.current === 'quiz') router.render(); }); router.render(); }
 
         function renderQuiz(container) {
             if (quizState.active) { renderQuizActive(container); return; }
@@ -5130,8 +5156,9 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             tt.periods.push({ start: f(s), end: f(s + 40) }); saveTimetable(tt); rerenderKeepScroll();
         }
         function removePeriod(i) {
-            if (!confirm(`${i + 1}교시를 삭제할까요? (요일별 과목도 함께 지워져요)`)) return;
-            const tt = getTimetable(); tt.periods.splice(i, 1); TT_DAYS.forEach((_, di) => tt.grid[di].splice(i, 1)); saveTimetable(tt); rerenderKeepScroll();
+            const before = JSON.parse(JSON.stringify(getTimetable()));
+            const tt = getTimetable(); tt.periods.splice(i, 1); TT_DAYS.forEach((_, di) => tt.grid[di].splice(i, 1)); if (!saveTimetable(tt)) return; rerenderKeepScroll();
+            deleteWithUndo(`${i + 1}교시를 지웠어요. (요일별 과목 포함)`, () => { if (!saveTimetable(before)) return false; if (router.current === 'timetable') rerenderKeepScroll(); });
         }
         function resetPeriods() {
             if (!confirm('교시 시간을 기본값(40분 수업 · 6교시)으로 되돌릴까요? 과목은 그대로 둡니다.')) return;
@@ -5692,8 +5719,9 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             if (Storage.set('attendance_evidence', list)) router.render();
         }
         function deleteAttendance(id) {
-            if (!confirm('이 기록을 지울까요?')) return;
-            if (Storage.set('attendance_evidence', getAttendance().filter(x => x.id !== id))) router.render();
+            const before = getAttendance(); const r = before.find(x => x.id === id);
+            if (!Storage.set('attendance_evidence', before.filter(x => x.id !== id))) return; router.render();
+            deleteWithUndo(`${r ? r.student + ' 학생 ' : ''}기록을 지웠어요.`, () => { if (!Storage.set('attendance_evidence', before)) return false; if (router.current === 'attendance') router.render(); });
         }
         function clearReceivedAttendance() {
             const list = getAttendance(); const n = list.filter(x => x.received).length;
@@ -5808,7 +5836,11 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             if (!saveCounsel(list)) return;
             showToast(counselEditId ? '수정했습니다.' : '상담 기록을 저장했습니다.'); counselEditId = null; router.render();
         }
-        function deleteCounselRecord(id) { if (!confirm('이 상담 기록을 삭제할까요?')) return; if (!saveCounsel(getCounsel().filter(r => r.id !== id))) return; if (counselEditId === id) counselEditId = null; router.render(); }
+        function deleteCounselRecord(id) {
+            const before = getCounsel();
+            if (!saveCounsel(before.filter(r => r.id !== id))) return; if (counselEditId === id) counselEditId = null; router.render();
+            deleteWithUndo('상담 기록을 지웠어요.', () => { if (!saveCounsel(before)) return false; if (router.current === 'counsel') router.render(); });
+        }
         function toggleCounselDone(id) { const list = getCounsel(); const r = list.find(x => x.id === id); if (r) { r.done = !r.done; if (!saveCounsel(list)) return; } updateCounselList(); }
 
         function counselScheduleOpts() {

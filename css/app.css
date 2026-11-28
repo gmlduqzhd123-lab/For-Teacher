@@ -239,12 +239,11 @@
         .mybox-empty > * + * { margin-top: 6px !important; }
         .mybox-empty p { padding-top: 0 !important; padding-bottom: 0 !important; text-align: left !important; }
         /* 새 버전 알림 띠 (휴대폰은 아래 메뉴 위) */
-        .update-banner { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--paper-deep); color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: calc(100% - 32px); }
+        .update-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(72px + env(safe-area-inset-top)); z-index: 60; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--paper-deep); color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: calc(100% - 32px); }
         .update-banner span, .update-banner button { white-space: nowrap; }
         .update-banner button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; font: inherit; cursor: pointer; }
         .update-banner-go { background: #fff; color: var(--paper-deep); }
         .update-banner-later { background: transparent; color: #fff; text-decoration: underline; }
-        @media (min-width: 768px) { .update-banner { bottom: 24px; } }
         /* 두 번째 방문부터 휴대폰 홈: 큰 문구를 한 줄로, 이번 주 할 일을 검색 아래로 */
         @media (max-width: 767.98px) {
             .editorial-hero.is-returning { padding-top: 10px; gap: 10px; }
