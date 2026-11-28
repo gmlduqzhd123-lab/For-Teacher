@@ -35,7 +35,7 @@
             t.innerHTML = `<i class="fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}" aria-hidden="true"></i> <span class="min-w-0">${escapeHTML(msg)}</span>`;
             if (action) {
                 const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label;
-                b.className = 'ml-1 shrink-0 min-h-[32px] px-3 rounded-full bg-white/20 dark:bg-slate-900/10 underline';
+                b.className = 'ml-1 shrink-0 min-h-[32px] px-3 rounded-full bg-white text-slate-900 border border-slate-300';
                 b.addEventListener('click', () => { clearTimeout(toastTimer); t.remove(); action.run(); });
                 t.appendChild(b);
             }
@@ -101,7 +101,7 @@
                 return def;
             },
             set(k, v) {
-                if (typeof Vault !== 'undefined' && Vault && Vault.protects(k)) { const ok = Vault.set(k, v); if (ok) noteSaved(k); return ok; }
+                if (typeof Vault !== 'undefined' && Vault && Vault.protects(k)) { const ok = Vault.set(k, v); if (ok && typeof noteSaved === 'function') noteSaved(k); return ok; }
                 try {
                     // A damaged current value is kept intact for recovery instead of being overwritten.
                     const raw = localStorage.getItem(this.PREFIX+k);
@@ -110,7 +110,7 @@
                     if (typeof serialized !== 'string') throw new Error('invalid');
                     localStorage.setItem(this.PREFIX+k, serialized);
                     this.error = null;
-                    noteSaved(k);
+                    if (typeof noteSaved === 'function') noteSaved(k);
                     return true;
                 } catch (_) {
                     this.error = { key: k, kind: 'write-failed' };
@@ -2636,7 +2636,7 @@ ${weeklyAgendaHTML()}
                 const hasNote = !!getTermNote(item.id);
                 const topMetric = (item.metrics && item.metrics[0]) || '';
                 return `
-                <div onclick="openDetail(${item.id})" role="button" tabindex="0" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openDetail(${item.id}); }" aria-label="${escapeHTML(item.keyword)} 자세히 보기" class="search-term-card bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:border-blue-500 dark:hover:border-blue-500 transition cursor-pointer flex flex-col justify-between group">
+                <div onclick="openDetail(${item.id})" class="search-term-card bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:border-blue-500 dark:hover:border-blue-500 transition cursor-pointer flex flex-col justify-between group">
                     <div>
                         <div class="flex items-center justify-between gap-1.5 mb-2">
                             <div class="flex flex-wrap items-center gap-1.5">
