@@ -4152,11 +4152,50 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 </div>
             ` + FOOTER_HTML;
             updateOfflineStatus();
+            applyMyboxTabs(container);
             if (router.param === 'calendar') requestAnimationFrame(() => document.getElementById('school-calendar-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'ai') requestAnimationFrame(() => document.getElementById('ai-settings-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'vault') requestAnimationFrame(() => document.getElementById('vault-card')?.scrollIntoView({ block: 'center' }));
         }
 
+        // 나의 교직함을 4개 탭으로: 카드 제목으로 탭을 정함 (새 카드는 '학급·화면 설정'에 들어감)
+        const MYBOX_TABS = [
+            { id: 'mine', label: '내 자료', match: /즐겨찾기|메모한|최근 본/ },
+            { id: 'settings', label: '학급·화면 설정', match: /기본 정보|학사일정|화면 테마|AI 문장/ },
+            { id: 'backup', label: '백업·보안', match: /개인 기록 잠금|저장과 백업|앱 설치|전체 초기화/ },
+            { id: 'info', label: '정보', match: /내용 검수|사용 통계/ }
+        ];
+        let myboxTab = (() => { try { return sessionStorage.getItem('gb1000_mybox_tab') || 'mine'; } catch (_) { return 'mine'; } })();
+        function applyMyboxTabs(container) {
+            const wrap = container.firstElementChild; if (!wrap) return;
+            const byParam = { calendar: 'settings', ai: 'settings', vault: 'backup' }[router.param] || (MYBOX_TABS.some(t => t.id === router.param) ? router.param : null);
+            if (byParam) myboxTab = byParam;
+            const cards = [...wrap.children].slice(1);
+            cards.forEach(c => {
+                const title = c.querySelector('h2,h3,h4')?.textContent || '';
+                c.dataset.myboxTab = (MYBOX_TABS.find(t => t.match.test(title)) || MYBOX_TABS[1]).id;
+                // 내 자료가 비어 있으면 한 줄 안내 크기로
+                if (c.dataset.myboxTab === 'mine' && /없습니다|여기에 모입니다/.test(c.textContent) && !c.querySelector('[onclick^="openDetail"]')) c.classList.add('mybox-empty');
+            });
+            const bar = document.createElement('div');
+            bar.className = 'mybox-tabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', '나의 교직함 구역');
+            bar.innerHTML = MYBOX_TABS.map(t => `<button type="button" role="tab" id="mybox-tab-${t.id}" data-tab="${t.id}" aria-selected="false" class="mybox-tab">${t.label}</button>`).join('');
+            wrap.children[0].after(bar);
+            bar.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setMyboxTab(b.dataset.tab); });
+            bar.addEventListener('keydown', e => {
+                if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+                const i = MYBOX_TABS.findIndex(t => t.id === myboxTab); const n = MYBOX_TABS[(i + (e.key === 'ArrowRight' ? 1 : MYBOX_TABS.length - 1)) % MYBOX_TABS.length];
+                setMyboxTab(n.id); document.getElementById(`mybox-tab-${n.id}`)?.focus();
+            });
+            setMyboxTab(myboxTab, false);
+        }
+        function setMyboxTab(id, remember = true) {
+            if (!MYBOX_TABS.some(t => t.id === id)) id = 'mine';
+            myboxTab = id;
+            if (remember) { try { sessionStorage.setItem('gb1000_mybox_tab', id); } catch (_) {} }
+            document.querySelectorAll('.mybox-tab').forEach(b => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+            document.querySelectorAll('[data-mybox-tab]').forEach(c => { c.hidden = c.dataset.myboxTab !== id; c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', `mybox-tab-${c.dataset.myboxTab}`); });
+        }
         async function updateOfflineStatus() {
             const label = document.getElementById('offline-status'); if (!label) return;
             if (!('caches' in window)) { label.textContent = '이 브라우저에서는 오프라인 상태를 확인할 수 없습니다.'; return; }

@@ -228,3 +228,13 @@
             .search-term-card h3 { margin-bottom: 2px; }
             .search-term-card p { margin-bottom: 0; }
         }
+        /* 나의 교직함 탭 */
+        .mybox-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px; border-radius: 14px; background: var(--paper-card); border: 1px solid var(--paper-line); position: sticky; top: -1px; z-index: 20; scrollbar-width: none; }
+        .mybox-tabs::-webkit-scrollbar { display: none; }
+        .mybox-tab { flex: 1 0 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--paper-ink); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+        .mybox-tab[aria-selected="true"] { background: var(--paper-deep); color: #fff; }
+        .mybox-tab:focus-visible { outline: 2px solid var(--paper-accent); outline-offset: 2px; }
+        [data-mybox-tab][hidden] { display: none !important; }
+        .mybox-empty { padding-top: 14px !important; padding-bottom: 14px !important; }
+        .mybox-empty > * + * { margin-top: 6px !important; }
+        .mybox-empty p { padding-top: 0 !important; padding-bottom: 0 !important; text-align: left !important; }
