@@ -1067,7 +1067,7 @@
             return { view: params.get('view') || 'home', param };
         }
         function isModalOpen() { const m = document.getElementById('detail-modal'); return !!m && !m.classList.contains('hidden'); }
-        function scrollViewTop() { const v = document.getElementById('app-view'); if (v) v.scrollTop = 0; }
+        function scrollViewTop() { const v = document.getElementById('app-view'); if (v) v.scrollTo({ top: 0, behavior: 'instant' }); } // 화면 이동 때는 부드러운 스크롤 없이 바로 맨 위로
         function updateBookmarkBadge() { const badge = document.getElementById('bookmark-badge'); if (badge) badge.classList.toggle('hidden', Storage.get('bookmarks', []).length === 0); }
 
         const router = {
@@ -2291,9 +2291,11 @@ ${weeklyAgendaHTML()}
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
                         <span id="result-count" aria-live="polite">교직어 ${new Set(DB.map(item => canonicalTermId(item.id))).size}개</span>
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <details class="search-tools-menu relative"><summary class="search-tool cursor-pointer list-none">도구 ▾</summary><div class="search-tools-pop absolute right-0 z-20 mt-1 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex flex-col items-stretch gap-1.5 min-w-[160px]">
                             <button type="button" onclick="openCalcModal()" class="search-tool">출석·병가 계산기</button>
                             <button type="button" onclick="printTermCheatSheet('search')" class="whitespace-nowrap shrink-0 px-2.5 sm:px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-bold hover:bg-slate-200 transition" title="현재 목록을 A4 1장 요약표로 인쇄"><i class="fa-solid fa-print mr-1"></i>요약표 인쇄</button>
                             <button onclick="const c=curatedTerms(); openDetail(c[Math.floor(Math.random()*c.length)].id)" class="whitespace-nowrap shrink-0 px-2.5 sm:px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg font-bold transition"><i class="fa-solid fa-dice"></i> 랜덤</button>
+                            </div></details>
                             <select id="sort-select" aria-label="검색 결과 정렬" onchange="handleSearch()" class="whitespace-nowrap shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2 sm:px-2.5 py-1 focus:outline-none"><option value="accuracy">관련도순</option><option value="name">가나다순</option></select>
                         </div>
                     </div>
@@ -2319,6 +2321,13 @@ ${weeklyAgendaHTML()}
                 if (input?.isConnected) container.scrollTo({ top: savedResults.top, behavior: 'instant' });
             });
             container.addEventListener('scroll', rememberSearchAfterIdle, { passive: true });
+            // 휴대폰: 내려도 검색창이 위에 붙어 있고, 내려가면 예시 칩을 접어 공간 확보 (경계에서 깜빡이지 않게 여유를 둠)
+            const panel = container.querySelector('.editorial-search-panel');
+            if (panel) container.addEventListener('scroll', () => {
+                if (!panel.isConnected) return;
+                const y = container.scrollTop;
+                if (y > 160) panel.classList.add('search-stuck'); else if (y < 40) panel.classList.remove('search-stuck');
+            }, { passive: true });
         }
 
         function syncSearchFilters() {
@@ -2534,7 +2543,7 @@ ${weeklyAgendaHTML()}
                 const hasNote = !!getTermNote(item.id);
                 const topMetric = (item.metrics && item.metrics[0]) || '';
                 return `
-                <div onclick="openDetail(${item.id})" class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:border-blue-500 dark:hover:border-blue-500 transition cursor-pointer flex flex-col justify-between group">
+                <div onclick="openDetail(${item.id})" role="button" tabindex="0" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openDetail(${item.id}); }" aria-label="${escapeHTML(item.keyword)} 자세히 보기" class="search-term-card bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:border-blue-500 dark:hover:border-blue-500 transition cursor-pointer flex flex-col justify-between group">
                     <div>
                         <div class="flex items-center justify-between gap-1.5 mb-2">
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -2545,9 +2554,9 @@ ${weeklyAgendaHTML()}
                         </div>
                         <h3 class="font-bold group-hover:text-blue-600 dark:group-hover:text-blue-400 mb-1 text-slate-800 dark:text-white">${highlightText(item.keyword, query)}</h3>
                         <p class="text-xs text-blue-600 dark:text-blue-400 mb-2">${highlightText(item.simple, query)}</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-2.5">${highlightText(item._shortDesc || item.description, query)}</p>
+                        <p class="st-desc text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-2.5">${highlightText(item._shortDesc || item.description, query)}</p>
                     </div>
-                    ${topMetric ? `<div class="pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400"><span class="truncate font-semibold">${escapeHTML(topMetric)}</span><span class="shrink-0 text-blue-600 dark:text-blue-400 font-bold">상세 →</span></div>` : ''}
+                    ${topMetric ? `<div class="st-foot pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400"><span class="truncate font-semibold">${escapeHTML(topMetric)}</span><span class="shrink-0 text-blue-600 dark:text-blue-400 font-bold">상세 →</span></div>` : ''}
                 </div>`;
             }).join('');
             loadMoreBtn.classList.toggle('hidden', otherTerms.length <= searchDisplayLimit);
@@ -2852,9 +2861,9 @@ ${weeklyAgendaHTML()}
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">상황 가이드</h2><p class="editorial-help">상황을 검색해 먼저 확인할 사항과 처리 순서를 보세요.</p></div>
                     <div class="relative max-w-md"><input type="text" id="situation-search-input" aria-label="상황 가이드 검색" enterkeyhint="search" placeholder="다침, 학폭, 예산 검색" class="editorial-field w-full pl-10 pr-4 py-2.5 rounded-xl"><i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i></div>
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div id="situation-cats" class="flex flex-nowrap gap-2 overflow-x-auto hide-scrollbar -mx-1 px-1 pb-1 max-w-full" role="group" aria-label="상황 분류"></div>
-                        <button type="button" onclick="toggleAllSituations()" id="situation-toggle-all" class="editorial-action shrink-0">모두 펼치기</button>
+                    <div class="flex flex-nowrap items-center gap-2 min-w-0">
+                        <div id="situation-cats" class="flex flex-nowrap gap-2 overflow-x-auto hide-scrollbar min-w-0 flex-1" role="group" aria-label="상황 분류"></div>
+                        <button type="button" onclick="toggleAllSituations()" id="situation-toggle-all" class="shrink-0 min-h-[40px] px-3 rounded-full border border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800">모두 펼치기</button>
                     </div>
                     <div id="situations-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
                 </div>
@@ -2955,7 +2964,7 @@ ${weeklyAgendaHTML()}
                     </article>`;
             }).join('');
             updateSituationToggleAll();
-            if (router.param) requestAnimationFrame(() => document.getElementById(`situation-${SITUATIONS.find(item => item.publicId === router.param || String(item.id) === router.param)?.publicId}`)?.scrollIntoView({ block: 'start' }));
+            if (router.param) requestAnimationFrame(() => document.getElementById(`situation-${SITUATIONS.find(item => item.publicId === router.param || String(item.id) === router.param)?.publicId}`)?.scrollIntoView({ block: 'start', behavior: 'instant' }));
         }
 
         // 상황 가이드 단계별 처리: 체크한 시각만 이 기기에 저장 (메모·이름 등 자유 입력 없음)
