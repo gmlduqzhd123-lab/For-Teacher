@@ -194,7 +194,13 @@
         .featured-search p { margin: 0 0 12px; color: var(--paper-muted); font-size: .875rem; line-height: 1.55; font-weight: 700; }
         .featured-search-actions .editorial-action { white-space: normal; }
         .situation-card { display: grid; align-content: start; gap: 14px; min-width: 0; scroll-margin-top: 18px; }
-        .situation-card header h3 { margin: 4px 0; }
+        .situation-card header h3 { margin: 0; }
+        .situation-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+        .situation-chevron { flex: none; font-size: 13px; color: var(--paper-muted); transition: transform .15s; }
+        .situation-card.is-open .situation-chevron { transform: rotate(180deg); }
+        .situation-body { display: grid; gap: 14px; }
+        .situation-body[hidden] { display: none; }
+        .situation-card:not(.is-open) { padding-top: 14px; padding-bottom: 14px; }
         .situation-first { padding: 10px 12px; border-radius: 8px; background: var(--paper); }
         .situation-first ul { list-style: disc; padding-inline-start: 18px; margin-top: 4px; }
         .situation-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; text-align: left; width: 100%; font-size: 14px; }

@@ -2847,11 +2847,16 @@ ${weeklyAgendaHTML()}
         }
 
         function renderSituations(container) {
+            situationCat = ''; // 화면에 새로 들어오면 전체 목록부터 (링크로 연 상황이 분류에 가려지지 않게)
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">상황 가이드</h2><p class="editorial-help">상황을 검색해 먼저 확인할 사항과 처리 순서를 보세요.</p></div>
                     <div class="relative max-w-md"><input type="text" id="situation-search-input" aria-label="상황 가이드 검색" enterkeyhint="search" placeholder="다침, 학폭, 예산 검색" class="editorial-field w-full pl-10 pr-4 py-2.5 rounded-xl"><i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i></div>
-                    <div id="situations-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div id="situation-cats" class="flex flex-nowrap gap-2 overflow-x-auto hide-scrollbar -mx-1 px-1 pb-1 max-w-full" role="group" aria-label="상황 분류"></div>
+                        <button type="button" onclick="toggleAllSituations()" id="situation-toggle-all" class="editorial-action shrink-0">모두 펼치기</button>
+                    </div>
+                    <div id="situations-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
                 </div>
             ` + FOOTER_HTML;
             const sitInput = document.getElementById('situation-search-input');
@@ -2859,9 +2864,41 @@ ${weeklyAgendaHTML()}
             updateSituationsGrid('');
         }
 
+        // 상황 가이드는 제목 목록 + 펼치기. 펼친 상황은 이 탭이 열려 있는 동안 기억 (링크·검색으로 들어온 상황은 자동으로 펼침)
+        let situationCat = '';
+        const situationOpen = new Set((() => { try { return JSON.parse(sessionStorage.getItem('gb1000_sit_open') || '[]'); } catch (_) { return []; } })());
+        function saveSituationOpen() { try { sessionStorage.setItem('gb1000_sit_open', JSON.stringify([...situationOpen])); } catch (_) {} }
+        function setSituationCardOpen(card, open) {
+            const btn = card.querySelector('.situation-toggle'), body = card.querySelector('.situation-body'); if (!btn || !body) return;
+            btn.setAttribute('aria-expanded', String(open)); body.hidden = !open; card.classList.toggle('is-open', open);
+        }
+        function toggleSituationCard(publicId) {
+            const card = document.getElementById(`situation-${publicId}`); if (!card) return;
+            const open = card.querySelector('.situation-toggle').getAttribute('aria-expanded') !== 'true';
+            if (open) situationOpen.add(publicId); else situationOpen.delete(publicId);
+            saveSituationOpen(); setSituationCardOpen(card, open); updateSituationToggleAll();
+        }
+        function updateSituationToggleAll() {
+            const btn = document.getElementById('situation-toggle-all'); if (!btn) return;
+            const cards = [...document.querySelectorAll('#situations-grid .situation-card')];
+            btn.textContent = cards.length && cards.every(c => c.classList.contains('is-open')) ? '모두 접기' : '모두 펼치기';
+        }
+        function toggleAllSituations() {
+            const cards = [...document.querySelectorAll('#situations-grid .situation-card')];
+            const open = !cards.every(c => c.classList.contains('is-open'));
+            cards.forEach(c => { const id = c.id.replace(/^situation-/, ''); if (open) situationOpen.add(id); else situationOpen.delete(id); setSituationCardOpen(c, open); });
+            saveSituationOpen(); updateSituationToggleAll();
+        }
+        function setSituationCat(cat) {
+            situationCat = cat;
+            updateSituationsGrid(document.getElementById('situation-search-input')?.value.trim() || '');
+        }
         function updateSituationsGrid(filterQuery) {
             const grid = document.getElementById('situations-grid'); if(!grid) return;
-            const filtered = matchingSituations(filterQuery);
+            const cats = [...new Set(SITUATIONS.map(x => x.category))];
+            const catBox = document.getElementById('situation-cats');
+            if (catBox) catBox.innerHTML = ['', ...cats].map(c => `<button type="button" data-cat="${escapeHTML(c)}" onclick="setSituationCat(this.dataset.cat)" aria-pressed="${situationCat === c}" class="shrink-0 min-h-[40px] px-3 rounded-full border text-xs font-bold ${situationCat === c ? 'bg-slate-800 text-white border-slate-800 dark:bg-slate-100 dark:text-slate-900' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'}">${c ? escapeHTML(c) : '전체'} ${c ? SITUATIONS.filter(x => x.category === c).length : SITUATIONS.length}</button>`).join('');
+            const filtered = matchingSituations(filterQuery).filter(sit => !situationCat || sit.category === situationCat);
             if(filtered.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700"><p class="text-slate-400 text-sm">검색 결과가 없습니다.</p></div>`; return; }
             grid.innerHTML = filtered.map(sit => {
                 const keyword = sit.relatedKeywords[0];
@@ -2869,13 +2906,18 @@ ${weeklyAgendaHTML()}
                 const workflow = NAVIGATOR_COURSES.find(course => course.id === action.course);
                 const progress = situationProgress(sit);
                 const selected = sit.publicId === router.param || String(sit.id) === router.param;
+                const open = selected || situationOpen.has(sit.publicId) || (filterQuery && filtered.indexOf(sit) < 2);
+                const bodyId = `situation-body-${sit.id}`;
                 return `
-                    <article id="situation-${escapeHTML(sit.publicId)}" class="situation-card bg-white dark:bg-slate-800 p-5 sm:p-6 rounded-2xl border ${selected ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm">
+                    <article id="situation-${escapeHTML(sit.publicId)}" data-open="${open}" class="${open ? 'is-open ' : ''}situation-card bg-white dark:bg-slate-800 p-5 sm:p-6 rounded-2xl border ${selected ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm">
                         <header>
-                            <span class="featured-search-type">${escapeHTML(sit.category)}</span>
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHTML(sit.title)}</h3>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white"><button type="button" class="situation-toggle" aria-expanded="${open}" aria-controls="${bodyId}" data-public-id="${escapeHTML(sit.publicId)}" onclick="toggleSituationCard(this.dataset.publicId)">
+                                <span class="min-w-0"><span class="featured-search-type block">${escapeHTML(sit.category)}${progress ? ` · 처리 중 ${progress.done}/${progress.total}` : ''}</span><span class="block">${escapeHTML(sit.title)}</span></span>
+                                <i class="fa-solid fa-chevron-down situation-chevron" aria-hidden="true"></i>
+                            </button></h3>
                             ${sit.summary ? `<p class="editorial-help">${escapeHTML(sit.summary)}</p>` : ''}
                         </header>
+                        <div id="${bodyId}" class="situation-body"${open ? '' : ' hidden'}>
                         ${sit.firstCheck.length ? `<div class="situation-first">
                             <h4 class="text-sm font-bold text-emerald-700 dark:text-emerald-300">먼저 확인할 것</h4>
                             <ul class="space-y-1 text-sm text-slate-700 dark:text-slate-200">${sit.firstCheck.map(text => `<li>${escapeHTML(text)}</li>`).join('')}</ul>
@@ -2909,8 +2951,10 @@ ${weeklyAgendaHTML()}
                                 <div class="mt-2">${officeGuideHTML(OFFICE_GUIDE_QUERIES[sit.category] || sit.title.replace(/요$/, ''))}</div>
                             </details>
                         </div>
+                        </div>
                     </article>`;
             }).join('');
+            updateSituationToggleAll();
             if (router.param) requestAnimationFrame(() => document.getElementById(`situation-${SITUATIONS.find(item => item.publicId === router.param || String(item.id) === router.param)?.publicId}`)?.scrollIntoView({ block: 'start' }));
         }
 
