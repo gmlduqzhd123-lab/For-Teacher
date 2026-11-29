@@ -1462,7 +1462,7 @@ ${weeklyAgendaHTML()}
             const container = document.getElementById('home-checklist-preview');
             if (!container) return;
             const tasks = YEAR_TASKS[month] || YEAR_TASKS[3];
-            const checkedState = Storage.get(`checklist_${month}`, {});
+            const checkedState = getChecklist(month);
             container.innerHTML = tasks.slice(0, 4).map((task, idx) => `
                 <li><label class="flex items-center gap-3 min-h-[44px] text-base cursor-pointer text-slate-800 dark:text-slate-200">
                     <input type="checkbox" ${checkedState[idx] ? 'checked' : ''} onchange="toggleHomeChecklist(${month}, ${idx})" class="w-5 h-5 shrink-0 rounded accent-blue-700 cursor-pointer">
@@ -1477,8 +1477,8 @@ ${weeklyAgendaHTML()}
         }
 
         function toggleHomeChecklist(month, idx) {
-            const state = Storage.get(`checklist_${month}`, {});
-            state[idx] = !state[idx]; Storage.set(`checklist_${month}`, state); renderHomeChecklistPreview(month);
+            const state = getChecklist(month);
+            state[idx] = !state[idx]; setChecklist(month, state); renderHomeChecklistPreview(month);
         }
 
         // ---------- 6. 문서/알림장 생성기 (내 양식 · 자동 입력 · 동료 공유 · 글자 수 · 인쇄) ----------
@@ -3674,7 +3674,7 @@ ${weeklyAgendaHTML()}
                             const allTasks = YEAR_TASKS[m] || [];
                             // 필터링해도 원래 인덱스를 유지해야 체크 상태가 다른 업무에 적용되지 않음
                             const filteredTasks = allTasks.map((task, idx) => ({ task, idx })).filter(({ task }) => roleMatch(task));
-                            const checkedState = Storage.get(`checklist_${m}`, {});
+                            const checkedState = getChecklist(m);
 
                             return `
                                 <div id="year-month-${m}" class="scroll-mt-4 bg-white dark:bg-slate-800 p-6 rounded-3xl border ${isCurrent ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm flex flex-col justify-between">
@@ -3717,7 +3717,7 @@ ${weeklyAgendaHTML()}
             const savedDates = Storage.get('year_task_dates', {});
             const items = [];
             [month === 1 ? 12 : month - 1, month, month === 12 ? 1 : month + 1].forEach(m => {
-                const done = Storage.get(`checklist_${m}`, {});
+                const done = month === 2 && m === 3 ? {} : getChecklist(m); // 2월에 보는 '3월 준비'는 다음 학년도 일이라 작년 3월 체크를 쓰지 않음
                 const yearOf = month === 3 && m === 2 ? sy - 1 : month === 2 && m === 3 ? sy + 1 : sy; // 학년도는 3월에 바뀜
                 (YEAR_TASKS[m] || []).forEach((task, idx) => {
                     if (done[idx]) return;
@@ -3804,9 +3804,9 @@ ${weeklyAgendaHTML()}
                             </div>`;
         }
         function toggleAgendaTask(month, idx) {
-            const state = Storage.get(`checklist_${month}`, {});
+            const state = getChecklist(month);
             state[idx] = true;
-            if (Storage.set(`checklist_${month}`, state)) showToast('완료로 표시했어요. 교사의 1년에서 되돌릴 수 있어요.', 'success');
+            if (setChecklist(month, state)) showToast('완료로 표시했어요. 교사의 1년에서 되돌릴 수 있어요.', 'success');
             if (router.current === 'home') router.render();
         }
         async function toggleWeeklyReminder() {
@@ -3836,12 +3836,34 @@ ${weeklyAgendaHTML()}
         }
 
         function toggleYearChecklist(month, idx) {
-            const state = Storage.get(`checklist_${month}`, {});
-            state[idx] = !state[idx]; Storage.set(`checklist_${month}`, state);
+            const state = getChecklist(month);
+            state[idx] = !state[idx]; setChecklist(month, state);
             showToast('체크리스트가 반영되었습니다.', 'success'); rerenderKeepScroll(); // 체크 후 스크롤 위치 유지
         }
 
         // ---------- 9. 달력(.ics) 내보내기 ----------
+        // 학년도별 체크: checklist_1~12는 settings.checklistYear 학년도의 체크. 새 학년도(3월~)에 처음 열면 작년 체크를 보관함으로 옮기고 새로 시작
+        function currentAcademicYear(d = new Date()) { return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+        function checklistIsStale() { const y = Number(getSettings().checklistYear); return Number.isInteger(y) && y > 0 && y < currentAcademicYear(); }
+        function getChecklist(m) { if (checklistIsStale()) return {}; const v = Storage.get(`checklist_${m}`, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+        function setChecklist(m, state) { if (checklistIsStale()) startNewChecklistYear(); return Storage.set(`checklist_${m}`, state); }
+        function startNewChecklistYear() {
+            const cur = currentAcademicYear(); const s0 = getSettings(); const old = Number(s0.checklistYear);
+            if (!Number.isInteger(old) || old <= 0) { saveSetting('checklistYear', String(cur)); return false; } // 처음: 지금 체크를 이번 학년도 것으로
+            if (old >= cur) return false;
+            const months = {};
+            for (let m = 1; m <= 12; m++) { const v = Storage.get(`checklist_${m}`, {}); if (v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).some(Boolean)) months[m] = v; }
+            if (Object.keys(months).length) {
+                const archive = Storage.get('checklist_archive', {}); const safe = archive && typeof archive === 'object' && !Array.isArray(archive) ? archive : {};
+                safe[String(old)] = months;
+                const keep = Object.keys(safe).sort().slice(-3); // 최근 3개 학년도만
+                if (!Storage.set('checklist_archive', Object.fromEntries(keep.map(k => [k, safe[k]])))) return false;
+            }
+            for (let m = 1; m <= 12; m++) if (!Storage.set(`checklist_${m}`, {})) return false;
+            if (Number(Storage.get('ics_year', cur)) < cur) Storage.set('ics_year', cur);
+            saveSetting('checklistYear', String(cur));
+            return Object.keys(months).length ? old : true;
+        }
         function getIcsYear() { const d = new Date(); const def = d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; const y = Number(Storage.get('ics_year', def)); return Number.isFinite(y) && y > 2000 ? y : def; }
         function getTaskDate(sy, m, idx) { const saved = Storage.get('year_task_dates', {})[`${sy}_${m}_${idx}`]; return saved || `${m >= 3 ? sy : sy + 1}-${pad2(m)}-01`; }
         function setTaskDate(sy, m, idx, v) { const all = Storage.get('year_task_dates', {}); if (v && !isNaN(parseYMD(v))) all[`${sy}_${m}_${idx}`] = v; else delete all[`${sy}_${m}_${idx}`]; Storage.set('year_task_dates', all); }
@@ -4339,6 +4361,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             theme_mode:'string', ics_year:'number', situation_runs:'object', start_courses:'object', reply_deadlines:'array', attendance_evidence:'array'
         };
         for (let month = 1; month <= 12; month++) BACKUP_TYPES[`checklist_${month}`] = 'object';
+        BACKUP_TYPES.checklist_archive = 'object';
         const BACKUP_MAX_BYTES = 20 * 1024 * 1024;
         function validBackupDate(value) {
             if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -4364,6 +4387,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             if (key === 'theme_mode' && !['light','dark','system'].includes(value)) return false;
             if (key === 'ics_year' && (!Number.isInteger(value) || value < 1900 || value > 2200)) return false;
             if (['bookmarks','recent_views','quiz_wrongs','learned_cards'].includes(key) && !value.every(id => Number.isInteger(id) && id > 0 && id <= 1000000)) return false;
+            if (key === 'checklist_archive') return Object.entries(value).length <= 5 && Object.entries(value).every(([y, months]) => /^\d{4}$/.test(y) && months && typeof months === 'object' && !Array.isArray(months) && Object.entries(months).every(([m, st]) => /^(?:[1-9]|1[0-2])$/.test(m) && st && typeof st === 'object' && !Array.isArray(st) && Object.entries(st).every(([i, d]) => /^\d+$/.test(i) && typeof d === 'boolean')));
             if (key.startsWith('checklist_') && !Object.entries(value).every(([index, done]) => /^\d+$/.test(index) && typeof done === 'boolean')) return false;
             if (key === 'recent_searches' && !value.every(query => typeof query === 'string')) return false;
             if (key === 'custom_templates' && !value.every(item => item && typeof item === 'object' && !Array.isArray(item) && ['id','title','content'].every(field => typeof item[field] === 'string'))) return false;
@@ -6776,7 +6800,9 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             applyFontScale();
             await loadData();
             await Vault.init();
+            const rolled = startNewChecklistYear();
             router.init();
+            if (typeof rolled === 'number') setTimeout(() => showToast(`${currentAcademicYear()}학년도를 시작했어요. ${rolled}학년도 체크는 보관했어요.`, 'info'), 600);
             startBellWatcher();
             registerSW();
             setTimeout(remindWeeklyAgenda, 1500);
