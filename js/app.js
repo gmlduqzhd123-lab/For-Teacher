@@ -893,20 +893,23 @@
         let EXTRA_TERMS_UPDATED = '';
         let EXTRA_TERMS_VERSION = null;
         async function loadData() {
-            try {
-                const mapResponse = await fetch('data/legacy-map.json', { cache: 'no-cache' });
-                if (mapResponse.ok) LEGACY_TERM_MAP = (await mapResponse.json()).termIdMap || {};
-            } catch (_) { /* Older offline caches can still show the ungrouped search. */ }
-            try {
-                const linkResponse = await fetch('data/public-links.json', { cache: 'no-cache' });
-                if (linkResponse.ok) PUBLIC_LINKS = await linkResponse.json();
-            } catch (_) { /* Existing numeric links remain usable offline. */ }
+            // 시작 자료 6개를 한꺼번에 요청하고(느린 망에서 순서대로 기다리지 않도록), 처리는 기존 순서대로
+            const getJSON = url => fetch(url, { cache: 'no-cache' }).then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            });
+            const settle = promise => promise.then(value => ({ value }), error => ({ error }));
+            const [mapR, linkR, extraR, termsR, metaR, tasksR] = await Promise.all([
+                'data/legacy-map.json', 'data/public-links.json', 'data/terms-extra.json',
+                'terms.json', 'data/content-meta.json', 'data/year-tasks-extra.json'
+            ].map(url => settle(getJSON(url))));
+            if (mapR.value) LEGACY_TERM_MAP = mapR.value.termIdMap || {}; // 예전 캐시는 묶지 않은 검색을 그대로 표시
+            if (linkR.value) PUBLIC_LINKS = linkR.value; // 없으면 숫자 링크만 사용
             // 덧붙이는 용어(data/terms-extra.json, 번호 3001~): 기준 용어(terms.json)는 즐겨찾기 번호 보존을 위해 고정
             let extraTerms = [];
             try {
-                const extraRes = await fetch('data/terms-extra.json', { cache: 'no-cache' });
-                if (!extraRes.ok) throw new Error('extra terms unavailable');
-                const extra = await extraRes.json();
+                if (extraR.error) throw extraR.error;
+                const extra = extraR.value;
                 if (typeof extra?.updatedAt === 'string') EXTRA_TERMS_UPDATED = extra.updatedAt;
                 if (Number.isInteger(extra?.version)) EXTRA_TERMS_VERSION = extra.version;
                 extraTerms = (Array.isArray(extra?.terms) ? extra.terms : []).filter(t => t && Number.isInteger(t.id) && t.id >= 3001 && t.keyword && t.description && t.simple);
@@ -918,9 +921,8 @@
                 return { ...data, terms: [...data.terms, ...extraTerms.filter(t => !ids.has(t.id) && !kws.has(t.keyword))] };
             };
             try {
-                const res = await fetch('terms.json', { cache: 'no-cache' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const json = await res.json();
+                if (termsR.error) throw termsR.error;
+                const json = termsR.value;
                 if (!json || !Array.isArray(json.terms) || json.terms.length === 0) throw new Error('terms 항목이 없습니다');
                 buildData(withExtra(json));
                 DATA_META.source = 'terms.json';
@@ -929,18 +931,13 @@
                 buildData(withExtra(DEFAULT_DATA));
                 DATA_META.source = '내장 데이터';
             }
-            try {
-                const metaResponse = await fetch('data/content-meta.json', { cache: 'no-cache' });
-                if (!metaResponse.ok) throw new Error('metadata unavailable');
-                const metadata = await metaResponse.json();
-                const expected = `${DATA_META.version}-${DATA_META.updatedAt}`;
-                if (metadata.metadataSchemaVersion === 1 && metadata.contentVersion === expected) CONTENT_META = metadata;
-            } catch (_) { CONTENT_META = null; }
+            const metadata = metaR.value;
+            const expected = `${DATA_META.version}-${DATA_META.updatedAt}`;
+            CONTENT_META = metadata && metadata.metadataSchemaVersion === 1 && metadata.contentVersion === expected ? metadata : null;
             // 일반 학교 업무 예시: 기준 연간 업무 뒤에만 이어 붙여 기존 체크 위치(checklist_월의 순번)를 유지
             try {
-                const extraResponse = await fetch('data/year-tasks-extra.json', { cache: 'no-cache' });
-                if (!extraResponse.ok) throw new Error('extra tasks unavailable');
-                const extra = await extraResponse.json();
+                if (tasksR.error) throw tasksR.error;
+                const extra = tasksR.value;
                 for (let m = 1; m <= 12; m++) {
                     const list = Array.isArray(extra?.tasks?.[m]) ? extra.tasks[m] : [];
                     const seen = new Set((YEAR_TASKS[m] || []).map(t => t.title));
@@ -4323,6 +4320,16 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 // 내 자료가 비어 있으면 한 줄 안내 크기로
                 if (c.dataset.myboxTab === 'mine' && /없습니다|여기에 모입니다/.test(c.textContent) && !c.querySelector('[onclick^="openDetail"]')) c.classList.add('mybox-empty');
             });
+            // 내 자료 카드가 모두 비었으면 카드 3개 대신 한 줄 안내와 자주 찾는 용어
+            const mine = cards.filter(c => c.dataset.myboxTab === 'mine');
+            if (mine.length && mine.every(c => c.classList.contains('mybox-empty'))) {
+                const guide = document.createElement('div');
+                guide.className = 'mybox-mine-guide bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4';
+                guide.dataset.myboxTab = 'mine';
+                guide.innerHTML = `<p class="text-sm font-bold text-slate-700 dark:text-slate-200">용어를 열어 즐겨찾기나 메모를 남기면 여기에 모여요.</p><div class="mt-3 flex flex-wrap gap-2" aria-label="자주 찾는 용어">${['관외 전보', '학교폭력', '품의', '안전사고', '출석인정결석', '생기부'].map(kw => `<button type="button" data-kw="${escapeHTML(kw)}" onclick="router.navigate('search', this.dataset.kw)" class="min-h-[44px] px-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-600">${escapeHTML(kw)}</button>`).join('')}</div>`;
+                mine[0].before(guide);
+                mine.forEach(c => { c.dataset.myboxTab = 'mine-empty'; c.hidden = true; });
+            }
             const bar = document.createElement('div');
             bar.className = 'mybox-tabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', '나의 교직함 구역');
             bar.innerHTML = MYBOX_TABS.map(t => `<button type="button" role="tab" id="mybox-tab-${t.id}" data-tab="${t.id}" aria-selected="false" class="mybox-tab">${t.label}</button>`).join('');
@@ -4335,12 +4342,20 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             });
             setMyboxTab(myboxTab, false);
         }
+        // 검색 '도구 ▾' 메뉴: 바깥을 누르거나 Esc를 누르면 닫기
+        document.addEventListener('click', e => {
+            document.querySelectorAll('details.search-tools-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            document.querySelectorAll('details.search-tools-menu[open]').forEach(d => { d.open = false; d.querySelector('summary')?.focus(); });
+        });
         function setMyboxTab(id, remember = true) {
             if (!MYBOX_TABS.some(t => t.id === id)) id = 'mine';
             myboxTab = id;
             if (remember) { try { sessionStorage.setItem('gb1000_mybox_tab', id); } catch (_) {} }
             document.querySelectorAll('.mybox-tab').forEach(b => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-            document.querySelectorAll('[data-mybox-tab]').forEach(c => { c.hidden = c.dataset.myboxTab !== id; c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', `mybox-tab-${c.dataset.myboxTab}`); });
+            document.querySelectorAll('[data-mybox-tab]:not([data-mybox-tab="mine-empty"])').forEach(c => { c.hidden = c.dataset.myboxTab !== id; c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', `mybox-tab-${c.dataset.myboxTab}`); });
         }
         async function updateOfflineStatus() {
             const label = document.getElementById('offline-status'); if (!label) return;
