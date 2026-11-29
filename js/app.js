@@ -10,7 +10,21 @@
         function highlightText(text, query) { if(!query||!text) return escapeHTML(text); const sT=escapeHTML(text); const sQ=escapeHTML(query); try{ const r=new RegExp(`(${sQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'); return sT.replace(r, '<span class="bg-amber-200 dark:bg-amber-800 text-slate-900 dark:text-white px-0.5 rounded">$1</span>'); } catch(e){ return sT; } }
         // 저장 상태 표시: 제목 옆 [data-save-badge="키,키"]에 마지막 저장 시각과 암호화 여부를 보여 줌
         const savedAt = {};
-        function noteSaved(k) { savedAt[k] = Date.now(); refreshSaveBadges(); }
+        function noteSaved(k) { savedAt[k] = Date.now(); refreshSaveBadges(); if (PERSIST_KEYS.includes(k)) requestPersistOnce(); }
+        // 오래 보관 요청: 기록을 처음 저장할 때 브라우저에 '이 사이트 자료를 지우지 말아 달라'고 한 번 요청 (사파리·크롬이 공간 정리 때 지우지 않게)
+        const PERSIST_KEYS = ['class_names', 'counsel_records', 'attendance_evidence', 'record_drafts', 'board_tasks', 'timetable'];
+        let persistAsked = false;
+        async function requestPersistOnce() {
+            if (persistAsked || !navigator.storage?.persist) return; persistAsked = true;
+            try { if (!(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (_) {}
+            const el = document.getElementById('persist-status'); if (el) updatePersistStatus();
+        }
+        async function updatePersistStatus() {
+            const el = document.getElementById('persist-status'); if (!el) return;
+            if (!navigator.storage?.persisted) { el.innerHTML = '이 브라우저는 오래 보관 요청을 지원하지 않아요. 백업을 자주 받아 두세요.'; return; }
+            let ok = false; try { ok = await navigator.storage.persisted(); } catch (_) {}
+            el.innerHTML = ok ? '✅ 이 브라우저가 자료를 지우지 않고 보관하도록 허용했어요.' : `⚠️ 저장 공간이 부족하거나 오래 열지 않으면 브라우저가 자료를 정리할 수 있어요. 홈 화면에 앱으로 설치하면 더 안전해요. <button type="button" onclick="persistAsked = false; requestPersistOnce()" class="font-bold underline">오래 보관 요청</button>`;
+        }
         function saveBadgeHTML(keys) { return `<span class="save-badge" data-save-badge="${keys.join(',')}" aria-live="polite"></span>`; }
         function refreshSaveBadges() {
             document.querySelectorAll('[data-save-badge]').forEach(el => {
@@ -879,20 +893,23 @@
         let EXTRA_TERMS_UPDATED = '';
         let EXTRA_TERMS_VERSION = null;
         async function loadData() {
-            try {
-                const mapResponse = await fetch('data/legacy-map.json', { cache: 'no-cache' });
-                if (mapResponse.ok) LEGACY_TERM_MAP = (await mapResponse.json()).termIdMap || {};
-            } catch (_) { /* Older offline caches can still show the ungrouped search. */ }
-            try {
-                const linkResponse = await fetch('data/public-links.json', { cache: 'no-cache' });
-                if (linkResponse.ok) PUBLIC_LINKS = await linkResponse.json();
-            } catch (_) { /* Existing numeric links remain usable offline. */ }
+            // 시작 자료 6개를 한꺼번에 요청하고(느린 망에서 순서대로 기다리지 않도록), 처리는 기존 순서대로
+            const getJSON = url => fetch(url, { cache: 'no-cache' }).then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            });
+            const settle = promise => promise.then(value => ({ value }), error => ({ error }));
+            const [mapR, linkR, extraR, termsR, metaR, tasksR] = await Promise.all([
+                'data/legacy-map.json', 'data/public-links.json', 'data/terms-extra.json',
+                'terms.json', 'data/content-meta.json', 'data/year-tasks-extra.json'
+            ].map(url => settle(getJSON(url))));
+            if (mapR.value) LEGACY_TERM_MAP = mapR.value.termIdMap || {}; // 예전 캐시는 묶지 않은 검색을 그대로 표시
+            if (linkR.value) PUBLIC_LINKS = linkR.value; // 없으면 숫자 링크만 사용
             // 덧붙이는 용어(data/terms-extra.json, 번호 3001~): 기준 용어(terms.json)는 즐겨찾기 번호 보존을 위해 고정
             let extraTerms = [];
             try {
-                const extraRes = await fetch('data/terms-extra.json', { cache: 'no-cache' });
-                if (!extraRes.ok) throw new Error('extra terms unavailable');
-                const extra = await extraRes.json();
+                if (extraR.error) throw extraR.error;
+                const extra = extraR.value;
                 if (typeof extra?.updatedAt === 'string') EXTRA_TERMS_UPDATED = extra.updatedAt;
                 if (Number.isInteger(extra?.version)) EXTRA_TERMS_VERSION = extra.version;
                 extraTerms = (Array.isArray(extra?.terms) ? extra.terms : []).filter(t => t && Number.isInteger(t.id) && t.id >= 3001 && t.keyword && t.description && t.simple);
@@ -904,9 +921,8 @@
                 return { ...data, terms: [...data.terms, ...extraTerms.filter(t => !ids.has(t.id) && !kws.has(t.keyword))] };
             };
             try {
-                const res = await fetch('terms.json', { cache: 'no-cache' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const json = await res.json();
+                if (termsR.error) throw termsR.error;
+                const json = termsR.value;
                 if (!json || !Array.isArray(json.terms) || json.terms.length === 0) throw new Error('terms 항목이 없습니다');
                 buildData(withExtra(json));
                 DATA_META.source = 'terms.json';
@@ -915,18 +931,13 @@
                 buildData(withExtra(DEFAULT_DATA));
                 DATA_META.source = '내장 데이터';
             }
-            try {
-                const metaResponse = await fetch('data/content-meta.json', { cache: 'no-cache' });
-                if (!metaResponse.ok) throw new Error('metadata unavailable');
-                const metadata = await metaResponse.json();
-                const expected = `${DATA_META.version}-${DATA_META.updatedAt}`;
-                if (metadata.metadataSchemaVersion === 1 && metadata.contentVersion === expected) CONTENT_META = metadata;
-            } catch (_) { CONTENT_META = null; }
+            const metadata = metaR.value;
+            const expected = `${DATA_META.version}-${DATA_META.updatedAt}`;
+            CONTENT_META = metadata && metadata.metadataSchemaVersion === 1 && metadata.contentVersion === expected ? metadata : null;
             // 일반 학교 업무 예시: 기준 연간 업무 뒤에만 이어 붙여 기존 체크 위치(checklist_월의 순번)를 유지
             try {
-                const extraResponse = await fetch('data/year-tasks-extra.json', { cache: 'no-cache' });
-                if (!extraResponse.ok) throw new Error('extra tasks unavailable');
-                const extra = await extraResponse.json();
+                if (tasksR.error) throw tasksR.error;
+                const extra = tasksR.value;
                 for (let m = 1; m <= 12; m++) {
                     const list = Array.isArray(extra?.tasks?.[m]) ? extra.tasks[m] : [];
                     const seen = new Set((YEAR_TASKS[m] || []).map(t => t.title));
@@ -1252,6 +1263,20 @@
             document.getElementById('home-onboard')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         }
         function dismissOnboard() { saveSetting('onboarded', '1'); renderHome(document.getElementById('app-view')); }
+        // 백업 알림: 학급·개인 기록이 있는데 30일 넘게 백업하지 않았으면 홈에 (다음에 → 7일 뒤 다시)
+        function backupNudgeHTML(s) {
+            const today = new Date(); const daysSince = d => { const t = parseYMD(d || ''); return isNaN(t) ? Infinity : Math.floor((today - t) / 86400000); };
+            if (daysSince(s.backupNudgeAt) < 7) return '';
+            const since = daysSince(s.lastBackupAt); if (since <= 30) return '';
+            let has = Vault.state === 'locked' || Vault.state === 'unlocked';
+            try { has = has || parseNameList(Storage.get('class_names', '')).length > 0 || getCounsel().length > 0 || getAttendance().length > 0 || Object.values(getRecordDrafts() || {}).some(t => String(t || '').trim()); } catch (_) {}
+            if (!has) return '';
+            return `
+                    <section id="home-backup-nudge" class="mt-5 p-4 rounded-2xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 flex flex-wrap items-center justify-between gap-3" aria-label="백업 알림">
+                        <p class="text-sm font-bold text-amber-900 dark:text-amber-100"><i class="fa-solid fa-shield-halved mr-1" aria-hidden="true"></i>${since === Infinity ? '아직 백업한 적이 없어요.' : `백업한 지 ${since}일 지났어요.`} <span class="font-semibold">기록은 이 기기에만 있어요.</span></p>
+                        <div class="flex gap-2"><button type="button" onclick="router.navigate('mybox', 'backup')" class="min-h-[40px] px-4 rounded-xl bg-amber-800 text-white text-xs font-bold">백업하러 가기</button><button type="button" onclick="saveSetting('backupNudgeAt', ymd(new Date())); renderHome(document.getElementById('app-view'))" class="min-h-[40px] px-3 rounded-xl text-xs font-bold text-amber-900 dark:text-amber-100 underline">다음에</button></div>
+                    </section>`;
+        }
         function onboardHTML(s) {
             if (s.onboarded) return '';
             const role = ONBOARD_ROLES.find(r => r.id === s.role);
@@ -1376,6 +1401,7 @@ ${weeklyAgendaHTML()}
                             </div>
                         </div>
                     </section>
+                    ${backupNudgeHTML(s)}
                     ${onboardHTML(s)}
                     ${agendaFirst ? agendaSection : ''}
 
@@ -1462,7 +1488,7 @@ ${weeklyAgendaHTML()}
             const container = document.getElementById('home-checklist-preview');
             if (!container) return;
             const tasks = YEAR_TASKS[month] || YEAR_TASKS[3];
-            const checkedState = Storage.get(`checklist_${month}`, {});
+            const checkedState = getChecklist(month);
             container.innerHTML = tasks.slice(0, 4).map((task, idx) => `
                 <li><label class="flex items-center gap-3 min-h-[44px] text-base cursor-pointer text-slate-800 dark:text-slate-200">
                     <input type="checkbox" ${checkedState[idx] ? 'checked' : ''} onchange="toggleHomeChecklist(${month}, ${idx})" class="w-5 h-5 shrink-0 rounded accent-blue-700 cursor-pointer">
@@ -1477,8 +1503,8 @@ ${weeklyAgendaHTML()}
         }
 
         function toggleHomeChecklist(month, idx) {
-            const state = Storage.get(`checklist_${month}`, {});
-            state[idx] = !state[idx]; Storage.set(`checklist_${month}`, state); renderHomeChecklistPreview(month);
+            const state = getChecklist(month);
+            state[idx] = !state[idx]; setChecklist(month, state); renderHomeChecklistPreview(month);
         }
 
         // ---------- 6. 문서/알림장 생성기 (내 양식 · 자동 입력 · 동료 공유 · 글자 수 · 인쇄) ----------
@@ -3674,7 +3700,7 @@ ${weeklyAgendaHTML()}
                             const allTasks = YEAR_TASKS[m] || [];
                             // 필터링해도 원래 인덱스를 유지해야 체크 상태가 다른 업무에 적용되지 않음
                             const filteredTasks = allTasks.map((task, idx) => ({ task, idx })).filter(({ task }) => roleMatch(task));
-                            const checkedState = Storage.get(`checklist_${m}`, {});
+                            const checkedState = getChecklist(m);
 
                             return `
                                 <div id="year-month-${m}" class="scroll-mt-4 bg-white dark:bg-slate-800 p-6 rounded-3xl border ${isCurrent ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm flex flex-col justify-between">
@@ -3717,7 +3743,7 @@ ${weeklyAgendaHTML()}
             const savedDates = Storage.get('year_task_dates', {});
             const items = [];
             [month === 1 ? 12 : month - 1, month, month === 12 ? 1 : month + 1].forEach(m => {
-                const done = Storage.get(`checklist_${m}`, {});
+                const done = month === 2 && m === 3 ? {} : getChecklist(m); // 2월에 보는 '3월 준비'는 다음 학년도 일이라 작년 3월 체크를 쓰지 않음
                 const yearOf = month === 3 && m === 2 ? sy - 1 : month === 2 && m === 3 ? sy + 1 : sy; // 학년도는 3월에 바뀜
                 (YEAR_TASKS[m] || []).forEach((task, idx) => {
                     if (done[idx]) return;
@@ -3804,9 +3830,9 @@ ${weeklyAgendaHTML()}
                             </div>`;
         }
         function toggleAgendaTask(month, idx) {
-            const state = Storage.get(`checklist_${month}`, {});
+            const state = getChecklist(month);
             state[idx] = true;
-            if (Storage.set(`checklist_${month}`, state)) showToast('완료로 표시했어요. 교사의 1년에서 되돌릴 수 있어요.', 'success');
+            if (setChecklist(month, state)) showToast('완료로 표시했어요. 교사의 1년에서 되돌릴 수 있어요.', 'success');
             if (router.current === 'home') router.render();
         }
         async function toggleWeeklyReminder() {
@@ -3836,12 +3862,34 @@ ${weeklyAgendaHTML()}
         }
 
         function toggleYearChecklist(month, idx) {
-            const state = Storage.get(`checklist_${month}`, {});
-            state[idx] = !state[idx]; Storage.set(`checklist_${month}`, state);
+            const state = getChecklist(month);
+            state[idx] = !state[idx]; setChecklist(month, state);
             showToast('체크리스트가 반영되었습니다.', 'success'); rerenderKeepScroll(); // 체크 후 스크롤 위치 유지
         }
 
         // ---------- 9. 달력(.ics) 내보내기 ----------
+        // 학년도별 체크: checklist_1~12는 settings.checklistYear 학년도의 체크. 새 학년도(3월~)에 처음 열면 작년 체크를 보관함으로 옮기고 새로 시작
+        function currentAcademicYear(d = new Date()) { return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+        function checklistIsStale() { const y = Number(getSettings().checklistYear); return Number.isInteger(y) && y > 0 && y < currentAcademicYear(); }
+        function getChecklist(m) { if (checklistIsStale()) return {}; const v = Storage.get(`checklist_${m}`, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+        function setChecklist(m, state) { if (checklistIsStale()) startNewChecklistYear(); return Storage.set(`checklist_${m}`, state); }
+        function startNewChecklistYear() {
+            const cur = currentAcademicYear(); const s0 = getSettings(); const old = Number(s0.checklistYear);
+            if (!Number.isInteger(old) || old <= 0) { saveSetting('checklistYear', String(cur)); return false; } // 처음: 지금 체크를 이번 학년도 것으로
+            if (old >= cur) return false;
+            const months = {};
+            for (let m = 1; m <= 12; m++) { const v = Storage.get(`checklist_${m}`, {}); if (v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).some(Boolean)) months[m] = v; }
+            if (Object.keys(months).length) {
+                const archive = Storage.get('checklist_archive', {}); const safe = archive && typeof archive === 'object' && !Array.isArray(archive) ? archive : {};
+                safe[String(old)] = months;
+                const keep = Object.keys(safe).sort().slice(-3); // 최근 3개 학년도만
+                if (!Storage.set('checklist_archive', Object.fromEntries(keep.map(k => [k, safe[k]])))) return false;
+            }
+            for (let m = 1; m <= 12; m++) if (!Storage.set(`checklist_${m}`, {})) return false;
+            if (Number(Storage.get('ics_year', cur)) < cur) Storage.set('ics_year', cur);
+            saveSetting('checklistYear', String(cur));
+            return Object.keys(months).length ? old : true;
+        }
         function getIcsYear() { const d = new Date(); const def = d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; const y = Number(Storage.get('ics_year', def)); return Number.isFinite(y) && y > 2000 ? y : def; }
         function getTaskDate(sy, m, idx) { const saved = Storage.get('year_task_dates', {})[`${sy}_${m}_${idx}`]; return saved || `${m >= 3 ? sy : sy + 1}-${pad2(m)}-01`; }
         function setTaskDate(sy, m, idx, v) { const all = Storage.get('year_task_dates', {}); if (v && !isNaN(parseYMD(v))) all[`${sy}_${m}_${idx}`] = v; else delete all[`${sy}_${m}_${idx}`]; Storage.set('year_task_dates', all); }
@@ -4212,6 +4260,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                             <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${s.lastBackupAt ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'}"><i class="fa-regular fa-clock mr-1"></i>마지막 백업: ${escapeHTML(s.lastBackupAt || '아직 백업 기록 없음')}</span>
                         </div>
                         <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">기록은 현재 이 기기의 이 브라우저에 저장됩니다. 학기말이나 컴퓨터 교체 시 <b>통합 암호화 백업</b>으로 모든 자료를 한 번에 안전하게 보관하세요.</p>
+                        <p id="persist-status" class="text-xs leading-relaxed text-slate-600 dark:text-slate-300" aria-live="polite"></p>
 
                         <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-3">
                             <div class="flex items-center justify-between">
@@ -4246,6 +4295,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             ` + FOOTER_HTML;
             updateOfflineStatus();
             applyMyboxTabs(container);
+            updatePersistStatus();
             if (router.param === 'calendar') requestAnimationFrame(() => document.getElementById('school-calendar-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'ai') requestAnimationFrame(() => document.getElementById('ai-settings-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'vault') requestAnimationFrame(() => document.getElementById('vault-card')?.scrollIntoView({ block: 'center' }));
@@ -4270,6 +4320,16 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 // 내 자료가 비어 있으면 한 줄 안내 크기로
                 if (c.dataset.myboxTab === 'mine' && /없습니다|여기에 모입니다/.test(c.textContent) && !c.querySelector('[onclick^="openDetail"]')) c.classList.add('mybox-empty');
             });
+            // 내 자료 카드가 모두 비었으면 카드 3개 대신 한 줄 안내와 자주 찾는 용어
+            const mine = cards.filter(c => c.dataset.myboxTab === 'mine');
+            if (mine.length && mine.every(c => c.classList.contains('mybox-empty'))) {
+                const guide = document.createElement('div');
+                guide.className = 'mybox-mine-guide bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4';
+                guide.dataset.myboxTab = 'mine';
+                guide.innerHTML = `<p class="text-sm font-bold text-slate-700 dark:text-slate-200">용어를 열어 즐겨찾기나 메모를 남기면 여기에 모여요.</p><div class="mt-3 flex flex-wrap gap-2" aria-label="자주 찾는 용어">${['관외 전보', '학교폭력', '품의', '안전사고', '출석인정결석', '생기부'].map(kw => `<button type="button" data-kw="${escapeHTML(kw)}" onclick="router.navigate('search', this.dataset.kw)" class="min-h-[44px] px-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-600">${escapeHTML(kw)}</button>`).join('')}</div>`;
+                mine[0].before(guide);
+                mine.forEach(c => { c.dataset.myboxTab = 'mine-empty'; c.hidden = true; });
+            }
             const bar = document.createElement('div');
             bar.className = 'mybox-tabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', '나의 교직함 구역');
             bar.innerHTML = MYBOX_TABS.map(t => `<button type="button" role="tab" id="mybox-tab-${t.id}" data-tab="${t.id}" aria-selected="false" class="mybox-tab">${t.label}</button>`).join('');
@@ -4282,12 +4342,20 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             });
             setMyboxTab(myboxTab, false);
         }
+        // 검색 '도구 ▾' 메뉴: 바깥을 누르거나 Esc를 누르면 닫기
+        document.addEventListener('click', e => {
+            document.querySelectorAll('details.search-tools-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            document.querySelectorAll('details.search-tools-menu[open]').forEach(d => { d.open = false; d.querySelector('summary')?.focus(); });
+        });
         function setMyboxTab(id, remember = true) {
             if (!MYBOX_TABS.some(t => t.id === id)) id = 'mine';
             myboxTab = id;
             if (remember) { try { sessionStorage.setItem('gb1000_mybox_tab', id); } catch (_) {} }
             document.querySelectorAll('.mybox-tab').forEach(b => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-            document.querySelectorAll('[data-mybox-tab]').forEach(c => { c.hidden = c.dataset.myboxTab !== id; c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', `mybox-tab-${c.dataset.myboxTab}`); });
+            document.querySelectorAll('[data-mybox-tab]:not([data-mybox-tab="mine-empty"])').forEach(c => { c.hidden = c.dataset.myboxTab !== id; c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', `mybox-tab-${c.dataset.myboxTab}`); });
         }
         async function updateOfflineStatus() {
             const label = document.getElementById('offline-status'); if (!label) return;
@@ -4339,6 +4407,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             theme_mode:'string', ics_year:'number', situation_runs:'object', start_courses:'object', reply_deadlines:'array', attendance_evidence:'array'
         };
         for (let month = 1; month <= 12; month++) BACKUP_TYPES[`checklist_${month}`] = 'object';
+        BACKUP_TYPES.checklist_archive = 'object';
         const BACKUP_MAX_BYTES = 20 * 1024 * 1024;
         function validBackupDate(value) {
             if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -4364,6 +4433,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             if (key === 'theme_mode' && !['light','dark','system'].includes(value)) return false;
             if (key === 'ics_year' && (!Number.isInteger(value) || value < 1900 || value > 2200)) return false;
             if (['bookmarks','recent_views','quiz_wrongs','learned_cards'].includes(key) && !value.every(id => Number.isInteger(id) && id > 0 && id <= 1000000)) return false;
+            if (key === 'checklist_archive') return Object.entries(value).length <= 5 && Object.entries(value).every(([y, months]) => /^\d{4}$/.test(y) && months && typeof months === 'object' && !Array.isArray(months) && Object.entries(months).every(([m, st]) => /^(?:[1-9]|1[0-2])$/.test(m) && st && typeof st === 'object' && !Array.isArray(st) && Object.entries(st).every(([i, d]) => /^\d+$/.test(i) && typeof d === 'boolean')));
             if (key.startsWith('checklist_') && !Object.entries(value).every(([index, done]) => /^\d+$/.test(index) && typeof done === 'boolean')) return false;
             if (key === 'recent_searches' && !value.every(query => typeof query === 'string')) return false;
             if (key === 'custom_templates' && !value.every(item => item && typeof item === 'object' && !Array.isArray(item) && ['id','title','content'].every(field => typeof item[field] === 'string'))) return false;
@@ -6776,7 +6846,9 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             applyFontScale();
             await loadData();
             await Vault.init();
+            const rolled = startNewChecklistYear();
             router.init();
+            if (typeof rolled === 'number') setTimeout(() => showToast(`${currentAcademicYear()}학년도를 시작했어요. ${rolled}학년도 체크는 보관했어요.`, 'info'), 600);
             startBellWatcher();
             registerSW();
             setTimeout(remindWeeklyAgenda, 1500);
