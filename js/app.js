@@ -10,7 +10,21 @@
         function highlightText(text, query) { if(!query||!text) return escapeHTML(text); const sT=escapeHTML(text); const sQ=escapeHTML(query); try{ const r=new RegExp(`(${sQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'); return sT.replace(r, '<span class="bg-amber-200 dark:bg-amber-800 text-slate-900 dark:text-white px-0.5 rounded">$1</span>'); } catch(e){ return sT; } }
         // 저장 상태 표시: 제목 옆 [data-save-badge="키,키"]에 마지막 저장 시각과 암호화 여부를 보여 줌
         const savedAt = {};
-        function noteSaved(k) { savedAt[k] = Date.now(); refreshSaveBadges(); }
+        function noteSaved(k) { savedAt[k] = Date.now(); refreshSaveBadges(); if (PERSIST_KEYS.includes(k)) requestPersistOnce(); }
+        // 오래 보관 요청: 기록을 처음 저장할 때 브라우저에 '이 사이트 자료를 지우지 말아 달라'고 한 번 요청 (사파리·크롬이 공간 정리 때 지우지 않게)
+        const PERSIST_KEYS = ['class_names', 'counsel_records', 'attendance_evidence', 'record_drafts', 'board_tasks', 'timetable'];
+        let persistAsked = false;
+        async function requestPersistOnce() {
+            if (persistAsked || !navigator.storage?.persist) return; persistAsked = true;
+            try { if (!(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (_) {}
+            const el = document.getElementById('persist-status'); if (el) updatePersistStatus();
+        }
+        async function updatePersistStatus() {
+            const el = document.getElementById('persist-status'); if (!el) return;
+            if (!navigator.storage?.persisted) { el.innerHTML = '이 브라우저는 오래 보관 요청을 지원하지 않아요. 백업을 자주 받아 두세요.'; return; }
+            let ok = false; try { ok = await navigator.storage.persisted(); } catch (_) {}
+            el.innerHTML = ok ? '✅ 이 브라우저가 자료를 지우지 않고 보관하도록 허용했어요.' : `⚠️ 저장 공간이 부족하거나 오래 열지 않으면 브라우저가 자료를 정리할 수 있어요. 홈 화면에 앱으로 설치하면 더 안전해요. <button type="button" onclick="persistAsked = false; requestPersistOnce()" class="font-bold underline">오래 보관 요청</button>`;
+        }
         function saveBadgeHTML(keys) { return `<span class="save-badge" data-save-badge="${keys.join(',')}" aria-live="polite"></span>`; }
         function refreshSaveBadges() {
             document.querySelectorAll('[data-save-badge]').forEach(el => {
@@ -1252,6 +1266,20 @@
             document.getElementById('home-onboard')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         }
         function dismissOnboard() { saveSetting('onboarded', '1'); renderHome(document.getElementById('app-view')); }
+        // 백업 알림: 학급·개인 기록이 있는데 30일 넘게 백업하지 않았으면 홈에 (다음에 → 7일 뒤 다시)
+        function backupNudgeHTML(s) {
+            const today = new Date(); const daysSince = d => { const t = parseYMD(d || ''); return isNaN(t) ? Infinity : Math.floor((today - t) / 86400000); };
+            if (daysSince(s.backupNudgeAt) < 7) return '';
+            const since = daysSince(s.lastBackupAt); if (since <= 30) return '';
+            let has = Vault.state === 'locked' || Vault.state === 'unlocked';
+            try { has = has || parseNameList(Storage.get('class_names', '')).length > 0 || getCounsel().length > 0 || getAttendance().length > 0 || Object.values(getRecordDrafts() || {}).some(t => String(t || '').trim()); } catch (_) {}
+            if (!has) return '';
+            return `
+                    <section id="home-backup-nudge" class="mt-5 p-4 rounded-2xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 flex flex-wrap items-center justify-between gap-3" aria-label="백업 알림">
+                        <p class="text-sm font-bold text-amber-900 dark:text-amber-100"><i class="fa-solid fa-shield-halved mr-1" aria-hidden="true"></i>${since === Infinity ? '아직 백업한 적이 없어요.' : `백업한 지 ${since}일 지났어요.`} <span class="font-semibold">기록은 이 기기에만 있어요.</span></p>
+                        <div class="flex gap-2"><button type="button" onclick="router.navigate('mybox', 'backup')" class="min-h-[40px] px-4 rounded-xl bg-amber-800 text-white text-xs font-bold">백업하러 가기</button><button type="button" onclick="saveSetting('backupNudgeAt', ymd(new Date())); renderHome(document.getElementById('app-view'))" class="min-h-[40px] px-3 rounded-xl text-xs font-bold text-amber-900 dark:text-amber-100 underline">다음에</button></div>
+                    </section>`;
+        }
         function onboardHTML(s) {
             if (s.onboarded) return '';
             const role = ONBOARD_ROLES.find(r => r.id === s.role);
@@ -1376,6 +1404,7 @@ ${weeklyAgendaHTML()}
                             </div>
                         </div>
                     </section>
+                    ${backupNudgeHTML(s)}
                     ${onboardHTML(s)}
                     ${agendaFirst ? agendaSection : ''}
 
@@ -4234,6 +4263,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                             <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${s.lastBackupAt ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'}"><i class="fa-regular fa-clock mr-1"></i>마지막 백업: ${escapeHTML(s.lastBackupAt || '아직 백업 기록 없음')}</span>
                         </div>
                         <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">기록은 현재 이 기기의 이 브라우저에 저장됩니다. 학기말이나 컴퓨터 교체 시 <b>통합 암호화 백업</b>으로 모든 자료를 한 번에 안전하게 보관하세요.</p>
+                        <p id="persist-status" class="text-xs leading-relaxed text-slate-600 dark:text-slate-300" aria-live="polite"></p>
 
                         <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-3">
                             <div class="flex items-center justify-between">
@@ -4268,6 +4298,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             ` + FOOTER_HTML;
             updateOfflineStatus();
             applyMyboxTabs(container);
+            updatePersistStatus();
             if (router.param === 'calendar') requestAnimationFrame(() => document.getElementById('school-calendar-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'ai') requestAnimationFrame(() => document.getElementById('ai-settings-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'vault') requestAnimationFrame(() => document.getElementById('vault-card')?.scrollIntoView({ block: 'center' }));
