@@ -2650,6 +2650,36 @@
       "sourceIds": [
         "review-class-cover"
       ]
+    },
+    "term:3009": {
+      "reviewStatus": "needs-review",
+      "checkedAt": null,
+      "scope": null,
+      "sourceIds": []
+    },
+    "term:3010": {
+      "reviewStatus": "needs-review",
+      "checkedAt": null,
+      "scope": null,
+      "sourceIds": []
+    },
+    "term:3011": {
+      "reviewStatus": "needs-review",
+      "checkedAt": null,
+      "scope": null,
+      "sourceIds": []
+    },
+    "term:3012": {
+      "reviewStatus": "needs-review",
+      "checkedAt": null,
+      "scope": null,
+      "sourceIds": []
+    },
+    "term:3013": {
+      "reviewStatus": "needs-review",
+      "checkedAt": null,
+      "scope": null,
+      "sourceIds": []
     }
   },
   "reviewPriority": [
@@ -2792,9 +2822,42 @@
         "safety-medical-benefit",
         "safety-notice"
       ]
+    },
+    {
+      "id": "term:3009",
+      "suggestedSourceIds": [
+        "reg-service",
+        "rule-teacher-leave"
+      ]
+    },
+    {
+      "id": "term:3010",
+      "suggestedSourceIds": [
+        "reg-service",
+        "rule-teacher-leave"
+      ]
+    },
+    {
+      "id": "term:3011",
+      "suggestedSourceIds": [
+        "reg-service",
+        "rule-teacher-leave"
+      ]
+    },
+    {
+      "id": "term:3012",
+      "suggestedSourceIds": [
+        "reg-teacher-training"
+      ]
+    },
+    {
+      "id": "term:3013",
+      "suggestedSourceIds": [
+        "law-edu-officials"
+      ]
     }
   ],
   "reviewPriorityNote": "많이 찾고 틀리면 곤란한 용어 20개. 앱의 나의 교직함 › 내용 검수 현황에서 대조표를 내려받아 확인한 뒤, node scripts/content-review.mjs mark 로 기록합니다.",
-  "extraTermsUpdatedAt": "2026-11-20",
+  "extraTermsUpdatedAt": "2026-12-01",
   "extraTermsVersion": 2
 }
