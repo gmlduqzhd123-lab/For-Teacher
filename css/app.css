@@ -259,3 +259,8 @@
         .save-badge:empty { display: none; }
         .bg-teal-600 { background-color: #0f766e; } /* 흰 글자 대비 4.5:1 이상 */
         :where(.dark) .text-slate-500 { color: #94a3b8; } /* 다크 모드에서 dark: 지정이 없는 회색 글씨 대비 보정 */
+#year-ics[open] .year-ics-chevron { transform: rotate(180deg); }
+#year-ics > summary::-webkit-details-marker { display: none; }
+.situation-toggle[aria-expanded="true"] .situation-chevron { transform: rotate(180deg); }
+.search-tools-menu > summary { display: inline-flex; align-items: center; gap: 4px; }
+#sort-select { min-height: 40px; }

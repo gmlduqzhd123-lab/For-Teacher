@@ -3636,28 +3636,62 @@ ${weeklyAgendaHTML()}
             const reason = document.getElementById('fb-reason'); if (reason) reason.value = '기타';
         }
 
+        // 업무 순서: 제목 목록으로 보여 주고 눌러서 단계 펼치기 (펼친 상태는 이 탭에서 유지)
+        const navOpen = new Set((() => { try { return JSON.parse(sessionStorage.getItem('gb1000_nav_open') || '[]'); } catch (_) { return []; } })());
+        function saveNavOpen() { try { sessionStorage.setItem('gb1000_nav_open', JSON.stringify([...navOpen])); } catch (_) {} }
+        function setNavCardOpen(card, open) {
+            card.querySelector('.situation-toggle')?.setAttribute('aria-expanded', String(open));
+            const body = card.querySelector('.nav-body'); if (body) body.hidden = !open;
+        }
+        function toggleNavCard(publicId) {
+            const card = document.getElementById(`course-${publicId}`); if (!card) return;
+            const open = card.querySelector('.situation-toggle').getAttribute('aria-expanded') !== 'true';
+            if (open) navOpen.add(publicId); else navOpen.delete(publicId);
+            saveNavOpen(); setNavCardOpen(card, open); updateNavToggleAll();
+        }
+        function toggleAllNav() {
+            const cards = [...document.querySelectorAll('#navigator-grid .nav-card')];
+            const open = cards.some(c => c.querySelector('.situation-toggle').getAttribute('aria-expanded') !== 'true');
+            cards.forEach(c => { const id = c.dataset.publicId; if (open) navOpen.add(id); else navOpen.delete(id); setNavCardOpen(c, open); });
+            saveNavOpen(); updateNavToggleAll();
+        }
+        function updateNavToggleAll() {
+            const btn = document.getElementById('nav-toggle-all'); if (!btn) return;
+            const allOpen = [...document.querySelectorAll('#navigator-grid .situation-toggle')].every(b => b.getAttribute('aria-expanded') === 'true');
+            btn.textContent = allOpen ? '모두 접기' : '모두 펼치기';
+        }
         function renderNavigator(container) {
+            const target = router.param ? NAVIGATOR_COURSES.find(item => item.publicId === router.param || String(item.id) === router.param) : null;
+            if (target) { navOpen.add(target.publicId); saveNavOpen(); }
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
-                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">업무 순서</h2><p class="editorial-help">업무를 선택해 처리 단계와 관련 용어를 확인하세요.</p></div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        ${NAVIGATOR_COURSES.map(course => `
-                            <div id="course-${escapeHTML(course.publicId)}" class="bg-white dark:bg-slate-800 p-6 rounded-3xl border ${router.param && (course.publicId === router.param || String(course.id) === router.param) ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm flex flex-col justify-between">
-                                <div>
-                                    <span class="text-xs font-bold px-3 py-1 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 rounded-lg mb-3 inline-block">${escapeHTML(course.category)}</span>
-                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">${escapeHTML(course.title)}</h3>
+                    <div class="flex items-end justify-between gap-3"><div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">업무 순서</h2><p class="editorial-help">업무를 눌러 처리 단계와 관련 용어를 확인하세요.</p></div><button type="button" id="nav-toggle-all" onclick="toggleAllNav()" class="shrink-0 min-h-[44px] px-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200">모두 펼치기</button></div>
+                    <div id="navigator-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+                        ${NAVIGATOR_COURSES.map(course => {
+                            const open = navOpen.has(course.publicId);
+                            const bodyId = `nav-body-${course.id}`;
+                            return `
+                            <div id="course-${escapeHTML(course.publicId)}" data-public-id="${escapeHTML(course.publicId)}" class="nav-card scroll-mt-4 bg-white dark:bg-slate-800 p-5 rounded-3xl border ${target === course ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm">
+                                <button type="button" class="situation-toggle" aria-expanded="${open}" aria-controls="${bodyId}" data-public-id="${escapeHTML(course.publicId)}" onclick="toggleNavCard(this.dataset.publicId)">
+                                    <span class="min-w-0"><span class="text-xs font-bold px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-lg inline-block">${escapeHTML(course.category)}</span>
+                                    <span class="block mt-1.5 text-base font-bold text-slate-900 dark:text-white">${escapeHTML(course.title)}</span>
+                                    <span class="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">${course.steps.length}단계</span></span>
+                                    <i class="fa-solid fa-chevron-down situation-chevron text-slate-400" aria-hidden="true"></i>
+                                </button>
+                                <div id="${bodyId}" class="nav-body mt-3" ${open ? '' : 'hidden'}>
                                     ${reviewDetailsHTML(course.publicId)}
-                                    <div class="space-y-3 relative pl-4 border-l-2 border-emerald-500/30 my-4">
-                                        ${course.steps.map((st, i) => `<div><span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 block mb-0.5">STEP ${i+1}</span><p class="font-bold text-sm text-slate-800 dark:text-slate-200">${escapeHTML(st)}</p></div>`).join('')}
-                                    </div>
+                                    <ol class="space-y-3 relative pl-4 border-l-2 border-emerald-500/30 my-4">
+                                        ${course.steps.map((st, i) => `<li><span class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-0.5">${i + 1}단계</span><p class="font-bold text-sm text-slate-800 dark:text-slate-200">${escapeHTML(st)}</p></li>`).join('')}
+                                    </ol>
+                                    ${course.targetKeyword ? `<button type="button" data-kw="${escapeHTML(course.targetKeyword)}" onclick="openDetailByKeyword(this.dataset.kw)" class="w-full min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold transition shadow">관련 핵심 키워드 확인 →</button>` : ''}
                                 </div>
-                                ${course.targetKeyword ? `<button data-kw="${escapeHTML(course.targetKeyword)}" onclick="openDetailByKeyword(this.dataset.kw)" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow">관련 핵심 키워드 확인 →</button>` : ''}
-                            </div>
-                        `).join('')}
+                            </div>`;
+                        }).join('')}
                     </div>
                 </div>
             ` + FOOTER_HTML;
-            if (router.param) requestAnimationFrame(() => document.getElementById(`course-${NAVIGATOR_COURSES.find(item => item.publicId === router.param || String(item.id) === router.param)?.publicId}`)?.scrollIntoView({ block: 'start' }));
+            updateNavToggleAll();
+            if (target) requestAnimationFrame(() => document.getElementById(`course-${target.publicId}`)?.scrollIntoView({ block: 'start', behavior: 'instant' }));
         }
 
 
@@ -3698,20 +3732,57 @@ ${weeklyAgendaHTML()}
         const ROLE_LABEL = { all: '공통', homeroom: '담임', manager: '부장·담당' };
         const roleMatch = task => yearFilterRole === 'all' || task.role === yearFilterRole || task.role === 'all';
 
+        let yearIcsOpen = false;
         function renderYear(container) {
             const currentMonth = new Date().getMonth() + 1;
             const sy = getIcsYear();
-            const tabBtn = (role, label) => `<button onclick="yearFilterRole='${role}'; rerenderKeepScroll()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${yearFilterRole===role?'bg-blue-600 text-white':'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}">${label}</button>`;
+            const tabBtn = (role, label) => `<button onclick="yearFilterRole='${role}'; rerenderKeepScroll()" class="min-h-[40px] px-3.5 rounded-xl text-sm font-bold transition ${yearFilterRole===role?'bg-blue-600 text-white':'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}">${label}</button>`;
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">교사의 1년</h2><p class="text-sm text-slate-500 dark:text-slate-400">월별 주요 학사 및 행정 업무를 체크하세요. ‘예시’ 표시는 학교마다 시기가 다를 수 있는 일반 업무예요.</p></div>
-                        <div class="flex flex-wrap gap-2">${tabBtn('all','전체 보기')}${tabBtn('homeroom','담임 업무')}${tabBtn('manager','부장·담당')}<button type="button" onclick="document.getElementById('year-month-${currentMonth}')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition"><i class="fa-solid fa-location-dot"></i> 이번 달(${currentMonth}월)로</button></div>
+                        <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">교사의 1년</h2><p class="text-sm text-slate-500 dark:text-slate-400">이번 달부터 차례로 보여요. ‘예시’ 표시는 학교마다 시기가 다를 수 있는 일반 업무예요.</p></div>
+                        <div class="flex flex-wrap gap-2">${tabBtn('all','전체 보기')}${tabBtn('homeroom','담임 업무')}${tabBtn('manager','부장·담당')}</div>
                     </div>
 
-                    <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${[...YEAR_MONTHS.slice(YEAR_MONTHS.indexOf(currentMonth)), ...YEAR_MONTHS.slice(0, YEAR_MONTHS.indexOf(currentMonth))].map(m => {
+                            const isCurrent = m === currentMonth;
+                            const allTasks = YEAR_TASKS[m] || [];
+                            // 필터링해도 원래 인덱스를 유지해야 체크 상태가 다른 업무에 적용되지 않음
+                            const filteredTasks = allTasks.map((task, idx) => ({ task, idx })).filter(({ task }) => roleMatch(task));
+                            const checkedState = getChecklist(m);
+
+                            return `
+                                <div id="year-month-${m}" class="scroll-mt-4 bg-white dark:bg-slate-800 p-6 rounded-3xl border ${isCurrent ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-4">
+                                            <span class="text-xs font-extrabold px-3 py-1 rounded-full ${isCurrent ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${m}월</span>
+                                            ${isCurrent ? '<span class="text-xs font-bold text-blue-600 dark:text-blue-400">현재 달 ✨</span>' : ''}
+                                        </div>
+                                        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">${m}월 주요 업무</h3>
+                                        <div class="space-y-1 max-h-80 overflow-y-auto pr-1">
+                                            ${filteredTasks.length === 0 ? '<p class="text-xs text-slate-400 dark:text-slate-500">해당 역할의 업무가 없습니다.</p>' : ''}
+                                            ${filteredTasks.map(({ task, idx }) => `
+                                                <div class="text-sm text-slate-700 dark:text-slate-300">
+                                                    <label class="flex items-start gap-2.5 min-h-[40px] py-1.5 cursor-pointer group">
+                                                        <input type="checkbox" ${checkedState[idx] ? 'checked' : ''} onchange="toggleYearChecklist(${m}, ${idx})" class="w-5 h-5 mt-0.5 rounded text-blue-600 border-slate-300 dark:border-slate-600 focus:ring-blue-500 cursor-pointer shrink-0">
+                                                        <span class="font-medium ${checkedState[idx] ? 'line-through text-slate-400 dark:text-slate-500' : 'group-hover:text-blue-600 dark:group-hover:text-blue-400 transition'}">${escapeHTML(task.title)} ${task.common ? '<span class="ml-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded text-[11px] font-bold" title="학교마다 시기가 다를 수 있는 일반 예시">예시</span>' : ''}${task.isPeak ? '<span class="ml-1 bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-1.5 py-0.5 rounded text-[11px] font-black">집중</span>' : ''}</span>
+                                                    </label>
+                                                    ${task.linkToDoc && !checkedState[idx] ? `<button type="button" data-doc="${escapeHTML(task.linkToDoc)}" onclick="router.navigate('tools-doc', this.dataset.doc)" class="ml-[30px] min-h-[36px] px-2 -mt-1 rounded-lg text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline">양식 바로가기 →</button>` : ''}
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <details id="year-ics" ${yearIcsOpen ? 'open' : ''} ontoggle="yearIcsOpen = this.open" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                        <summary class="min-h-[52px] px-5 py-3 flex items-center gap-2 cursor-pointer list-none"><i class="fa-regular fa-calendar-plus text-blue-500" aria-hidden="true"></i><span class="text-sm font-bold text-slate-900 dark:text-white">내 달력에 한 번에 넣기</span><span class="text-xs text-slate-500 dark:text-slate-400">.ics 파일</span><i class="fa-solid fa-chevron-down ml-auto text-xs text-slate-400 year-ics-chevron" aria-hidden="true"></i></summary>
+                        <div class="px-5 pb-5 space-y-4">
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                            <div><h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-regular fa-calendar-plus text-blue-500"></i> 내 달력에 한 번에 넣기</h3><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">구글 캘린더·휴대폰 달력용 .ics 파일을 만들어요. 위에서 고른 역할 필터가 적용됩니다.</p></div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">구글 캘린더·휴대폰 달력용 .ics 파일을 만들어요. 위에서 고른 역할 필터가 적용됩니다.</p>
                             <div class="flex flex-wrap gap-2 items-center">
                                 <select onchange="Storage.set('ics_year', Number(this.value)); rerenderKeepScroll()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200" aria-label="학년도">${[sy - 1, sy, sy + 1].map(y => `<option value="${y}" ${y === sy ? 'selected' : ''}>${y}학년도</option>`).join('')}</select>
                                 <button onclick="icsPanelOpen=!icsPanelOpen; rerenderKeepScroll()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"><i class="fa-solid fa-calendar-day"></i> 날짜 조정 ${icsPanelOpen ? '닫기' : ''}</button>
@@ -3729,40 +3800,7 @@ ${weeklyAgendaHTML()}
                         <p class="text-[11px] text-slate-500 dark:text-slate-400">기본값은 각 달 1일이에요. 우리 학교·교육청 학사일정에 맞춰 바꾸면 기기에 저장돼요.</p>` : ''}
                         <p class="text-[11px] text-slate-400 dark:text-slate-500">가져오는 방법 — 구글 캘린더(PC): 설정 → 가져오기/내보내기 → 파일 선택 · 아이폰: 받은 파일을 열고 '모두 추가' · 갤럭시: 파일을 열어 삼성 캘린더에 추가</p>
                     </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        ${YEAR_MONTHS.map(m => {
-                            const isCurrent = m === currentMonth;
-                            const allTasks = YEAR_TASKS[m] || [];
-                            // 필터링해도 원래 인덱스를 유지해야 체크 상태가 다른 업무에 적용되지 않음
-                            const filteredTasks = allTasks.map((task, idx) => ({ task, idx })).filter(({ task }) => roleMatch(task));
-                            const checkedState = getChecklist(m);
-
-                            return `
-                                <div id="year-month-${m}" class="scroll-mt-4 bg-white dark:bg-slate-800 p-6 rounded-3xl border ${isCurrent ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200/80 dark:border-slate-700'} shadow-sm flex flex-col justify-between">
-                                    <div>
-                                        <div class="flex items-center justify-between mb-4">
-                                            <span class="text-xs font-extrabold px-3 py-1 rounded-full ${isCurrent ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${m}월</span>
-                                            ${isCurrent ? '<span class="text-xs font-bold text-blue-600 dark:text-blue-400">현재 달 ✨</span>' : ''}
-                                        </div>
-                                        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">${m}월 주요 업무</h3>
-                                        <div class="space-y-3 max-h-60 overflow-y-auto pr-1 hide-scrollbar">
-                                            ${filteredTasks.length === 0 ? '<p class="text-xs text-slate-400 dark:text-slate-500">해당 역할의 업무가 없습니다.</p>' : ''}
-                                            ${filteredTasks.map(({ task, idx }) => `
-                                                <div class="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300 group">
-                                                    <input type="checkbox" ${checkedState[idx] ? 'checked' : ''} onchange="toggleYearChecklist(${m}, ${idx})" class="w-4 h-4 mt-0.5 rounded text-blue-600 border-slate-300 dark:border-slate-600 focus:ring-blue-500 cursor-pointer shrink-0" aria-label="${escapeHTML(task.title)}">
-                                                    <div class="flex flex-col">
-                                                        <span class="font-medium cursor-pointer ${checkedState[idx] ? 'line-through text-slate-400 dark:text-slate-500' : 'group-hover:text-blue-600 dark:group-hover:text-blue-400 transition'}" onclick="toggleYearChecklist(${m}, ${idx})">${escapeHTML(task.title)} ${task.common ? '<span class="ml-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 px-1.5 py-0.5 rounded text-[9px] font-bold" title="학교마다 시기가 다를 수 있는 일반 예시">예시</span>' : ''}${task.isPeak ? '<span class="ml-1 bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 px-1.5 py-0.5 rounded text-[9px] font-black">집중</span>' : ''}</span>
-                                                        ${task.linkToDoc && !checkedState[idx] ? `<button data-doc="${escapeHTML(task.linkToDoc)}" onclick="router.navigate('tools-doc', this.dataset.doc)" class="text-left text-[10px] text-blue-500 hover:underline mt-1">양식 바로가기</button>` : ''}
-                                                    </div>
-                                                </div>
-                                            `).join('')}
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
+                    </details>
                 </div>
             ` + FOOTER_HTML;
         }
