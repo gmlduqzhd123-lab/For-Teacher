@@ -2652,34 +2652,44 @@
       ]
     },
     "term:3009": {
-      "reviewStatus": "needs-review",
-      "checkedAt": null,
-      "scope": null,
-      "sourceIds": []
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-02",
+      "scope": "국가공무원 복무규정 적용 교원 (교원휴가 예규·교육청 지침 함께 확인)",
+      "sourceIds": [
+        "reg-service"
+      ]
     },
     "term:3010": {
-      "reviewStatus": "needs-review",
-      "checkedAt": null,
-      "scope": null,
-      "sourceIds": []
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-02",
+      "scope": "국가공무원 복무규정 적용 교원 (경조사별 일수는 별표 2)",
+      "sourceIds": [
+        "reg-service"
+      ]
     },
     "term:3011": {
-      "reviewStatus": "needs-review",
-      "checkedAt": null,
-      "scope": null,
-      "sourceIds": []
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-02",
+      "scope": "국가공무원 복무규정 적용 교원",
+      "sourceIds": [
+        "reg-service"
+      ]
     },
     "term:3012": {
-      "reviewStatus": "needs-review",
-      "checkedAt": null,
-      "scope": null,
-      "sourceIds": []
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-02",
+      "scope": "전국 공통 (세부 방식은 연도별 시행 계획)",
+      "sourceIds": [
+        "reg-teacher-training"
+      ]
     },
     "term:3013": {
-      "reviewStatus": "needs-review",
-      "checkedAt": null,
-      "scope": null,
-      "sourceIds": []
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-02",
+      "scope": "전국 공통 (승인 절차는 학교 복무 지침)",
+      "sourceIds": [
+        "law-edu-officials"
+      ]
     }
   },
   "reviewPriority": [
@@ -2822,42 +2832,9 @@
         "safety-medical-benefit",
         "safety-notice"
       ]
-    },
-    {
-      "id": "term:3009",
-      "suggestedSourceIds": [
-        "reg-service",
-        "rule-teacher-leave"
-      ]
-    },
-    {
-      "id": "term:3010",
-      "suggestedSourceIds": [
-        "reg-service",
-        "rule-teacher-leave"
-      ]
-    },
-    {
-      "id": "term:3011",
-      "suggestedSourceIds": [
-        "reg-service",
-        "rule-teacher-leave"
-      ]
-    },
-    {
-      "id": "term:3012",
-      "suggestedSourceIds": [
-        "reg-teacher-training"
-      ]
-    },
-    {
-      "id": "term:3013",
-      "suggestedSourceIds": [
-        "law-edu-officials"
-      ]
     }
   ],
   "reviewPriorityNote": "많이 찾고 틀리면 곤란한 용어 20개. 앱의 나의 교직함 › 내용 검수 현황에서 대조표를 내려받아 확인한 뒤, node scripts/content-review.mjs mark 로 기록합니다.",
-  "extraTermsUpdatedAt": "2026-12-01",
+  "extraTermsUpdatedAt": "2026-12-02",
   "extraTermsVersion": 2
 }
