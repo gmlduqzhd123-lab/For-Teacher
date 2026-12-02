@@ -1373,9 +1373,9 @@
                 ['mybox', '나의 교직함 · 백업', '즐겨찾기와 통합 암호화 백업'],
                 ...(!hasSetup ? [['start', '역할별 시작 코스', '처음 맡은 역할에 맞춰 둘러보기']] : [])
             ];
-            // 두 번째 방문부터 휴대폰 홈: 큰 문구를 줄이고 '이번 주 할 일'을 검색 바로 아래로
+            // 두 번째 방문부터 휴대폰 홈: 큰 문구를 줄임
             const returning = homeVisitCount() >= 2;
-            const agendaFirst = returning && narrowScreen();
+            const agendaFirst = narrowScreen(); // 휴대폰: '이번 주 할 일'을 도구 칸보다 먼저
             const agendaSection = `<section aria-label="이번 주 할 일"${agendaFirst ? ' class="home-agenda-first"' : ''}>
                             <div class="editorial-section-head"><h3>이번 주 할 일</h3><button type="button" onclick="router.navigate('year')">교사의 1년 →</button></div>
 ${weeklyAgendaHTML()}
@@ -2418,10 +2418,10 @@ ${weeklyAgendaHTML()}
                     </div>
                     <div id="search-smart-answer" class="hidden"></div>
                     <div id="search-featured-result" class="hidden"></div>
-                    <div id="search-filters" class="search-filters" role="group" aria-label="검색 필터">
-                        <button type="button" onclick="filterCategory(this.dataset.cat)" class="cat-btn" data-cat="전체">전체 (${new Set(DB.map(item => canonicalTermId(item.id))).size})</button>
-                        ${Object.entries(ROLE_PRESETS).map(([key, preset]) => `<button type="button" onclick="filterCategory(this.dataset.cat)" class="cat-btn" data-cat="${escapeHTML(key)}">${escapeHTML(preset.label)}</button>`).join('')}
-                        ${FILTER_CATEGORIES.map(cat => `<button type="button" onclick="filterCategory(this.dataset.cat)" class="cat-btn" data-cat="${escapeHTML(cat)}">${escapeHTML(cat)}</button>`).join('')}
+                    <div id="search-filters" class="search-filters scroll-fade" role="group" aria-label="검색 필터">
+                        <button type="button" onclick="filterCategory(this.dataset.cat)" class="cat-btn" data-cat="전체" data-label="전체">전체 (${new Set(DB.map(item => canonicalTermId(item.id))).size})</button>
+                        ${Object.entries(ROLE_PRESETS).map(([key, preset]) => `<button type="button" onclick="filterCategory(this.dataset.cat)" class="cat-btn" data-cat="${escapeHTML(key)}" data-label="${escapeHTML(preset.label)}">${escapeHTML(preset.label)}</button>`).join('')}
+                        ${FILTER_CATEGORIES.map(cat => `<button type="button" onclick="filterCategory(this.dataset.cat)" class="cat-btn" data-cat="${escapeHTML(cat)}" data-label="${escapeHTML(cat)}">${escapeHTML(cat)}</button>`).join('')}
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
                         <span id="result-count" aria-live="polite">교직어 ${new Set(DB.map(item => canonicalTermId(item.id))).size}개</span>
@@ -2465,6 +2465,19 @@ ${weeklyAgendaHTML()}
             }, { passive: true });
         }
 
+        // 검색어가 있으면 분류 버튼 숫자를 '이 검색어의 결과 수'로 (0개 분류는 흐리게), 없으면 전체 용어 수만
+        function updateFilterCounts(query, allResults = null) {
+            const buttons = document.querySelectorAll('#search-filters button[data-label]'); if (!buttons.length) return;
+            const total = new Set(DB.map(item => canonicalTermId(item.id))).size;
+            const all = query ? (allResults || rankTerms(query, '전체')) : null;
+            buttons.forEach(button => {
+                const cat = button.dataset.cat, label = button.dataset.label;
+                if (!all) { button.textContent = cat === '전체' ? `${label} (${total})` : label; button.classList.remove('is-empty'); return; }
+                const n = cat === '전체' ? all.length : all.filter(item => matchesCategoryOrRole(item, cat)).length;
+                button.textContent = `${label} ${n}`;
+                button.classList.toggle('is-empty', n === 0 && cat !== currentCategoryFilter);
+            });
+        }
         function syncSearchFilters() {
             document.querySelectorAll('#search-filters button').forEach(button => {
                 button.setAttribute('aria-pressed', String(button.dataset.cat === currentCategoryFilter));
@@ -2657,6 +2670,7 @@ ${weeklyAgendaHTML()}
 
             const sort = document.getElementById('sort-select').value;
             const results = rankTerms(query, currentCategoryFilter, sort);
+            updateFilterCounts(query, currentCategoryFilter === '전체' ? results : null);
             const linked = searchLinks(query);
             const compactQuery = compactSearch(query);
             const matches = fields => fields.some(value => compactSearch(value).includes(compactQuery));
@@ -3040,11 +3054,11 @@ ${weeklyAgendaHTML()}
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">상황 가이드</h2><p class="editorial-help">상황을 검색해 먼저 확인할 사항과 처리 순서를 보세요.</p></div>
-                    <div class="relative max-w-md"><input type="text" id="situation-search-input" aria-label="상황 가이드 검색" enterkeyhint="search" placeholder="다침, 학폭, 예산 검색" class="editorial-field w-full pl-10 pr-4 py-2.5 rounded-xl"><i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i></div>
-                    <div class="flex flex-nowrap items-center gap-2 min-w-0">
-                        <div id="situation-cats" class="flex flex-nowrap gap-2 overflow-x-auto hide-scrollbar min-w-0 flex-1" role="group" aria-label="상황 분류"></div>
-                        <button type="button" onclick="toggleAllSituations()" id="situation-toggle-all" class="shrink-0 min-h-[40px] px-3 rounded-full border border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800">모두 펼치기</button>
+                    <div class="flex items-center gap-2 max-w-xl">
+                        <div class="relative flex-1 min-w-0"><input type="text" id="situation-search-input" aria-label="상황 가이드 검색" enterkeyhint="search" placeholder="다침, 학폭, 예산 검색" class="editorial-field w-full pl-10 pr-4 py-2.5 rounded-xl"><i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i></div>
+                        <button type="button" onclick="toggleAllSituations()" id="situation-toggle-all" class="shrink-0 min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800">모두 펼치기</button>
                     </div>
+                    <div id="situation-cats" class="scroll-fade flex flex-nowrap gap-2 overflow-x-auto hide-scrollbar min-w-0" role="group" aria-label="상황 분류"></div>
                     <div id="situations-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
                 </div>
             ` + FOOTER_HTML;
@@ -3921,11 +3935,11 @@ ${weeklyAgendaHTML()}
                                 </button>`).join('');
             return `
                             <div class="space-y-1.5" id="weekly-agenda">
-                                ${items.length ? `${dated.length ? listHTML(dated) : (undated.length ? `<p class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 text-xs text-slate-500 dark:text-slate-400">이번 주로 날짜가 정해진 일은 없어요.</p>` : '')}${undated.length ? groupLabel('날짜를 정하지 않은 업무') + listHTML(undated) : ''}` : `<p class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 text-sm text-slate-500 dark:text-slate-400">이번 주에 남은 연간 업무가 없어요. 교사의 1년에서 업무별 날짜를 정하면 마감이 다가올 때 여기에 먼저 보여요.</p>`}
+                                ${items.length ? `${listHTML(dated)}${undated.length ? (dated.length ? groupLabel('날짜를 정하지 않은 이번 달 업무') : '') + listHTML(undated) : ''}` : `<p class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 text-sm text-slate-500 dark:text-slate-400">이번 주에 남은 연간 업무가 없어요. 교사의 1년에서 업무별 날짜를 정하면 마감이 다가올 때 여기에 먼저 보여요.</p>`}
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
                                 <p class="editorial-note !mt-0">업무 날짜는 교사의 1년 › 내 달력에 넣기에서 바꿀 수 있어요.</p>
-                                <button type="button" onclick="toggleWeeklyReminder()" aria-pressed="${reminder}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${reminder ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}"><i class="fa-regular fa-bell mr-1"></i>${reminder ? '마감 알림 켜짐' : '마감 알림 받기'}</button>
+                                <button type="button" onclick="toggleWeeklyReminder()" aria-pressed="${reminder}" class="min-h-[40px] px-3 rounded-lg text-sm font-bold ${reminder ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}"><i class="fa-regular fa-bell mr-1"></i>${reminder ? '마감 알림 켜짐' : '마감 알림 받기'}</button>
                             </div>`;
         }
         function toggleAgendaTask(month, idx) {
@@ -4263,12 +4277,13 @@ ${weeklyAgendaHTML()}
             const office = currentOffice();
             const field = 'w-full p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm outline-none mt-1';
             const card = 'bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4';
+            const setupDone = !!(s.schoolName || s.className || s.teacherName) && parseNameList(Storage.get('class_names', '')).length > 0;
 
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">나의 교직함</h2><p class="text-sm text-slate-500 dark:text-slate-400">즐겨찾기, 학급·교육청 설정, 가독성(글자 크기) 및 통합 암호화 백업을 관리합니다.</p></div>
-                        <button type="button" onclick="openSetupWizard()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow self-start"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>1분 학급·명단 통합 세팅 열기</button>
+                        <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">나의 교직함</h2><p class="text-sm text-slate-500 dark:text-slate-400">즐겨찾기·학급 설정·백업을 한곳에서 관리해요.</p></div>
+                        ${setupDone ? '' : `<button type="button" onclick="openSetupWizard()" class="min-h-[44px] px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold rounded-xl shadow self-start"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>1분 학급·명단 세팅 열기</button>`}
                     </div>
 
                     <div class="${card}">
@@ -4289,7 +4304,7 @@ ${weeklyAgendaHTML()}
                     <div class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-school text-emerald-500"></i> 기본 정보 · 소속 시·도교육청</h3>
-                            ${office ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline">${escapeHTML(office.name)} 누리집 ↗</a>` : ''}
+                            <span class="flex flex-wrap items-center gap-3">${office ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline">${escapeHTML(office.name)} 누리집 ↗</a>` : ''}${setupDone ? `<button type="button" onclick="openSetupWizard()" class="min-h-[40px] px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 text-sm font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>학급·명단 세팅 다시 열기</button>` : ''}</span>
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-400">문서 생성기의 [학교명]·[담임]·[학년반] 자동 입력, 가정통신문·자리 배치표 인쇄 머리글, 시도교육청 지침 바로가기에 쓰여요.</p>
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -4441,6 +4456,10 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             });
             setMyboxTab(myboxTab, false);
         }
+        // 옆으로 넘기는 버튼 줄(.scroll-fade): 끝까지 넘기면 오른쪽 흐림을 없앰
+        function updateScrollFade(el) { el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2); }
+        document.addEventListener('scroll', e => { if (e.target.classList?.contains('scroll-fade')) updateScrollFade(e.target); }, true);
+        new MutationObserver(() => document.querySelectorAll('.scroll-fade').forEach(updateScrollFade)).observe(document.getElementById('app-view') || document.body, { childList: true, subtree: true });
         // 검색 '도구 ▾' 메뉴: 바깥을 누르거나 Esc를 누르면 닫기
         document.addEventListener('click', e => {
             document.querySelectorAll('details.search-tools-menu[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.search-tools-pop button')) d.open = false; });
