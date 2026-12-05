@@ -303,3 +303,19 @@
 }
 /* 옆으로 넘기는 버튼 줄: 더 있다는 것을 오른쪽 흐림으로 표시 */
 .scroll-fade:not(.at-end) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+/* 브라우저 인쇄로 지금 화면을 뽑을 때 */
+@media print {
+    .view-print { color: #000; font-size: 12px; }
+    .view-print-head { font-size: 11px; color: #444; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #ccc; }
+    .view-print * { box-shadow: none !important; animation: none !important; }
+    .view-print [class*="max-h-"], .view-print .overflow-y-auto, .view-print .overflow-x-auto, .view-print .overflow-hidden { max-height: none !important; overflow: visible !important; }
+    .view-print .scroll-fade { -webkit-mask-image: none !important; mask-image: none !important; flex-wrap: wrap !important; }
+    .view-print .rounded-3xl, .view-print .rounded-2xl, .view-print .situation-card, .view-print .nav-card { break-inside: avoid; }
+    .view-print .grid { display: block !important; }
+    .view-print .grid > * { margin-bottom: 10px; }
+}
+/* 본문 바로가기: Tab을 처음 누르면 보임 */
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--paper-deep); color: #fff; font-weight: 800; border: 2px solid var(--paper-accent); transition: top .15s; }
+.skip-link:focus { top: 12px; }
+@media print { .skip-link { display: none !important; } }
+@media print { body { background: #fff !important; } #print-root .view-print, #print-root .view-print > div { background: #fff !important; } }

@@ -145,7 +145,7 @@
             }
         };
 
-        const FOOTER_HTML = `<div class="w-full text-center mt-12 mb-4"><span class="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-4 py-1.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"><span class="whitespace-nowrap">© 2026 엽쌤. All rights reserved.</span><span>·</span><a href="https://gmlduqzhd123-lab.github.io/YScode/" class="whitespace-nowrap" style="color:inherit;text-decoration:underline;text-underline-offset:3px">엽쌤의 다른 앱 보기 →</a></span></div>`;
+        const FOOTER_HTML = `<div class="app-footer w-full text-center mt-12 mb-4"><span class="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-4 py-1.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"><span class="whitespace-nowrap">© 2026 엽쌤. All rights reserved.</span><span>·</span><a href="https://gmlduqzhd123-lab.github.io/YScode/" class="whitespace-nowrap" style="color:inherit;text-decoration:underline;text-underline-offset:3px">엽쌤의 다른 앱 보기 →</a></span></div>`;
 
         const STRICT_CATEGORY_MAP = {
             "인사·발령": ["전보", "파견", "복직", "퇴직", "면직", "해임", "파면", "인사내신", "승진", "전출", "전입", "호봉", "경력", "근평", "근무성적", "다면평가", "상훈", "모범공무원"],
@@ -1124,6 +1124,18 @@
         function scrollViewTop() { const v = document.getElementById('app-view'); if (v) v.scrollTo({ top: 0, behavior: 'instant' }); } // 화면 이동 때는 부드러운 스크롤 없이 바로 맨 위로
         function updateBookmarkBadge() { const badge = document.getElementById('bookmark-badge'); if (badge) badge.classList.toggle('hidden', Storage.get('bookmarks', []).length === 0); }
 
+        // 메뉴·탭으로 화면을 옮기면 새 화면 제목으로 초점 이동 (키보드·화면 읽기 프로그램이 새 화면부터 읽도록, 화면은 움직이지 않음)
+        function focusViewHeading(force = false) {
+            requestAnimationFrame(() => {
+                if (isModalOpen()) return;
+                const a = document.activeElement;
+                const fromNav = !a || a === document.body || a.closest?.('.editorial-header, .editorial-bottom-nav, #mobile-menu-modal, #command-palette-modal, .skip-link');
+                if (!force && !fromNav) return;
+                const h = document.querySelector('#app-view h2');
+                const target = h || document.getElementById('app-view'); if (!target) return;
+                target.tabIndex = -1; target.classList.add('outline-none'); target.focus({ preventScroll: true });
+            });
+        }
         const router = {
             current: 'home', param: null,
             navigate(view, param = null) {
@@ -1138,7 +1150,7 @@
                 Usage.view(view);
                 const h = buildHash(view, this.param);
                 if (window.location.hash !== h) window.location.hash = h; // hashchange에서는 상태가 같으므로 재렌더링 생략
-                this.render(); scrollViewTop();
+                this.render(); scrollViewTop(); focusViewHeading();
             },
             init() {
                 try {
@@ -2477,6 +2489,12 @@ ${weeklyAgendaHTML()}
                 button.textContent = `${label} ${n}`;
                 button.classList.toggle('is-empty', n === 0 && cat !== currentCategoryFilter);
             });
+            // 결과가 있는 분류를 앞으로, 0개 분류는 뒤로 (검색어가 없으면 원래 순서)
+            const bar = document.getElementById('search-filters');
+            const list = [...bar.querySelectorAll('button[data-label]')];
+            list.forEach((b, i) => { if (b.dataset.order === undefined) b.dataset.order = i; });
+            const sorted = [...list].sort((x, y) => all ? (x.classList.contains('is-empty') - y.classList.contains('is-empty')) || (x.dataset.order - y.dataset.order) : x.dataset.order - y.dataset.order);
+            if (sorted.some((b, i) => b !== list[i])) sorted.forEach(b => bar.appendChild(b));
         }
         function syncSearchFilters() {
             document.querySelectorAll('#search-filters button').forEach(button => {
@@ -5205,6 +5223,28 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             window.addEventListener('afterprint', cleanup);
             setTimeout(() => window.print(), 80);
         }
+
+        // 브라우저 인쇄(Ctrl+P): 전용 인쇄 내용이 없으면 지금 보는 화면 본문을 흰 바탕으로 인쇄 (메뉴·탭·바닥글 제외)
+        let viewPrint = null;
+        window.addEventListener('beforeprint', () => {
+            const root = document.getElementById('print-root'), view = document.getElementById('app-view');
+            if (!root || !view || root.innerHTML.trim()) return;
+            const copy = view.cloneNode(true);
+            copy.removeAttribute('id');
+            copy.querySelectorAll('.app-footer, footer, .search-tools-menu, .update-banner, [hidden], script, input[type=file]').forEach(el => el.remove());
+            copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            const title = document.title.replace(/\s*\|.*$/, '');
+            root.innerHTML = `<div class="view-print"><p class="view-print-head">${escapeHTML(title)} · 교직백서 1000 · ${ymd(new Date())}</p></div>`;
+            root.firstElementChild.appendChild(copy);
+            viewPrint = { wasDark: document.documentElement.classList.contains('dark') };
+            document.documentElement.classList.remove('dark');
+        });
+        window.addEventListener('afterprint', () => {
+            if (!viewPrint) return;
+            const root = document.getElementById('print-root'); if (root) root.innerHTML = '';
+            if (viewPrint.wasDark) document.documentElement.classList.add('dark');
+            viewPrint = null;
+        });
 
         function getSettings() { return { schoolName: '', teacherName: '', className: '', ...Storage.get('settings', {}) }; }
         function saveSetting(k, v) { const s = getSettings(); s[k] = v; return Storage.set('settings', s); }
