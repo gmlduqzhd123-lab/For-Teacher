@@ -1100,7 +1100,7 @@
     },
     "term:18": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "초·중등 교육공무원. 대학 교원은 별도 기준",
       "sourceIds": [
         "review-retirement"
@@ -1180,7 +1180,7 @@
     },
     "term:28": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "교육공무원법 적용 기간제교원",
       "sourceIds": [
         "review-fixed"
@@ -1197,7 +1197,7 @@
     },
     "term:30": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "공무원수당 규정 적용 공무원",
       "sourceIds": [
         "review-seniority"
@@ -1213,7 +1213,7 @@
     },
     "term:32": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "공무원보수규정 호봉제 적용 공무원",
       "sourceIds": [
         "review-paystep"
@@ -1270,10 +1270,11 @@
     },
     "term:39": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "초·중등교육법 적용 학교",
       "sourceIds": [
-        "review-council"
+        "review-council",
+        "law-elem-sec-edu-decree"
       ]
     },
     "term:40": {
@@ -1644,20 +1645,22 @@
     },
     "term:84": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 의무교육 대상 (학교·교육청별 안내 확인)",
       "sourceIds": [
         "review-enrolment",
-        "student-record-guide-2026"
+        "student-record-guide-2026",
+        "law-elem-sec-edu-decree"
       ]
     },
     "term:85": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 초등학교, 전학 사유별 적용",
       "sourceIds": [
         "review-elementary-transfer",
-        "student-record-guide-2026"
+        "student-record-guide-2026",
+        "law-elem-sec-edu-decree"
       ]
     },
     "term:86": {
@@ -1671,19 +1674,21 @@
     },
     "term:87": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통, 의무교육 과정 예외",
       "sourceIds": [
         "review-school-discipline",
-        "review-violence-measures"
+        "review-violence-measures",
+        "law-elem-sec-edu-decree"
       ]
     },
     "term:88": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통, 학교별 사정 절차 확인",
       "sourceIds": [
-        "decree-completion"
+        "decree-completion",
+        "law-elem-sec-edu-decree"
       ]
     },
     "term:89": {
@@ -1696,10 +1701,11 @@
     },
     "term:90": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통, 학교별 사정 절차 확인",
       "sourceIds": [
-        "decree-completion"
+        "decree-completion",
+        "law-elem-sec-edu-decree"
       ]
     },
     "term:91": {
@@ -1713,7 +1719,7 @@
     },
     "term:92": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통",
       "sourceIds": [
         "review-violence-protection"
@@ -1721,7 +1727,7 @@
     },
     "term:93": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통 (의무교육 학생의 퇴학 제외)",
       "sourceIds": [
         "review-violence-measures"
@@ -1729,7 +1735,7 @@
     },
     "term:94": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통 (의무교육 학생의 퇴학 제외)",
       "sourceIds": [
         "review-violence-measures"
@@ -1737,7 +1743,7 @@
     },
     "term:95": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통 (의무교육 학생의 퇴학 제외)",
       "sourceIds": [
         "review-violence-measures"
@@ -1745,7 +1751,7 @@
     },
     "term:96": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통 (의무교육 학생의 퇴학 제외)",
       "sourceIds": [
         "review-violence-measures",
