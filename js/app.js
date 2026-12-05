@@ -49,13 +49,19 @@
             t.innerHTML = `<i class="fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}" aria-hidden="true"></i> <span class="min-w-0">${escapeHTML(msg)}</span>`;
             if (action) {
                 const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label;
-                b.className = 'ml-1 shrink-0 min-h-[32px] px-3 rounded-full bg-white text-slate-900 border border-slate-300';
+                b.className = 'ml-1 shrink-0 min-h-[40px] px-3 rounded-full bg-white text-slate-900 border border-slate-300';
                 b.addEventListener('click', () => { clearTimeout(toastTimer); t.remove(); action.run(); });
                 t.appendChild(b);
             }
+            t.dataset.at = Date.now(); if (action) t.dataset.keep = '1';
             c.appendChild(t);
             setTimeout(() => t.classList.remove('translate-y-2', 'opacity-0'), 10);
             toastTimer = setTimeout(() => { t.classList.add('translate-y-2', 'opacity-0'); setTimeout(() => t.remove(), 300); }, action ? 5000 : 2500);
+        }
+        // 화면을 옮기면 이전 화면의 알림은 닫기 (되돌리기 알림과 이동 직전에 띄운 안내는 남김)
+        function dismissStaleToast() {
+            const c = document.getElementById('toast-container'); if (!c) return;
+            [...c.children].forEach(t => { if (!t.dataset.keep && Date.now() - Number(t.dataset.at || 0) > 400) { clearTimeout(toastTimer); t.remove(); } });
         }
         // 지우기 되돌리기: 바로 지우고 5초 동안 '되돌리기' (확인 창 대신)
         function deleteWithUndo(msg, restore) { showToast(msg, 'info', { label: '되돌리기', run: () => { if (restore() !== false) showToast('되돌렸어요.'); } }); }
@@ -1150,7 +1156,7 @@
                 Usage.view(view);
                 const h = buildHash(view, this.param);
                 if (window.location.hash !== h) window.location.hash = h; // hashchange에서는 상태가 같으므로 재렌더링 생략
-                this.render(); scrollViewTop(); focusViewHeading();
+                dismissStaleToast(); this.render(); scrollViewTop(); focusViewHeading();
             },
             init() {
                 try {
@@ -1174,7 +1180,7 @@
             render(restoreSearch = false) {
                 try {
                     if (this.current === 'tools-record' && pendingRecordDraft && !saveRecordDraftNow()) return;
-                     const navGroup = { start: 'quiz', navigator: 'situations', map: 'search', 'tools-board': 'year', 'tools-doc': 'year', career: 'year', timetable: 'tools-class', 'tools-record': 'tools-class', counsel: 'tools-class', attendance: 'tools-class', card: 'quiz', 'tools-edutech': 'quiz' };
+                     const navGroup = { start: 'quiz', navigator: 'situations', map: 'search', 'tools-board': 'tools-class', 'tools-doc': 'tools-class', career: 'year', timetable: 'tools-class', 'tools-record': 'tools-class', counsel: 'tools-class', attendance: 'tools-class', card: 'quiz', 'tools-edutech': 'quiz' };
                      const mobGroup = { home: 'home', search: 'search', navigator: 'situations', map: 'search', situations: 'situations', 'tools-class': 'tools-class', timetable: 'tools-class', 'tools-record': 'tools-class', counsel: 'tools-class', attendance: 'tools-class', 'tools-doc': 'tools-class', 'tools-board': 'tools-class', year: 'menu', career: 'menu', quiz: 'menu', card: 'menu', 'tools-edutech': 'menu', mybox: 'menu', start: 'menu' };
                      const activeNav = navGroup[this.current] || this.current;
                      document.querySelectorAll('[data-primary-nav]').forEach(el => { const active = el.dataset.primaryNav === activeNav; el.classList.toggle('active', active); if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
@@ -1303,14 +1309,14 @@
             return `
                     <section id="home-onboard" class="mt-5 p-4 rounded-2xl border border-blue-200 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-900/20 space-y-3" aria-label="처음 쓰는 분 안내">
                         ${role ? `
-                        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHTML(role.label)} 선생님께 맞췄어요</h3><button type="button" onclick="dismissOnboard()" class="shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">다 봤어요</button></div>
+                        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHTML(role.label)} 선생님께 맞췄어요</h3><button type="button" onclick="dismissOnboard()" class="min-h-[40px] -mt-2 px-1 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">다 봤어요</button></div>
                         <ol class="grid gap-2 sm:grid-cols-3 text-xs text-slate-700 dark:text-slate-200">
                             <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">① 일상어로 검색</b>"학생이 다쳤어요", "물건 살 때"처럼 물어보세요.</li>
                             <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">② 이번 주 할 일 체크</b>이 달 업무와 마감이 홈에 모여요.</li>
                             <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">③ 시작 코스 따라가기</b>${course ? `'${escapeHTML(course.label)}' 코스를 골라 두었어요.` : '역할별 코스를 순서대로 열어 보세요.'}</li>
                         </ol>
                         <div class="flex flex-wrap gap-2"><button type="button" onclick="router.navigate('start', '${role.id}')" class="min-h-[40px] px-4 rounded-xl bg-blue-700 text-white text-xs font-bold">시작 코스 열기</button><button type="button" onclick="openSetupWizard()" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold">우리 반 정보 넣기</button></div>` : `
-                        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">처음 오셨나요? 지금 상황을 골라 주세요</h3><button type="button" onclick="dismissOnboard()" class="shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">괜찮아요</button></div>
+                        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">처음 오셨나요? 지금 상황을 골라 주세요</h3><button type="button" onclick="dismissOnboard()" class="min-h-[40px] -mt-2 px-1 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">괜찮아요</button></div>
                         <div class="flex flex-wrap gap-2">${ONBOARD_ROLES.map(r => `<button type="button" onclick="chooseOnboardRole('${r.id}')" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-sm font-bold text-blue-800 dark:text-blue-200">${r.label}</button>`).join('')}</div>
                         <p class="text-[11px] text-slate-600 dark:text-slate-300">고르면 홈 도구와 시작 코스를 맞춰 드려요. 나중에 역할별 시작 코스에서 바꿀 수 있어요.</p>`}
                     </section>`;
@@ -1442,10 +1448,10 @@ ${weeklyAgendaHTML()}
                     <section class="mt-6 p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4" aria-label="빠른 실행 도구">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <button type="button" onclick="switchHomeDock('class')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${homeDockTab === 'class' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-chalkboard-user mr-1"></i>교실 수업 도구</button>
-                                <button type="button" onclick="switchHomeDock('admin')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${homeDockTab === 'admin' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-briefcase mr-1"></i>행정 · 기록 도구</button>
-                                <button type="button" onclick="switchHomeDock('monthly')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${homeDockTab === 'monthly' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-regular fa-calendar-check mr-1"></i>${month}월 브리핑</button>
-                                <button type="button" onclick="switchHomeDock('pins')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${homeDockTab === 'pins' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-thumbtack mr-1"></i>내 고정핀 (${pinnedDockItems.length})</button>
+                                <button type="button" onclick="switchHomeDock('class')" class="min-h-[40px] px-3.5 rounded-xl text-sm font-extrabold transition ${homeDockTab === 'class' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-chalkboard-user mr-1"></i>교실 수업 도구</button>
+                                <button type="button" onclick="switchHomeDock('admin')" class="min-h-[40px] px-3.5 rounded-xl text-sm font-extrabold transition ${homeDockTab === 'admin' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-briefcase mr-1"></i>행정 · 기록 도구</button>
+                                <button type="button" onclick="switchHomeDock('monthly')" class="min-h-[40px] px-3.5 rounded-xl text-sm font-extrabold transition ${homeDockTab === 'monthly' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-regular fa-calendar-check mr-1"></i>${month}월 브리핑</button>
+                                <button type="button" onclick="switchHomeDock('pins')" class="min-h-[40px] px-3.5 rounded-xl text-sm font-extrabold transition ${homeDockTab === 'pins' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-thumbtack mr-1"></i>내 고정핀 (${pinnedDockItems.length})</button>
                             </div>
                             <span class="editorial-help">${escapeHTML(dockCaption)}</span>
                         </div>
@@ -1598,7 +1604,9 @@ ${weeklyAgendaHTML()}
                     ${sharedNotice}
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
-                            <label for="doc-template-select" class="block text-sm font-bold text-slate-900 dark:text-white">템플릿 선택 (${DOC_TEMPLATES.length + custom.length}종)</label>
+                            <p class="text-sm font-bold text-slate-900 dark:text-white">양식 고르기 (${DOC_TEMPLATES.length + custom.length}종)</p>
+                            <div id="doc-pick">${docPickHTML()}</div>
+                            <label for="doc-template-select" class="block text-xs font-bold text-slate-500 dark:text-slate-400">전체 목록에서 고르기</label>
                             <select id="doc-template-select" onchange="loadDocTemplate()" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 outline-none">
                                 <option value="">템플릿을 선택하세요</option>
                                 <optgroup label="기본 실전 양식 (${DOC_TEMPLATES.length}종)">${DOC_TEMPLATES.map(t => `<option value="${t.id}">${escapeHTML(t.title)}</option>`).join('')}</optgroup>
@@ -1666,9 +1674,40 @@ ${weeklyAgendaHTML()}
             router.navigate('tools-doc', 'share:' + encodeSharePayload({ type: 'tpl', title: decoded.title, content: decoded.content }));
         }
 
+        // 양식 고르기: 분류 버튼과 최근 쓴 양식 (드롭다운은 그대로)
+        const DOC_GROUPS = [
+            { id: 'parent', label: '학부모 안내', ids: ['t5', 't6', 't7', 't9', 't11', 't13', 't14', 't16', 't18', 't19', 't20'] },
+            { id: 'safety', label: '건강·안전·학폭', ids: ['t1', 't3', 't8', 't10'] },
+            { id: 'admin', label: '품의·복무·기록', ids: ['t2', 't4', 't12', 't15', 't17'] }
+        ];
+        function recentDocs() { try { const v = JSON.parse(localStorage.getItem('gb1000_doc_recent') || '[]'); return Array.isArray(v) ? v.filter(id => typeof id === 'string') : []; } catch (_) { return []; } }
+        function noteRecentDoc(id) { try { localStorage.setItem('gb1000_doc_recent', JSON.stringify([id, ...recentDocs().filter(x => x !== id)].slice(0, 3))); } catch (_) {} }
+        let docPickGroup = null;
+        function docPickHTML() {
+            const all = getAllTemplates();
+            const recent = recentDocs().map(id => all.find(t => t.id === id)).filter(Boolean);
+            const custom = all.filter(t => t.custom);
+            if (!docPickGroup) docPickGroup = recent.length ? 'recent' : 'parent';
+            const groups = [...(recent.length ? [{ id: 'recent', label: '최근 쓴 양식', list: recent }] : []), ...DOC_GROUPS.map(g => ({ ...g, list: g.ids.map(id => all.find(t => t.id === id)).filter(Boolean) })), ...(custom.length ? [{ id: 'custom', label: '내 양식', list: custom }] : [])];
+            const cur = groups.find(g => g.id === docPickGroup) || groups[0];
+            return `<div class="flex flex-nowrap gap-2 overflow-x-auto hide-scrollbar scroll-fade" role="group" aria-label="양식 분류">${groups.map(g => `<button type="button" data-group="${g.id}" onclick="setDocPickGroup(this.dataset.group)" aria-pressed="${g.id === cur.id}" class="shrink-0 min-h-[40px] px-3 rounded-full text-sm font-bold border ${g.id === cur.id ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600'}">${escapeHTML(g.label)} <span class="opacity-70">${g.list.length}</span></button>`).join('')}</div>
+                <div class="mt-2 grid grid-cols-1 gap-1.5" id="doc-pick-list">${cur.list.map(t => `<button type="button" data-tpl="${escapeHTML(t.id)}" onclick="pickDocTemplate(this.dataset.tpl)" class="doc-pick-item min-h-[44px] text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-blue-500">${escapeHTML(t.title)}</button>`).join('')}</div>`;
+        }
+        function setDocPickGroup(id) { docPickGroup = id; const box = document.getElementById('doc-pick'); if (box) { box.innerHTML = docPickHTML(); markDocPick(currentDocTemplate?.id); } }
+        function pickDocTemplate(id) {
+            const sel = document.getElementById('doc-template-select'); if (!sel) return;
+            sel.value = id; loadDocTemplate();
+            document.getElementById('doc-inputs-container')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+        function markDocPick(id) { document.querySelectorAll('.doc-pick-item').forEach(b => { const on = b.dataset.tpl === id; b.setAttribute('aria-current', on ? 'true' : 'false'); b.classList.toggle('!border-blue-600', on); b.classList.toggle('!bg-blue-50', on); b.classList.toggle('dark:!bg-blue-900/30', on); }); }
         function loadDocTemplate() {
             const id = document.getElementById('doc-template-select').value;
             currentDocTemplate = getAllTemplates().find(t => t.id === id) || null;
+            if (currentDocTemplate) {
+                noteRecentDoc(currentDocTemplate.id);
+                if (!document.querySelector(`.doc-pick-item[data-tpl="${CSS.escape(currentDocTemplate.id)}"]`)) { const g = DOC_GROUPS.find(x => x.ids.includes(currentDocTemplate.id)); if (g) setDocPickGroup(g.id); }
+                markDocPick(currentDocTemplate.id);
+            }
             const container = document.getElementById('doc-inputs-container'); const output = document.getElementById('doc-output');
             document.getElementById('tpl-copy-btn')?.classList.toggle('hidden', !currentDocTemplate || !!currentDocTemplate.custom);
             document.getElementById('tpl-edit-btn')?.classList.toggle('hidden', !currentDocTemplate || !currentDocTemplate.custom);
@@ -2335,7 +2374,7 @@ ${weeklyAgendaHTML()}
                         <input type="checkbox" data-id="${escapeHTML(k)}" ${tasks[k].done ? 'checked' : ''} onchange="toggleBoardTask(this.dataset.id)" class="w-5 h-5 rounded text-emerald-600 border-slate-300 dark:border-slate-600 cursor-pointer">
                         <input type="text" data-id="${escapeHTML(k)}" value="${escapeHTML(tasks[k].title)}" onchange="updateBoardTaskTitle(this.dataset.id, this.value)" placeholder="할 일을 입력하세요" class="bg-transparent border-none outline-none w-full text-sm font-medium ${tasks[k].done ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-800 dark:text-slate-200'}">
                     </div>
-                    <button data-id="${escapeHTML(k)}" onclick="deleteBoardTask(this.dataset.id)" class="text-slate-400 hover:text-rose-500 opacity-50 hover:opacity-100 transition" aria-label="삭제"><i class="fa-solid fa-trash"></i></button>
+                    <button data-id="${escapeHTML(k)}" onclick="deleteBoardTask(this.dataset.id)" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 transition" aria-label="삭제"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
         }
@@ -2371,7 +2410,7 @@ ${weeklyAgendaHTML()}
                                     <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700 relative group">
                                         <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase block mb-1">추천 프롬프트 예시</span>
                                         <p class="text-sm italic pr-8 text-slate-700 dark:text-slate-300">"${tool.prompt}"</p>
-                                        <button onclick="copyText(EDUTECH_TOOLS[${i}].prompt, '복사되었습니다.')" class="min-h-[40px] absolute top-2 right-2 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-slate-500 hover:text-blue-500 shadow-sm transition" aria-label="프롬프트 복사"><i class="fa-solid fa-copy"></i></button>
+                                        <button onclick="copyText(EDUTECH_TOOLS[${i}].prompt, '복사되었습니다.')" class="min-h-[40px] min-w-[40px] absolute top-2 right-2 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-slate-500 hover:text-blue-500 shadow-sm transition" aria-label="프롬프트 복사"><i class="fa-solid fa-copy"></i></button>
                                     </div>
                                 </div>
                             </div>
@@ -2422,9 +2461,9 @@ ${weeklyAgendaHTML()}
                         </div>
 
                         <!-- 일상 대화형 검색어 예시 칩 (1줄 스크롤) -->
-                        <div id="quick-search-examples" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar text-[11px]">
+                        <div id="quick-search-examples" class="scroll-fade flex flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar text-xs">
                             <span class="shrink-0 font-extrabold text-slate-400 dark:text-slate-500 mr-1">🗣️ 일상어 바로찾기:</span>
-                            ${QUICK_CONVERSATIONAL_CHIPS.map(chip => `<button type="button" data-q="${escapeHTML(chip.query)}" onclick="applyQuickSearchChip(this.dataset.q)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold transition">${escapeHTML(chip.label)}</button>`).join('')}
+                            ${QUICK_CONVERSATIONAL_CHIPS.map(chip => `<button type="button" data-q="${escapeHTML(chip.query)}" onclick="applyQuickSearchChip(this.dataset.q)" class="shrink-0 min-h-[40px] px-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold transition">${escapeHTML(chip.label)}</button>`).join('')}
                         </div>
 
                     </div>
@@ -2747,7 +2786,7 @@ ${weeklyAgendaHTML()}
                                 <span class="text-xs font-semibold px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300">${escapeHTML(item.category)}</span>
                                 ${hasNote ? '<span class="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-md">📝 내 메모</span>' : ''}
                             </div>
-                            <button onclick="event.stopPropagation(); toggleBookmark(${item.id})" class="text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 shrink-0" aria-label="즐겨찾기"><i class="fa-${bookmarks.includes(item.id) ? 'solid text-amber-500 dark:text-amber-400' : 'regular'} fa-bookmark"></i></button>
+                            <button onclick="event.stopPropagation(); toggleBookmark(${item.id})" class="min-w-[40px] min-h-[40px] -mr-2.5 -mt-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 shrink-0" aria-label="즐겨찾기"><i class="fa-${bookmarks.includes(item.id) ? 'solid text-amber-500 dark:text-amber-400' : 'regular'} fa-bookmark"></i></button>
                         </div>
                         <h3 class="font-bold group-hover:text-blue-600 dark:group-hover:text-blue-400 mb-1 text-slate-800 dark:text-white">${highlightText(item.keyword, query)}</h3>
                         <p class="text-xs text-blue-600 dark:text-blue-400 mb-2">${highlightText(item.simple, query)}</p>
@@ -4148,7 +4187,7 @@ ${weeklyAgendaHTML()}
 
             container.innerHTML = `
                 <div class="space-y-6 max-w-2xl mx-auto animate-fade-in">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-400 dark:text-slate-500"><span>${quizState.mode === 'review' ? '<span class="text-amber-500">오답 복습</span> · ' : ''}QUESTION ${quizState.index + 1} / ${quizState.count}</span><span>${escapeHTML(q.category)}</span></div>
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-400 dark:text-slate-500"><span>${quizState.mode === 'review' ? '<span class="text-amber-500">오답 복습</span> · ' : ''}문제 ${quizState.index + 1} / ${quizState.count}</span><span>${escapeHTML(q.category)}</span></div>
                     <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700">
                         <div class="bg-slate-50 dark:bg-slate-900 p-5 rounded-2xl mb-6">
                             <p class="text-xs font-semibold text-rose-600 dark:text-rose-400 mb-2"><i class="fa-solid fa-q"></i> 상황 및 설명</p>
@@ -4182,11 +4221,11 @@ ${weeklyAgendaHTML()}
         function renderQuizResult(container) {
             quizState.active = false;
             quizState.score = quizState.count ? Math.round(quizState.correct / quizState.count * 100) : 0;
-            let level = "Lv.1 교직 탐험가";
-            if (quizState.score >= 90) level = "Lv.5 교직 백과사전";
-            else if (quizState.score >= 70) level = "Lv.4 교직 고수";
-            else if (quizState.score >= 50) level = "Lv.3 업무 해결사";
-            else if (quizState.score >= 30) level = "Lv.2 학교 적응 완료";
+            let level = "1단계 · 교직 탐험가";
+            if (quizState.score >= 90) level = "5단계 · 교직 백과사전";
+            else if (quizState.score >= 70) level = "4단계 · 교직 고수";
+            else if (quizState.score >= 50) level = "3단계 · 업무 해결사";
+            else if (quizState.score >= 30) level = "2단계 · 학교 적응 완료";
             quizState.level = level;
 
             if (quizState.mode !== 'review') {
@@ -5374,7 +5413,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                                         <td class="text-center font-bold text-slate-700 dark:text-slate-200">${i + 1}</td>
                                         <td><button type="button" onclick="ttEditRow = ${i}; rerenderKeepScroll()" class="min-h-[40px] ${ttEditRow === i ? 'hidden' : 'block'} sm:hidden w-full py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] leading-tight font-semibold tabular-nums text-slate-700 dark:text-slate-200" aria-label="${i + 1}교시 시간 ${escapeHTML(p.start)}부터 ${escapeHTML(p.end)}까지, 눌러서 고치기">${escapeHTML(p.start)}<br><span class="text-slate-400">~</span>${escapeHTML(p.end)}</button><div class="${ttEditRow === i ? 'flex' : 'hidden'} sm:flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-1 whitespace-nowrap"><input type="time" value="${escapeHTML(p.start)}" onchange="updatePeriod(${i}, 'start', this.value)" class="${inp} !px-1 tt-time" aria-label="${i + 1}교시 시작"><span class="hidden sm:inline text-slate-400">~</span><input type="time" value="${escapeHTML(p.end)}" onchange="updatePeriod(${i}, 'end', this.value)" class="${inp} !px-1 tt-time" aria-label="${i + 1}교시 끝"></div></td>
                                         ${TT_DAYS.map((d, di) => `<td><input type="text" maxlength="12" value="${escapeHTML((tt.grid[di] || [])[i] || '')}" oninput="updateSubject(${di}, ${i}, this.value)" placeholder="-" class="${inp} ${di === todayIdx ? 'ring-1 ring-blue-300 dark:ring-blue-700' : ''}" aria-label="${d}요일 ${i + 1}교시 과목"></td>`).join('')}
-                                        <td class="w-4 sm:w-8"><button onclick="removePeriod(${i})" class="min-h-[40px] text-slate-400 hover:text-rose-500 p-0 sm:p-1 text-xs sm:text-sm" aria-label="${i + 1}교시 삭제"><i class="fa-solid fa-xmark"></i></button></td>
+                                        <td class="w-8"><button onclick="removePeriod(${i})" class="min-h-[40px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 text-sm" aria-label="${i + 1}교시 삭제"><i class="fa-solid fa-xmark"></i></button></td>
                                     </tr>`).join('')}
                                 </tbody>
                             </table>
@@ -6066,7 +6105,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2 text-xs"><span class="font-bold text-slate-900 dark:text-white text-sm">${escapeHTML(r.student || '(이름 없음)')}</span><span class="text-slate-400">${escapeHTML(koreanDate(parseYMD(r.date)))}</span><span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-semibold">${escapeHTML(r.who)} · ${escapeHTML(r.how)}</span>${r.topic ? `<span class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold">${escapeHTML(r.topic)}</span>` : ''}</div>
-                        <div class="flex gap-1 text-slate-400"><button onclick="counselEditId='${r.id}'; router.render(); scrollViewTop()" class="p-1.5 hover:text-blue-500" aria-label="수정"><i class="fa-solid fa-pen"></i></button><button onclick="deleteCounselRecord('${r.id}')" class="p-1.5 hover:text-rose-500" aria-label="삭제"><i class="fa-solid fa-trash"></i></button></div>
+                        <div class="flex gap-1 text-slate-400"><button onclick="counselEditId='${r.id}'; router.render(); scrollViewTop()" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg hover:text-blue-500 hover:bg-slate-100 dark:hover:bg-slate-700" aria-label="수정"><i class="fa-solid fa-pen"></i></button><button onclick="deleteCounselRecord('${r.id}')" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-700" aria-label="삭제"><i class="fa-solid fa-trash"></i></button></div>
                     </div>
                     ${r.summary ? `<p class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">${escapeHTML(r.summary)}</p>` : ''}
                     ${r.followup ? `<label class="flex items-center gap-2 text-xs cursor-pointer ${r.done ? 'text-slate-400 line-through' : 'text-amber-700 dark:text-amber-300 font-semibold'}"><input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleCounselDone('${r.id}')" class="w-4 h-4 rounded"> 후속 조치: ${escapeHTML(r.followup)}</label>` : ''}
