@@ -1031,6 +1031,16 @@
                 <div class="mt-2">${reviewPanelHTML(publicId)}</div>
             </details>`;
         }
+        // 용어 창: 설명을 먼저 읽도록 근거·검수 정보는 설명 뒤에, 대조 완료 항목은 한 줄로 접어 둠 (누르면 근거 링크)
+        function termReviewBlockHTML(item) {
+            const id = `term:${item.id}`; const info = reviewInfo(id);
+            if (info.status === 'needs-review') return reviewPanelHTML(id);
+            const st = REVIEW_STATUS[info.status];
+            return `<details class="term-review group rounded-2xl">
+                        <summary class="min-h-[44px] flex items-center gap-2 px-3 rounded-2xl border ${st.tone} text-xs font-bold cursor-pointer list-none"><span>${st.icon} ${st.label}</span>${info.checkedAt ? `<span class="font-normal">· 최종 확인 ${escapeHTML(info.checkedAt)}</span>` : ''}<span class="ml-auto font-normal">근거 보기 ▾</span></summary>
+                        <div class="mt-2">${reviewPanelHTML(id)}</div>
+                    </details>`;
+        }
         function reviewPanelHTML(publicId) {
             const info = reviewInfo(publicId); const st = REVIEW_STATUS[info.status];
             const office = currentOffice();
@@ -1274,7 +1284,7 @@
         function switchHomeDock(tab) { homeDockTab = tab; renderHome(document.getElementById('app-view')); }
         // 첫 방문 역할 선택: 고르면 홈 도구 탭·시작 코스를 맞추고 3단계 사용법을 보여 줌 (settings.role, settings.onboarded)
         const ONBOARD_ROLES = [
-            { id: 'newbie', label: '신규 교사', dock: 'monthly' },
+            { id: 'newbie', label: '신규 교사', dock: 'first' },
             { id: 'homeroom', label: '담임', dock: 'class' },
             { id: 'transfer', label: '새 학교 전입', dock: 'monthly' },
             { id: 'manager', label: '부장·업무담당', dock: 'admin' }
@@ -1302,7 +1312,41 @@
                         <div class="flex gap-2"><button type="button" onclick="router.navigate('mybox', 'backup')" class="min-h-[40px] px-4 rounded-xl bg-amber-800 text-white text-xs font-bold">백업하러 가기</button><button type="button" onclick="saveSetting('backupNudgeAt', ymd(new Date())); renderHome(document.getElementById('app-view'))" class="min-h-[40px] px-3 rounded-xl text-xs font-bold text-amber-900 dark:text-amber-100 underline">다음에</button></div>
                     </section>`;
         }
+        // 신규 교사가 교무실에서 자주 듣는 줄임말 → 누르면 바로 풀이(용어 창)
+        const ABBR_CHIPS = ['생기부', '근평', '품의', '에듀파인', '나이스', '보결', '41조', '교평', '학폭', '학운위', '공람', '기안', '육휴'];
+        function openAbbr(word) {
+            const hit = rankTerms(word)[0];
+            if (hit) openDetail(hit.id); else router.navigate('search', word);
+        }
+        function abbrChipsHTML(extra = '') {
+            return `<div class="flex flex-wrap gap-1.5 ${extra}" aria-label="자주 듣는 줄임말">${ABBR_CHIPS.map(w => `<button type="button" data-w="${escapeHTML(w)}" onclick="openAbbr(this.dataset.w)" class="min-h-[40px] px-3 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100 hover:border-blue-500">${escapeHTML(w)}</button>`).join('')}</div>`;
+        }
+        // 신규 교사 카드: 첫 출근일 → 매일 '오늘 할 것 1개', 진행률, 줄임말 풀이 (역할을 신규 교사로 고르면 '그만 보기' 전까지 홈 위쪽에)
+        function newbieCardHTML(s) {
+            if (s.role !== 'newbie' || s.newbieCardOff) return '';
+            const plan = newbiePlan();
+            const doneN = plan ? plan.items.filter(x => x.done).length : 0, total = plan ? plan.items.length : NEWBIE_30.length;
+            const pct = total ? Math.round(doneN / total * 100) : 0;
+            const today = plan?.todayItem;
+            const body = !plan ? `
+                        <p class="text-sm text-slate-700 dark:text-slate-200">첫 출근일을 넣으면 <b>매일 할 것 1개</b>를 여기에 알려 드려요. (30일 동안 ${total}가지)</p>
+                        <div class="flex flex-wrap items-center gap-2"><label for="newbie-date" class="text-sm font-bold text-slate-700 dark:text-slate-200">첫 출근일</label><input id="newbie-date" type="date" class="min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm"><button type="button" onclick="setAppointDate()" class="min-h-[44px] px-4 rounded-xl bg-blue-700 text-white text-sm font-bold">시작하기</button></div>`
+                : `
+                        <div class="flex items-center gap-3"><div class="flex-1 h-2 rounded-full bg-white dark:bg-slate-900 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-label="30일 코스 진행"><div class="h-full bg-blue-600" style="width:${pct}%"></div></div><span class="text-sm font-bold text-slate-700 dark:text-slate-200">${doneN}/${total}</span></div>
+                        ${plan.dayNo < 1 ? `<p class="text-sm font-bold text-slate-800 dark:text-slate-100">첫 출근까지 ${1 - plan.dayNo}일 남았어요. 미리 보고 싶으면 시작 코스를 열어 보세요.</p>`
+                        : plan.finished ? '<p class="text-sm font-bold text-slate-800 dark:text-slate-100">🎉 30일 코스를 모두 마쳤어요!</p>'
+                        : today ? `<button type="button" onclick="openNewbieItem(${today.idx})" class="w-full min-h-[52px] text-left px-4 py-3 rounded-xl bg-white dark:bg-slate-800 border-2 border-blue-500 flex items-center gap-3"><span class="text-xs font-bold text-blue-700 dark:text-blue-300 shrink-0">${plan.dayNo}일째 · 오늘 할 것</span><span class="min-w-0 flex-1"><b class="block text-base text-slate-900 dark:text-white">${escapeHTML(today.info.title)}</b><span class="block text-xs text-slate-600 dark:text-slate-300">${escapeHTML(today.why || '')}</span></span><span aria-hidden="true">→</span></button>`
+                        : `<p class="text-sm text-slate-700 dark:text-slate-200">오늘 할 것은 다 했어요.${plan.next ? ` 다음: <b>${escapeHTML(plan.next.info.title)}</b> (${plan.next.day}일째)` : ''}</p>`}`;
+            return `
+                    <section id="home-newbie" class="mt-5 p-4 rounded-2xl border border-blue-200 dark:border-slate-600 bg-blue-50/70 dark:bg-slate-800 space-y-3" aria-label="신규 교사 안내">
+                        <div class="flex items-start justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900 dark:text-white">🌱 신규 선생님 첫 30일</h3><button type="button" onclick="saveSetting('newbieCardOff', '1'); saveSetting('onboarded', '1'); renderHome(document.getElementById('app-view'))" class="min-h-[40px] -mt-2 px-1 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">그만 보기</button></div>
+                        ${body}
+                        <div class="flex flex-wrap gap-2"><button type="button" onclick="router.navigate('start', 'newbie')" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">전체 코스 보기</button>${getSettings().schoolName ? '' : '<button type="button" onclick="openSetupWizard()" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">우리 반 정보 넣기</button>'}</div>
+                        <div><p class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1.5">교무실에서 자주 듣는 줄임말 <span class="font-normal text-xs text-slate-600 dark:text-slate-300">누르면 바로 풀이</span></p>${abbrChipsHTML()}</div>
+                    </section>`;
+        }
         function onboardHTML(s) {
+            if (s.role === 'newbie' && !s.newbieCardOff) return newbieCardHTML(s);
             if (s.onboarded) return '';
             const role = ONBOARD_ROLES.find(r => r.id === s.role);
             const course = role && START_COURSES.find(c => c.id === role.id);
@@ -1366,6 +1410,13 @@
                 { icon: 'fa-triangle-exclamation text-amber-600', title: '상황 가이드', sub: '15대 돌발 상황별 대처', action: "router.navigate('situations')" },
                 { icon: 'fa-list-check text-teal-600', title: '업무 체크리스트', sub: '동학년 체크리스트 공유', action: "router.navigate('tools-board')" }
             ];
+            const firstDockItems = [
+                { icon: 'fa-school text-emerald-600', title: '우리 반 정보·명단', sub: hasSetup && studentCount ? `입력 완료 · ${studentCount}명` : '서식 자동 입력의 출발점', action: 'openSetupWizard()' },
+                { icon: 'fa-bell text-indigo-600', title: '시간표 넣기', sub: '지금 몇 교시인지·종 알림', action: "router.navigate('timetable')" },
+                { icon: 'fa-file-signature text-blue-600', title: '문서 양식', sub: '가정통신문·품의서 20종', action: "router.navigate('tools-doc')" },
+                { icon: 'fa-triangle-exclamation text-amber-600', title: '상황 가이드', sub: '처음 겪는 일 15가지', action: "router.navigate('situations')" },
+                { icon: 'fa-comments text-emerald-600', title: '상담 기록장', sub: '학부모 상담 기록·일정', action: "router.navigate('counsel')" }
+            ];
             const monthlyBriefItems = [
                 ...(MONTHLY_BRIEFING[month] || []),
                 ...monthlyTasks.slice(0, 3).map(t => ({ icon: 'fa-calendar-day text-emerald-600', title: t.title, sub: `${month}월 연간 주요 학사·행정 일정`, action: "router.navigate('year')" }))
@@ -1376,8 +1427,11 @@
                 return t ? { icon: 'fa-thumbtack text-amber-500', title: t.keyword, sub: t.simple, action: `openDetail(${t.id})` } : null;
             }).filter(Boolean).slice(0, 5);
             if (!homeDockTab) homeDockTab = (ONBOARD_ROLES.find(r => r.id === s.role) || {}).dock || 'class';
-            const dockItems = homeDockTab === 'class' ? classDockItems : homeDockTab === 'admin' ? adminDockItems : homeDockTab === 'monthly' ? monthlyBriefItems : pinnedDockItems;
-            const dockCaption = homeDockTab === 'class'
+            if (homeDockTab === 'first' && s.role !== 'newbie') homeDockTab = 'class';
+            const dockItems = homeDockTab === 'first' ? firstDockItems : homeDockTab === 'class' ? classDockItems : homeDockTab === 'admin' ? adminDockItems : homeDockTab === 'monthly' ? monthlyBriefItems : pinnedDockItems;
+            const dockCaption = homeDockTab === 'first'
+                ? '신규 선생님이 첫 주에 세팅해 두면 편한 것'
+                : homeDockTab === 'class'
                 ? '전자칠판·TV에 바로 띄우는 수업 진행 도구'
                 : homeDockTab === 'admin'
                 ? '기안문·생기부·상담·체크리스트 실무 도구'
@@ -1448,6 +1502,7 @@ ${weeklyAgendaHTML()}
                     <section class="mt-6 p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4" aria-label="빠른 실행 도구">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
+                                ${s.role === 'newbie' ? `<button type="button" onclick="switchHomeDock('first')" class="min-h-[40px] px-3.5 rounded-xl text-sm font-extrabold transition ${homeDockTab === 'first' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-seedling mr-1" aria-hidden="true"></i>처음 세팅</button>` : ''}
                                 <button type="button" onclick="switchHomeDock('class')" class="min-h-[40px] px-3.5 rounded-xl text-sm font-extrabold transition ${homeDockTab === 'class' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-chalkboard-user mr-1"></i>교실 수업 도구</button>
                                 <button type="button" onclick="switchHomeDock('admin')" class="min-h-[40px] px-3.5 rounded-xl text-sm font-extrabold transition ${homeDockTab === 'admin' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-solid fa-briefcase mr-1"></i>행정 · 기록 도구</button>
                                 <button type="button" onclick="switchHomeDock('monthly')" class="min-h-[40px] px-3.5 rounded-xl text-sm font-extrabold transition ${homeDockTab === 'monthly' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fa-regular fa-calendar-check mr-1"></i>${month}월 브리핑</button>
@@ -2465,6 +2520,7 @@ ${weeklyAgendaHTML()}
                             <span class="shrink-0 font-extrabold text-slate-400 dark:text-slate-500 mr-1">🗣️ 일상어 바로찾기:</span>
                             ${QUICK_CONVERSATIONAL_CHIPS.map(chip => `<button type="button" data-q="${escapeHTML(chip.query)}" onclick="applyQuickSearchChip(this.dataset.q)" class="shrink-0 min-h-[40px] px-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold transition">${escapeHTML(chip.label)}</button>`).join('')}
                         </div>
+                        <div id="abbr-examples" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar scroll-fade text-xs mt-2"><span class="shrink-0 font-extrabold text-slate-500 dark:text-slate-400 mr-1">🔤 자주 듣는 줄임말:</span>${ABBR_CHIPS.map(w => `<button type="button" data-w="${escapeHTML(w)}" onclick="openAbbr(this.dataset.w)" class="shrink-0 min-h-[40px] px-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold">${escapeHTML(w)}</button>`).join('')}</div>
 
                     </div>
                     <div id="search-smart-answer" class="hidden"></div>
@@ -2723,6 +2779,7 @@ ${weeklyAgendaHTML()}
             smartBox.innerHTML = smartHTML;
             smartBox.classList.toggle('hidden', !smartHTML);
             document.getElementById('quick-search-examples').classList.toggle('hidden', !!query);
+            document.getElementById('abbr-examples')?.classList.toggle('hidden', !!query);
             document.getElementById('clear-search-btn').classList.toggle('hidden', !query);
 
             const sort = document.getElementById('sort-select').value;
@@ -2886,7 +2943,12 @@ ${weeklyAgendaHTML()}
                         <span class="text-xs font-bold text-blue-600 dark:text-blue-400 block mb-1">💡 쉽게 말하면</span>
                         <p class="font-semibold text-slate-900 dark:text-slate-100">${escapeHTML(item.simple)}</p>
                     </div>
-                    ${reviewPanelHTML(`term:${item.id}`)}
+                    ${item.partner ? `
+                    <div class="px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700 text-sm">
+                        <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 block mb-1">🙋 누구에게 물어볼까요? <span class="font-normal text-slate-600 dark:text-slate-400">(보통 이렇게 나뉘어요 · 학교마다 업무분장이 달라요)</span></span>
+                        <p class="text-slate-800 dark:text-slate-100"><b>교내</b> ${escapeHTML(item.partner.school)}</p>
+                        <p class="text-slate-700 dark:text-slate-300"><b>교육청·외부</b> ${escapeHTML(item.partner.external)}</p>
+                    </div>` : ''}
 
                     <div>
                         <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block mb-1.5">📖 상세 실무 설명</span>
@@ -2910,12 +2972,7 @@ ${weeklyAgendaHTML()}
                                 <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug break-keep">${escapeHTML(item.systemPath)}</p>
                             </div>
                         </div>` : ''}
-                        ${item.partner ? `
-                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 space-y-1">
-                            <span class="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 block"><i class="fa-solid fa-handshake-angle mr-1"></i>교내외 협의 파트너</span>
-                            <p class="text-xs text-slate-700 dark:text-slate-200"><b>교내:</b> ${escapeHTML(item.partner.school)}</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400"><b>교육청·외부:</b> ${escapeHTML(item.partner.external)}</p>
-                        </div>` : ''}
+
                     </div>
 
                     ${(item.steps && item.steps.length) ? `
@@ -2937,6 +2994,8 @@ ${weeklyAgendaHTML()}
                             </div>
                         </div>` : ''}
                     </div>` : ''}
+
+                    ${termReviewBlockHTML(item)}
 
                     ${(item.toolLinks && item.toolLinks.length) ? `
                     <div>
@@ -3433,7 +3492,7 @@ ${weeklyAgendaHTML()}
         function setAppointDate() {
             const v = document.getElementById('newbie-date')?.value || '';
             if (v && !validBackupDate(v)) { showToast('날짜를 골라 주세요.', 'error'); return; }
-            if (saveSetting('appointDate', v)) { showToast(v ? '30일 코스를 켰어요. 홈 이번 주 할 일에 오늘 할 것이 나와요.' : '30일 코스를 껐어요.'); router.render(); }
+            if (saveSetting('appointDate', v)) { showToast(v ? '30일 코스를 켰어요. 홈에서 매일 오늘 할 것을 알려 드려요.' : '30일 코스를 껐어요.'); router.render(); }
         }
         function openNewbieItem(idx) {
             const it = NEWBIE_30[idx]; if (!it) return;
@@ -3828,6 +3887,81 @@ ${weeklyAgendaHTML()}
         const ROLE_LABEL = { all: '공통', homeroom: '담임', manager: '부장·담당' };
         const roleMatch = task => yearFilterRole === 'all' || task.role === yearFilterRole || task.role === 'all';
 
+        // 할 일 풀이: 처음 보는 업무 이름을 눌러 '무엇인지·보통 누구에게 묻는지·관련 자료'를 봄 (일반 안내, 학교마다 다를 수 있음)
+        const TASK_HELP = {
+            '학년말 업무 마무리': { t: '한 해 동안 맡은 업무 서류를 정리하고, 다음 담당자에게 넘길 자료를 챙기는 일이에요.', ask: '업무 담당 부장 · 교무부', q: '결과 보고서' },
+            '졸업식': { t: '6학년 졸업식 준비와 진행이에요. 학교 계획에 따라 역할을 나눠 맡아요.', ask: '6학년 부장 · 교무부', q: '졸업 사정' },
+            '방학 중 연수 이수 확인': { t: '방학 동안 들은 연수가 이수 처리됐는지 확인해요. 근무지 외 연수(41조)를 했다면 낸 계획대로 했는지도 챙겨요.', ask: '교무부(연수 담당)', q: '41조' },
+            '학년말 교실·물품 정리': { t: '교실 물품을 정리하고, 다음 담임에게 넘길 것과 반납할 것을 나눠요.', ask: '학년부장 · 행정실(물품)' },
+            '새학기 워크숍': { t: '새 학년도 시작 전에 교직원이 모여 교육과정·업무·학년 운영을 함께 정하는 기간이에요. 신규 교사는 이때 맡을 학년과 업무를 안내받는 경우가 많아요.', ask: '교무부장 · 학년부장', q: '국가 교육과정' },
+            '신입생 예비소집': { t: '입학할 아동이 학교에 와서 안내를 받는 날이에요. 오지 않은 아동은 학교가 소재와 안전을 확인해요.', ask: '교무부(학적 담당)', q: '취학 유예' },
+            '새 학년 학급 운영 계획 구상': { t: '1년 동안의 학급 규칙, 활동, 상담 계획을 미리 그려 보는 일이에요.', ask: '동학년 선생님 · 학년부장', q: '학급 경영' },
+            '반 편성·생활기록부 이관 확인': { t: '새 반 명단과, 학생부가 새 학년·담임에게 제대로 넘어왔는지 나이스에서 확인해요.', ask: '교무부(학적·나이스 담당)', q: '나이스' },
+            '학급 교육과정 수립': { t: '학교 교육과정을 바탕으로 우리 반 1년 수업·행사 계획을 세워요.', ask: '학년부장 · 연구부', q: '국가 교육과정' },
+            '업무분장 확정': { t: '누가 어떤 학교 업무를 맡을지 최종으로 정해지는 때예요. 맡은 업무의 전임자에게 인수인계 자료를 받아 두세요.', ask: '교무부장' },
+            '학부모 총회·학급 운영 안내': { t: '학기 초에 학부모에게 학교·학급 운영을 안내하는 자리예요. 담임은 학급 운영 방침과 연락 방법을 소개해요.', ask: '학년부장', q: '학부모회' },
+            '학생 기초 조사·비상 연락망 정리': { t: '학생 건강·알레르기·연락처를 확인하고 비상 연락망을 만들어요. 개인정보이니 보관과 공유에 주의해요.', ask: '보건교사(건강) · 교무부', q: '개인정보 보호' },
+            'PAPS 측정': { t: '학생건강체력평가예요. 체력을 측정해 결과를 입력하고 가정에 안내해요.', ask: '체육 담당 · 학년부장', doc: 't5' },
+            '학부모 상담주간': { t: '학부모 상담을 몰아서 하는 기간이에요. 일정표를 만들고 상담 내용을 기록해 둬요.', ask: '학년부장', view: 'counsel' },
+            '장애 이해 교육': { t: '학교가 정한 시기에 하는 장애 이해 교육이에요. 통합학급이라면 특수교사와 함께 준비해요.', ask: '특수교사', q: '통합 교육' },
+            '과학의 달 행사': { t: '4월 과학의 달에 맞춘 학교 행사예요. 학교 계획에 따라 학급 참여를 준비해요.', ask: '과학 행사 담당' },
+            '대회 출전 결재': { t: '학생이 대회에 나가려면 출전 계획과 비용을 결재(품의)받아요.', ask: '담당 부장 · 행정실', doc: 't4' },
+            '체험학습 실시': { t: '현장체험학습 인솔과 안전 관리예요. 사전 답사, 안전교육, 인원 확인이 핵심이에요.', ask: '학년부장 · 행정실(계약)', sit: 'situation:09' },
+            '가정의 달 계기 교육': { t: '어린이날·어버이날 등에 맞춘 계기 교육이에요. 학년에서 함께 정하는 경우가 많아요.', ask: '동학년 선생님' },
+            '1학기 평가 계획 중간 점검': { t: '학기 초에 세운 평가 계획대로 평가가 진행되는지 확인해요.', ask: '연구부(평가 담당)', q: '수행 평가' },
+            '상반기 교육과정 반성': { t: '1학기 교육과정 운영을 돌아보고 2학기에 고칠 점을 정리해요.', ask: '연구부', q: '국가 교육과정' },
+            '하반기 예산 요구': { t: '2학기에 쓸 학급·업무 예산을 미리 요청하는 일이에요.', ask: '행정실 · 업무 담당 부장', q: '예산 요구' },
+            '현충일 계기 교육': { t: '현충일에 맞춘 계기 교육이에요.', ask: '동학년 선생님' },
+            '1학기 평가 결과 정리': { t: '1학기 평가 결과를 정리해 학생부 기록에 반영할 준비를 해요.', ask: '연구부(평가 담당)', q: '성취도 평가' },
+            '생기부 마감': { t: '1학기 학생부 입력을 마치고 점검하는 기간이에요.', ask: '교무부(학생부 담당)', sit: 'situation:15' },
+            '방학 안전 지도': { t: '방학 전에 생활·안전 교육을 하고 가정에 안내해요.', ask: '생활인권부 · 학년부장' },
+            '여름방학 연수 신청 확인': { t: '방학 중 들을 연수를 신청하고, 근무지 외 연수(41조) 계획을 학교에 내요.', ask: '교무부(연수 담당)', q: '41조' },
+            '1학기 업무 인수인계 메모': { t: '한 학기 동안 한 업무를 다음 담당자(또는 2학기의 나)를 위해 적어 둬요.', ask: '업무 담당 부장' },
+            '2학기 워크숍': { t: '2학기 시작 전에 교육과정과 행사를 다시 맞추는 기간이에요.', ask: '교무부 · 학년부장' },
+            '시간표 확정': { t: '2학기 시간표(전담 시간 포함)가 정해져요. 정해지면 이 앱 시간표에도 넣어 두세요.', ask: '교무부(시간표 담당)', view: 'timetable' },
+            '2학기 학급 운영 계획 정비': { t: '1학기를 돌아보고 2학기 학급 규칙과 활동을 다시 정리해요.', ask: '동학년 선생님' },
+            '2학기 첫 주 안전 교육': { t: '방학 뒤 첫 주에 생활·안전 교육을 다시 해요.', ask: '생활인권부' },
+            '2학기 상담주간': { t: '2학기 학부모 상담 기간이에요. 1학기 상담 기록을 먼저 다시 보고 준비해요.', ask: '학년부장', view: 'counsel' },
+            '교원평가 실시': { t: '교원능력개발평가 기간이에요. 동료교원 평가와 학생·학부모 만족도 조사가 진행돼요.', ask: '교무부(평가 담당)', q: '교평' },
+            '독서의 달 행사': { t: '9월 독서의 달에 맞춘 학교 행사예요.', ask: '도서관 담당' },
+            '2학기 평가 계획 확인': { t: '2학기 평가 시기와 방법을 확인해요.', ask: '연구부(평가 담당)', q: '수행 평가' },
+            '체육대회': { t: '학교 운동회 준비와 진행이에요. 학급별 종목과 안전 담당을 미리 정해요.', ask: '체육 담당 · 학년부장', q: '가을 체육대회' },
+            '안전한국훈련': { t: '재난 대피 훈련이에요. 우리 반 대피 경로와 역할을 미리 확인해요.', ask: '안전 담당' },
+            '한글날 계기 교육': { t: '한글날에 맞춘 계기 교육이에요.', ask: '동학년 선생님' },
+            '학교 교육과정 중간 점검': { t: '학교 교육과정이 계획대로 운영되는지 중간에 점검해요.', ask: '연구부' },
+            '차년도 교육과정': { t: '다음 해 학교 교육과정을 짜는 작업이에요. 설문이나 협의에 참여해요.', ask: '연구부' },
+            '전보 내신서 제출': { t: '다른 학교로 옮기고 싶거나 옮겨야 할 때 내는 서류예요. 교육청 인사 기준의 근무 기간 요건을 먼저 확인해요.', ask: '교무부(인사 담당)', q: '인사 내신' },
+            '학교 교육과정 평가 설문 참여': { t: '올해 학교 교육과정이 어땠는지 설문으로 의견을 내요.', ask: '연구부' },
+            '학년말 생활기록부 입력 일정 확인': { t: '학년말 학생부 입력·점검 일정을 미리 확인해요.', ask: '교무부(학생부 담당)', q: '생기부' },
+            '생기부 및 예산 최종 마감': { t: '학년말 학생부 입력을 마무리하고, 올해 예산을 쓰고 정산을 마치는 시기예요.', ask: '교무부(학생부) · 행정실(예산)', sit: 'situation:15' },
+            '업무분장 희망조사': { t: '내년에 맡고 싶은 학년과 업무를 적어 내는 조사예요. 확정은 보통 2~3월에 돼요.', ask: '교무부장' },
+            '겨울방학 생활 안내·안전 교육': { t: '방학 전에 생활·안전 교육을 하고 가정에 안내해요.', ask: '생활인권부 · 학년부장' },
+            '학급 기록물·문집 정리': { t: '1년 동안의 학급 활동 기록과 문집을 정리해요.', ask: '동학년 선생님' }
+        };
+        function openTaskHelp(m, idx) {
+            const task = (YEAR_TASKS[m] || [])[idx]; if (!task) return;
+            const h = TASK_HELP[task.title] || {};
+            const modal = document.getElementById('detail-modal'), content = document.getElementById('modal-content'); if (!modal || !content) return;
+            if (!isModalOpen()) lastFocusedElement = document.activeElement;
+            currentDetailId = null;
+            const go = h.sit ? `router.navigate('situations', '${h.sit}')` : h.view ? `router.navigate('${h.view}')` : h.doc ? `router.navigate('tools-doc', '${h.doc}')` : h.q ? `router.navigate('search', ${JSON.stringify(h.q).replace(/"/g, '&quot;')})` : '';
+            const goLabel = h.sit ? '상황 가이드 보기' : h.view === 'counsel' ? '상담 기록장 열기' : h.view === 'timetable' ? '시간표 열기' : h.doc ? '관련 양식 열기' : h.q ? `'${h.q}' 풀이 보기` : '';
+            content.innerHTML = `
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <div><span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200">${m}월 할 일</span>
+                    <h2 id="modal-title" class="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">${escapeHTML(task.title)}</h2></div>
+                    <button onclick="closeModal(true)" class="shrink-0 p-2.5 bg-slate-100 dark:bg-slate-700 rounded-xl" aria-label="닫기"><i class="fa-solid fa-xmark text-base"></i></button>
+                </div>
+                <div class="space-y-3 text-sm">
+                    <p class="leading-relaxed text-slate-800 dark:text-slate-100">${escapeHTML(h.t || '학교마다 시기와 방법이 달라요. 학년부장이나 업무 담당자에게 먼저 확인해 보세요.')}</p>
+                    ${h.ask ? `<p class="px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700"><b class="text-emerald-800 dark:text-emerald-300">🙋 보통 묻는 곳</b> ${escapeHTML(h.ask)}</p>` : ''}
+                    <p class="text-xs text-slate-600 dark:text-slate-400">일반적인 안내예요. 시기·담당은 학교 업무분장과 학사일정에 따라 달라요.</p>
+                    ${go ? `<button type="button" onclick="closeModal(false); ${go}" class="w-full min-h-[48px] rounded-xl bg-blue-700 text-white font-bold">${escapeHTML(goLabel)} →</button>` : ''}
+                </div>`;
+            modal.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+            window.addEventListener('keydown', handleModalKeyDown); focusModalStart(content);
+        }
+        function taskHelpBtn(m, idx, title) { return `<button type="button" onclick="event.stopPropagation(); openTaskHelp(${m}, ${idx})" class="shrink-0 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full text-slate-500 dark:text-slate-300 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-slate-700" aria-label="${escapeHTML(title)} 풀이 보기"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></button>`; }
         let yearIcsOpen = false;
         function renderYear(container) {
             const currentMonth = new Date().getMonth() + 1;
@@ -3860,10 +3994,10 @@ ${weeklyAgendaHTML()}
                                             ${filteredTasks.length === 0 ? '<p class="text-xs text-slate-400 dark:text-slate-500">해당 역할의 업무가 없습니다.</p>' : ''}
                                             ${filteredTasks.map(({ task, idx }) => `
                                                 <div class="text-sm text-slate-700 dark:text-slate-300">
-                                                    <label class="flex items-start gap-2.5 min-h-[40px] py-1.5 cursor-pointer group">
+                                                    <div class="flex items-start gap-1"><label class="flex-1 min-w-0 flex items-start gap-2.5 min-h-[40px] py-1.5 cursor-pointer group">
                                                         <input type="checkbox" ${checkedState[idx] ? 'checked' : ''} onchange="toggleYearChecklist(${m}, ${idx})" class="w-5 h-5 mt-0.5 rounded text-blue-600 border-slate-300 dark:border-slate-600 focus:ring-blue-500 cursor-pointer shrink-0">
                                                         <span class="font-medium ${checkedState[idx] ? 'line-through text-slate-400 dark:text-slate-500' : 'group-hover:text-blue-600 dark:group-hover:text-blue-400 transition'}">${escapeHTML(task.title)} ${task.common ? '<span class="ml-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded text-[11px] font-bold" title="학교마다 시기가 다를 수 있는 일반 예시">예시</span>' : ''}${task.isPeak ? '<span class="ml-1 bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-1.5 py-0.5 rounded text-[11px] font-black">집중</span>' : ''}</span>
-                                                    </label>
+                                                    </label>${taskHelpBtn(m, idx, task.title)}</div>
                                                     ${task.linkToDoc && !checkedState[idx] ? `<button type="button" data-doc="${escapeHTML(task.linkToDoc)}" onclick="router.navigate('tools-doc', this.dataset.doc)" class="ml-[30px] min-h-[36px] px-2 -mt-1 rounded-lg text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline">양식 바로가기 →</button>` : ''}
                                                 </div>
                                             `).join('')}
@@ -3953,7 +4087,8 @@ ${weeklyAgendaHTML()}
             return items.sort((a, b) => a.days - b.days);
         }
         function weeklyAgendaHTML() {
-            const items = weeklyAgenda().slice(0, 6);
+            const sNow = getSettings();
+            const items = weeklyAgenda().filter(it => !(it.type === 'newbie' && sNow.role === 'newbie' && !sNow.newbieCardOff)).slice(0, 6); // 신규 교사 카드에 이미 보이면 중복 제외
             const reminder = !!getSettings().weeklyReminder;
             const tone = it => it.days < 0 ? 'text-rose-600 dark:text-rose-400' : it.days <= 6 ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400';
             // 날짜가 정해진 일(이번 주·다음 주)과 날짜를 안 정한 이번 달 업무를 나눠 보여 줌
@@ -3978,7 +4113,7 @@ ${weeklyAgendaHTML()}
                                 <div class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                                     <input type="checkbox" id="wa-${it.m}-${it.idx}" onchange="toggleAgendaTask(${it.m}, ${it.idx})" class="w-5 h-5 shrink-0 accent-blue-600 cursor-pointer">
                                     <label for="wa-${it.m}-${it.idx}" class="flex-1 min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer truncate">${escapeHTML(it.title)}</label>
-                                    <span class="shrink-0 text-xs font-bold ${tone(it)}">${it.when}</span>
+                                    <span class="shrink-0 text-xs font-bold ${tone(it)}">${it.when}</span>${taskHelpBtn(it.m, it.idx, it.title)}
                                 </div>` : it.type === 'run' ? `
                                 <button type="button" data-public-id="${escapeHTML(it.publicId)}" onclick="openSituationRun(this.dataset.publicId)" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/70 dark:border-emerald-800/50 text-left">
                                     <i class="fa-solid fa-list-check text-emerald-600 dark:text-emerald-300 w-5 text-center"></i>
