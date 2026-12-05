@@ -321,3 +321,4 @@
 @media print { body { background: #fff !important; } #print-root .view-print, #print-root .view-print > div { background: #fff !important; } }
 .editorial-section-head button { min-height: 40px; }
 .editorial-recent button { min-height: 40px; font-size: 13px; }
+.term-review > summary::-webkit-details-marker { display: none; }
