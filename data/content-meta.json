@@ -1007,10 +1007,11 @@
     },
     "term:7": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "초·중등교육법 적용 학교",
       "sourceIds": [
-        "review-role"
+        "review-role",
+        "law-edu-officials"
       ]
     },
     "term:8": {
@@ -1092,7 +1093,7 @@
     },
     "term:17": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "국가공무원 명예퇴직수당 규정의 지급 대상",
       "sourceIds": [
         "review-early"
@@ -1205,7 +1206,7 @@
     },
     "term:31": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "맞춤형 복지 운영의 일반 기준. 학교별 운영 세부는 소속 기관 확인",
       "sourceIds": [
         "review-welfare"
@@ -1221,7 +1222,7 @@
     },
     "term:33": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "공무원수당 규정 적용 공무원",
       "sourceIds": [
         "review-allowances"
@@ -1229,7 +1230,7 @@
     },
     "term:34": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "공무원수당 규정 적용 공무원",
       "sourceIds": [
         "review-allowances"
@@ -1237,7 +1238,7 @@
     },
     "term:35": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "공무원수당 규정 적용 공무원",
       "sourceIds": [
         "review-allowances"
@@ -1352,7 +1353,7 @@
     },
     "term:49": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "학교급식법 적용 영양교사",
       "sourceIds": [
         "review-nutrition"
@@ -1360,7 +1361,7 @@
     },
     "term:50": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "학교보건법 적용 학교",
       "sourceIds": [
         "review-health"
@@ -1814,7 +1815,7 @@
     },
     "term:103": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-05",
       "scope": "전국 공통, 사업명과 지원 절차는 지역·학교별 확인",
       "sourceIds": [
         "review-academic-support"
