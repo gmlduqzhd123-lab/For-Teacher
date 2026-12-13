@@ -322,3 +322,18 @@
 .editorial-section-head button { min-height: 40px; }
 .editorial-recent button { min-height: 40px; font-size: 13px; }
 .term-review > summary::-webkit-details-marker { display: none; }
+/* 홈 '오늘의 안내' 카드: 제목 한 줄에 맞게 낮게 */
+.editorial-story { min-height: 150px !important; padding: 22px 26px !important; gap: 10px; }
+.editorial-story strong { font-size: 24px; }
+@media (max-width: 767px) { .editorial-story { min-height: 120px !important; padding: 18px 20px !important; } .editorial-story strong { font-size: 21px; } }
+/* PC: 분류 버튼은 옆으로 넘기지 않고 여러 줄로 모두 보이게 */
+@media (min-width: 768px) {
+    #situation-cats, #search-filters, #doc-pick [role="group"] { flex-wrap: wrap !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
+}
+/* PC 재방문: 큰 문구를 한 줄로 줄이고 검색창을 위로 */
+@media (min-width: 768px) {
+    .editorial-hero.is-returning { padding: 22px 0 22px; gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+    .editorial-hero.is-returning h2 { font-size: 24px; line-height: 1.4; }
+    .editorial-hero.is-returning h2 br { display: none; }
+    .editorial-hero.is-returning h2 em::before { content: ' '; }
+}
