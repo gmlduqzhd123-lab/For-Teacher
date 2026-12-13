@@ -1526,7 +1526,7 @@ ${weeklyAgendaHTML()}
                         <section aria-label="오늘의 안내">
                             <div class="editorial-section-head"><h3>오늘의 안내</h3><button type="button" onclick="router.navigate('situations')">상황 가이드 15선 전체 →</button></div>
                             <button type="button" class="editorial-story" onclick="openFeaturedSituation()">
-                                <small>상황별 처리 순서 · 관련 양식 원클릭 연결</small>
+                                <small>${feature?.steps?.length ? `처리 순서 ${feature.steps.length}단계 · 체크리스트로 따라 하기` : '상황별 처리 순서 · 관련 양식 연결'}</small>
                                 <strong>${escapeHTML(feature?.title || '상황별 안내')}</strong>
                                 <span>${escapeHTML(feature?.summary || '기존 가이드에서 처리 단계와 확인할 사항을 살펴보세요.')} &nbsp; 읽어보기 →</span>
                             </button>
@@ -1928,12 +1928,13 @@ ${weeklyAgendaHTML()}
                             <button onclick="openPresent('timer')" class="min-h-[40px] absolute top-4 right-4 ${btn2}" aria-label="타이머 전체 화면"><i class="fa-solid fa-expand"></i> 크게 보기</button>
                             <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-4">스마트 타이머</h3>
                             <div id="timer-display" class="timer-display-text text-7xl md:text-8xl font-black text-slate-800 dark:text-white tracking-tighter tabular-nums mb-8">05:00</div>
-                            <div class="flex flex-wrap justify-center gap-3">
-                                <button onclick="addTimer(-60)" class="min-h-[40px] px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">-1분</button>
-                                <button onclick="addTimer(60)" class="min-h-[40px] px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold">+1분</button>
-                                <button onclick="startTimer()" class="min-h-[40px] px-6 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold shadow"><i class="fa-solid fa-play"></i> 시작</button>
-                                <button onclick="pauseTimer()" class="min-h-[40px] px-6 py-2 bg-amber-700 text-white rounded-xl text-sm font-bold shadow"><i class="fa-solid fa-pause"></i> 정지</button>
-                                <button onclick="resetTimer()" class="min-h-[40px] px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold"><i class="fa-solid fa-rotate-right"></i> 리셋</button>
+                            <div class="flex flex-col items-center gap-3">
+                                <button type="button" onclick="toggleTimer()" class="min-h-[52px] min-w-[180px] px-8 bg-blue-700 hover:bg-blue-800 text-white rounded-2xl text-base font-bold shadow"><i class="timer-toggle-icon fa-solid ${globalTimerInterval ? 'fa-pause' : 'fa-play'} mr-1.5" aria-hidden="true"></i><span class="timer-toggle-label">${globalTimerInterval ? '일시정지' : '시작'}</span></button>
+                                <div class="flex justify-center gap-2">
+                                    <button type="button" onclick="addTimer(-60)" class="min-h-[44px] px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-bold">-1분</button>
+                                    <button type="button" onclick="addTimer(60)" class="min-h-[44px] px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-bold">+1분</button>
+                                    <button type="button" onclick="resetTimer()" class="min-h-[44px] px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-bold"><i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>리셋</button>
+                                </div>
                             </div>
                             <p class="text-[11px] text-slate-400 mt-4">끝나면 알림음이 울려요 (기기 소리를 켜 두세요)</p>
                         </div>
@@ -2016,7 +2017,8 @@ ${weeklyAgendaHTML()}
         function updateTimerDisplay() {
             const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0'); const s = String(timerSeconds % 60).padStart(2, '0');
             document.querySelectorAll('.timer-display-text').forEach(el => { el.textContent = `${m}:${s}`; el.classList.toggle('timer-blink', timerSeconds === 0); });
-            document.querySelectorAll('.timer-toggle-label').forEach(el => { el.textContent = globalTimerInterval ? '정지' : '시작'; });
+            document.querySelectorAll('.timer-toggle-label').forEach(el => { el.textContent = globalTimerInterval ? '일시정지' : '시작'; });
+            document.querySelectorAll('.timer-toggle-icon').forEach(el => { el.classList.toggle('fa-pause', !!globalTimerInterval); el.classList.toggle('fa-play', !globalTimerInterval); });
         }
         function startTimer() {
             unlockAudio();
@@ -2155,7 +2157,11 @@ ${weeklyAgendaHTML()}
 
         function seatRows(res) { const rows = []; for (let i = 0; i < res.names.length; i += res.cols) rows.push(res.names.slice(i, i + res.cols)); return rows; }
         function seatsHTML(res, big = false) {
-            if (!res || !Array.isArray(res.names) || !res.names.length) return '<p class="text-slate-400 dark:text-slate-500 text-sm font-medium mx-auto">배치 생성 버튼을 눌러주세요.</p>';
+            if (!res || !Array.isArray(res.names) || !res.names.length) {
+                if (big) return '<p class="text-white/70 text-lg font-medium mx-auto">배치 생성 버튼을 눌러주세요.</p>';
+                const n = getClassNames().length; // 빈 상태에서 바로 만들 수 있게 버튼을 안에 둠
+                return `<div class="mx-auto text-center space-y-3"><p class="text-sm text-slate-600 dark:text-slate-300">${n ? `학급 명단 ${n}명으로 자리를 만들 수 있어요.` : '학급 명단을 넣으면 자리를 무작위로 배치해요.'}</p>${n ? `<button type="button" onclick="generateSeats()" class="min-h-[44px] px-5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow"><i class="fa-solid fa-border-all mr-1" aria-hidden="true"></i>${n}명으로 바로 배치하기</button>` : `<button type="button" onclick="document.querySelector('#app-view textarea')?.focus()" class="min-h-[44px] px-5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 font-bold text-sm rounded-xl">명단 입력하러 가기</button>`}</div>`;
+            }
             const boxStyle = big ? `width:min(${Math.floor(80 / res.cols)}vw,150px);height:min(9vh,90px);font-size:clamp(11px,2.6vw,26px)` : '';
             const baseBoxCls = big ? 'bg-white/10 border border-white/25 text-white hover:bg-white/20' : 'w-16 h-14 sm:w-20 sm:h-16 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 shadow-sm hover:border-emerald-400';
             return `<div class="w-max mx-auto flex flex-col gap-2 items-center">${seatRows(res).map((r, ri) => `<div class="flex gap-1.5">${r.map((n, ci) => {
@@ -2525,6 +2531,7 @@ ${weeklyAgendaHTML()}
                     </div>
                     <div id="search-smart-answer" class="hidden"></div>
                     <div id="search-featured-result" class="hidden"></div>
+                    <div id="search-related-results" class="space-y-4 hidden"></div>
                     <div id="search-filters" class="search-filters scroll-fade" role="group" aria-label="검색 필터">
                         <button type="button" onclick="filterCategory(this.dataset.cat)" class="cat-btn" data-cat="전체" data-label="전체">전체 (${new Set(DB.map(item => canonicalTermId(item.id))).size})</button>
                         ${Object.entries(ROLE_PRESETS).map(([key, preset]) => `<button type="button" onclick="filterCategory(this.dataset.cat)" class="cat-btn" data-cat="${escapeHTML(key)}" data-label="${escapeHTML(preset.label)}">${escapeHTML(preset.label)}</button>`).join('')}
@@ -2544,7 +2551,6 @@ ${weeklyAgendaHTML()}
                     <h3 id="search-term-heading" class="text-sm font-bold text-slate-800 dark:text-slate-100 hidden">교직어</h3>
                     <div id="search-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                     <div id="load-more-container" class="text-center pt-4 hidden"><button onclick="searchDisplayLimit+=60;handleSearch();" class="px-6 py-2.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl">더 보기</button></div>
-                    <div id="search-related-results" class="space-y-4 hidden"></div>
                 </div>
             ` + FOOTER_HTML;
             const input = document.getElementById('main-search-input');
@@ -2846,7 +2852,7 @@ ${weeklyAgendaHTML()}
                             <button onclick="event.stopPropagation(); toggleBookmark(${item.id})" class="min-w-[40px] min-h-[40px] -mr-2.5 -mt-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 shrink-0" aria-label="즐겨찾기"><i class="fa-${bookmarks.includes(item.id) ? 'solid text-amber-500 dark:text-amber-400' : 'regular'} fa-bookmark"></i></button>
                         </div>
                         <h3 class="font-bold group-hover:text-blue-600 dark:group-hover:text-blue-400 mb-1 text-slate-800 dark:text-white">${highlightText(item.keyword, query)}</h3>
-                        <p class="text-xs text-blue-600 dark:text-blue-400 mb-2">${highlightText(item.simple, query)}</p>
+                        <p class="text-sm text-slate-700 dark:text-slate-200 mb-2">${highlightText(item.simple, query)}</p>
                         <p class="st-desc text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-2.5">${highlightText(item._shortDesc || item.description, query)}</p>
                     </div>
                     ${topMetric ? `<div class="st-foot pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400"><span class="truncate font-semibold">${escapeHTML(topMetric)}</span><span class="shrink-0 text-blue-600 dark:text-blue-400 font-bold">상세 →</span></div>` : ''}
