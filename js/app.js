@@ -4481,7 +4481,7 @@ ${weeklyAgendaHTML()}
                 <div class="space-y-6 animate-fade-in">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">나의 교직함</h2><p class="text-sm text-slate-500 dark:text-slate-400">즐겨찾기·학급 설정·백업을 한곳에서 관리해요.</p></div>
-                        ${setupDone ? '' : `<button type="button" onclick="openSetupWizard()" class="min-h-[44px] px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold rounded-xl shadow self-start"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>1분 학급·명단 세팅 열기</button>`}
+                        ${setupDone ? '' : `<button type="button" data-mybox-only="mine" onclick="openSetupWizard()" class="min-h-[44px] px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold rounded-xl shadow self-start"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>1분 학급·명단 세팅 열기</button>`}
                     </div>
 
                     <div class="${card}">
@@ -4502,7 +4502,7 @@ ${weeklyAgendaHTML()}
                     <div class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-school text-emerald-500"></i> 기본 정보 · 소속 시·도교육청</h3>
-                            <span class="flex flex-wrap items-center gap-3">${office ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline">${escapeHTML(office.name)} 누리집 ↗</a>` : ''}${setupDone ? `<button type="button" onclick="openSetupWizard()" class="min-h-[40px] px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 text-sm font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>학급·명단 세팅 다시 열기</button>` : ''}</span>
+                            <span class="flex flex-wrap items-center gap-3">${office ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline">${escapeHTML(office.name)} 누리집 ↗</a>` : ''}<button type="button" onclick="openSetupWizard()" class="min-h-[40px] px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 text-sm font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>${setupDone ? '학급·명단 세팅 다시 열기' : '학생 명단 한 번에 넣기'}</button></span>
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-400">문서 생성기의 [학교명]·[담임]·[학년반] 자동 입력, 가정통신문·자리 배치표 인쇄 머리글, 시도교육청 지침 바로가기에 쓰여요.</p>
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -4673,6 +4673,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             myboxTab = id;
             if (remember) { try { sessionStorage.setItem('gb1000_mybox_tab', id); } catch (_) {} }
             document.querySelectorAll('.mybox-tab').forEach(b => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+            document.querySelectorAll('[data-mybox-only]').forEach(el => { el.hidden = el.dataset.myboxOnly !== id; }); // 큰 세팅 버튼은 '내 자료' 탭에서만 (설정 탭엔 같은 입력칸이 있음)
             document.querySelectorAll('[data-mybox-tab]:not([data-mybox-tab="mine-empty"])').forEach(c => { c.hidden = c.dataset.myboxTab !== id; c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', `mybox-tab-${c.dataset.myboxTab}`); });
         }
         async function updateOfflineStatus() {
@@ -6103,9 +6104,10 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">출결 증빙 체크 ${saveBadgeHTML(['attendance_evidence'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">결석 종류를 고르면 받아야 할 서류와 마감을 알려 주고, 받았는지 체크해 학기말 누락을 막아요.</p></div>
-                    <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
-                        <b><i class="fa-solid fa-lock"></i> 개인정보 안내</b> — 학생 이름과 결석 기록은 서버로 보내지 않고 <b>이 기기에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 암호화되어 있어요.' : `<button type="button" onclick="router.navigate('mybox', 'vault')" class="min-h-[40px] font-bold underline">나의 교직함 › 개인 기록 잠금</button>을 켜면 비밀번호로 암호화돼요.`} 서류 마감(결석 후 며칠 이내)은 일반적인 기준이며 <b>학교 학업성적관리규정</b>을 따르세요. 공식 출결 처리는 나이스에서 합니다.
-                    </div>
+                    <details class="privacy-note rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-100 leading-relaxed">
+                        <summary class="min-h-[44px] px-4 flex items-center gap-2 cursor-pointer list-none text-sm font-bold"><i class="fa-solid fa-lock" aria-hidden="true"></i>이 기기에만 저장돼요${Vault.state === 'unlocked' ? ' · 잠금 켜짐' : ''}<span class="ml-auto text-xs font-normal">자세히 ▾</span></summary>
+                        <div class="px-4 pb-4">학생 이름과 결석 기록은 서버로 보내지 않고 <b>이 기기에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 암호화되어 있어요.' : `<button type="button" onclick="router.navigate('mybox', 'vault')" class="min-h-[40px] font-bold underline">나의 교직함 › 개인 기록 잠금</button>을 켜면 비밀번호로 암호화돼요.`} 서류 마감(결석 후 며칠 이내)은 일반적인 기준이며 <b>학교 학업성적관리규정</b>을 따르세요. 공식 출결 처리는 나이스에서 합니다.</div>
+                    </details>
                     <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3">
                         <h3 class="text-sm font-bold text-slate-900 dark:text-white">결석 기록 추가</h3>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -6176,9 +6178,10 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">상담 기록장 ${saveBadgeHTML(['counsel_records', 'counsel_schedule_opts'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">학부모·학생 상담 내용을 기록하고, 상담주간 일정표를 만들어요.</p></div>
-                    <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
-                        <b><i class="fa-solid fa-lock"></i> 개인정보 안내</b> — 상담 기록은 서버로 전송되지 않고 <b>이 기기의 이 브라우저에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 비밀번호 암호화되어 있어요. ' : `비밀번호로 잠가 두려면 <button type="button" onclick="router.navigate('mybox', 'vault')" class="underline font-bold">나의 교직함 › 개인 기록 잠금</button>을 켜세요. `}공용 PC에서는 쓰지 마시고, 기기를 바꿀 때는 아래 '암호화 백업'으로 옮기세요. 민감한 내용은 학교 공식 상담 기록(나이스 등) 지침을 우선 따르세요.
-                    </div>
+                    <details class="privacy-note rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-100 leading-relaxed">
+                        <summary class="min-h-[44px] px-4 flex items-center gap-2 cursor-pointer list-none text-sm font-bold"><i class="fa-solid fa-lock" aria-hidden="true"></i>이 기기에만 저장돼요${Vault.state === 'unlocked' ? ' · 잠금 켜짐' : ''}<span class="ml-auto text-xs font-normal">자세히 ▾</span></summary>
+                        <div class="px-4 pb-4">상담 기록은 서버로 전송되지 않고 <b>이 기기의 이 브라우저에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 비밀번호 암호화되어 있어요. ' : `비밀번호로 잠가 두려면 <button type="button" onclick="router.navigate('mybox', 'vault')" class="underline font-bold">나의 교직함 › 개인 기록 잠금</button>을 켜세요. `}공용 PC에서는 쓰지 마시고, 기기를 바꿀 때는 아래 '암호화 백업'으로 옮기세요. 민감한 내용은 학교 공식 상담 기록(나이스 등) 지침을 우선 따르세요.</div>
+                    </details>
                     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
                         <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3 self-start">
                             <h3 class="text-sm font-bold text-slate-900 dark:text-white">${editing ? '상담 기록 수정' : '새 상담 기록'}</h3>
@@ -6627,7 +6630,10 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 const open = !m.classList.contains('hidden');
                 if (open && !trigger) {
                     trigger = m.contains(document.activeElement) ? null : document.activeElement;
-                    (m.querySelector('button') || focusables()[0])?.focus({ preventScroll: true }); // 입력칸 대신 버튼에 두어 휴대폰 자판이 뜨지 않게
+                    // 제목에 먼저 초점: 휴대폰 자판이 뜨지 않고, 닫기 버튼이 눌린 것처럼 보이지 않음
+                    const head = m.querySelector('#setup-wizard-content h2, #setup-wizard-content h3');
+                    if (head) { head.tabIndex = -1; head.classList.add('outline-none'); head.focus({ preventScroll: true }); }
+                    else (m.querySelector('button') || focusables()[0])?.focus({ preventScroll: true });
                 } else if (!open && trigger) {
                     if (document.body.contains(trigger) && !isModalOpen()) { try { trigger.focus({ preventScroll: true }); } catch (_) {} }
                     trigger = null;
@@ -7086,7 +7092,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             if (DB && DB.length) {
                 const termPool = q ? rankTerms(q, '전체', 'accuracy').slice(0, 25) : curatedTerms().slice(0, 12);
                 termPool.forEach(t => {
-                    matched.push({ badge: `백과 #${t.id}`, icon: 'fa-book-open', color: 'text-slate-500', title: t.keyword, sub: `${t.category} · ${t.simple}`, run: () => openDetail(t.id) });
+                    matched.push({ badge: '용어', icon: 'fa-book-open', color: 'text-slate-500', title: t.keyword, sub: `${t.category} · ${t.simple}`, run: () => openDetail(t.id) });
                 });
             }
             return matched.slice(0, 40);

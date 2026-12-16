@@ -337,3 +337,14 @@
     .editorial-hero.is-returning h2 br { display: none; }
     .editorial-hero.is-returning h2 em::before { content: ' '; }
 }
+/* 주 버튼 색 통일: 파랑·남보라·초록·보라 등 흰 글씨 주 버튼은 사이트 기본색(진녹), 빨강은 삭제·긴급(SOS)에만 */
+:is(button, a, label).text-white:is(.bg-blue-600, .bg-blue-700, .bg-blue-800, .bg-indigo-600, .bg-indigo-700, .bg-emerald-600, .bg-emerald-700, .bg-emerald-800, .bg-purple-600, .bg-purple-700, .bg-violet-700, .bg-teal-600):not([class*="dark:text-slate-9"]),
+button[onclick^="pickRandom"].bg-rose-600, button[onclick^="startQuiz(10"].bg-rose-600 {
+    background-color: var(--paper-deep) !important; border-color: var(--paper-deep) !important;
+}
+:is(button, a, label).text-white:is(.bg-blue-600, .bg-blue-700, .bg-blue-800, .bg-indigo-600, .bg-indigo-700, .bg-emerald-600, .bg-emerald-700, .bg-emerald-800, .bg-purple-600, .bg-purple-700, .bg-violet-700, .bg-teal-600):not([class*="dark:text-slate-9"]):hover,
+button[onclick^="pickRandom"].bg-rose-600:hover, button[onclick^="startQuiz(10"].bg-rose-600:hover {
+    background-color: #1f2a24 !important;
+}
+.dark :is(button, a, label).text-white:is(.bg-blue-600, .bg-blue-700, .bg-blue-800, .bg-indigo-600, .bg-indigo-700, .bg-emerald-600, .bg-emerald-700, .bg-emerald-800, .bg-purple-600, .bg-purple-700, .bg-violet-700, .bg-teal-600):not([class*="dark:text-slate-9"]):hover { background-color: #3b5c4e !important; }
+.privacy-note > summary::-webkit-details-marker { display: none; } .privacy-note[open] > summary span:last-child { visibility: hidden; }
