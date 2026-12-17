@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/static-check.mjs
       - run: node scripts/usability-check.mjs
       - run: node scripts/r0a-contract.mjs verify
+      - run: node scripts/stamp-sw.mjs --check
       # 화면 꾸미기 파일(css/tailwind.css)이 지금 코드로 다시 만든 결과와 같은지 확인 (새 클래스를 쓰고 다시 만들지 않으면 스타일이 빠짐)
       - name: 화면 꾸미기 파일 최신 여부
         run: |
