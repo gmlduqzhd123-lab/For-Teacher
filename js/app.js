@@ -1005,10 +1005,12 @@
 
         const REVIEW_STATUS = {
             reviewed: { icon: '✅', label: '공식 근거와 대조 완료', tone: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800/60' },
+            stale: { icon: '🔁', label: '공식 근거와 대조 완료 · 6개월 지나 재확인 필요', tone: 'text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700/60' },
             'needs-update': { icon: '⚠️', label: '지침 변경 확인 중', tone: 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800/60' },
             'needs-review': { icon: '📝', label: '검수 전 · 실무 경험 기반 정리', tone: 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/50' }
         };
         // 검수 기록: data/content-meta.json (콘텐츠 버전이 맞을 때만 사용). 'reviewed'는 근거와 확인일이 모두 있어야 인정
+        const REVIEW_STALE_DAYS = 183;
         function reviewInfo(publicId) {
             const record = CONTENT_META?.items?.[publicId] || null;
             const sources = (record?.sourceIds || []).map(id => (CONTENT_META.sources || []).find(src => src.id === id)).filter(Boolean);
@@ -1017,6 +1019,8 @@
             const matchingExtraData = !extraTerm || (EXTRA_TERMS_UPDATED === CONTENT_META?.extraTermsUpdatedAt &&
                 EXTRA_TERMS_VERSION === (CONTENT_META?.extraTermsVersion ?? 1));
             if (!REVIEW_STATUS[status] || (status === 'reviewed' && !(record.checkedAt && sources.length && matchingExtraData))) status = 'needs-review';
+            // 확인한 지 6개월(183일)이 넘으면 '재확인 필요'로 표시 (법령·지침 개정 반영 누락 방지)
+            if (status === 'reviewed' && (Date.now() - Date.parse(record.checkedAt)) / 86400000 > REVIEW_STALE_DAYS) status = 'stale';
             return { status, checkedAt: status === 'needs-review' ? null : (record?.checkedAt || null), scope: record?.scope || null, sources, dataDate: (extraTerm && EXTRA_TERMS_UPDATED) || DATA_META.updatedAt || '' };
         }
         function reviewLabel(publicId) {
@@ -1056,7 +1060,7 @@
                             ${info.scope ? `<span class="whitespace-nowrap">적용 범위 <b>${escapeHTML(info.scope)}</b></span>` : ''}
                         </div>
                         ${info.sources.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="font-bold">대조한 근거</span>${info.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-800 border border-current/20 font-semibold hover:underline">${escapeHTML(src.title)} ↗</a>`).join('')}</div>` : ''}
-                        <p class="leading-relaxed opacity-90">${info.status === 'reviewed' ? '위 근거와 대조한 날짜 기준입니다. 이후 개정 여부는 근거 링크에서 확인하세요.' : '아직 공식 근거와 한 줄씩 대조하지 않은 내용입니다. 실제 처리 전 아래 근거 법령과 소속 교육청 지침을 확인하세요.'} ${office ? `${escapeHTML(office.name)} 기준 확인 권장.` : '시도교육청별로 다를 수 있습니다.'}</p>
+                        <p class="leading-relaxed opacity-90">${['reviewed', 'stale'].includes(info.status) ? '위 근거와 대조한 날짜 기준입니다. 이후 개정 여부는 근거 링크에서 확인하세요.' : '아직 공식 근거와 한 줄씩 대조하지 않은 내용입니다. 실제 처리 전 아래 근거 법령과 소속 교육청 지침을 확인하세요.'} ${office ? `${escapeHTML(office.name)} 기준 확인 권장.` : '시도교육청별로 다를 수 있습니다.'}</p>
                     </section>`;
         }
         // 검수 우선 목록(data/content-meta.json reviewPriority): 많이 찾고 틀리면 곤란한 용어부터 공식 근거와 대조
@@ -1066,9 +1070,9 @@
                 const item = DB.find(d => d.id === id && !d._generated); if (!item) return null;
                 applyTermEnrichment(item);
                 const info = reviewInfo(entry.id);
-                const sources = info.status === 'reviewed' ? info.sources : (entry.suggestedSourceIds || []).map(sid => (CONTENT_META.sources || []).find(src => src.id === sid)).filter(Boolean);
+                const sources = ['reviewed', 'stale'].includes(info.status) ? info.sources : (entry.suggestedSourceIds || []).map(sid => (CONTENT_META.sources || []).find(src => src.id === sid)).filter(Boolean);
                 return { publicId: entry.id, item, info, sources };
-            }).filter(Boolean);
+            }).filter(Boolean).sort((a, b) => (b.info.status === 'stale') - (a.info.status === 'stale'));
         }
         function reviewQueueHTML() {
             const q = reviewQueue(); if (!q.length) return '';
@@ -1099,7 +1103,7 @@
         }
         function reviewSummary() {
             const items = Object.keys(CONTENT_META?.items || {});
-            const counts = { reviewed: 0, 'needs-update': 0, 'needs-review': 0 };
+            const counts = { reviewed: 0, stale: 0, 'needs-update': 0, 'needs-review': 0 };
             items.forEach(id => { counts[reviewInfo(id).status]++; });
             return { total: items.length, ...counts };
         }
@@ -3569,7 +3573,13 @@ ${weeklyAgendaHTML()}
         }
 
         // AI 문장 도우미 (선택): 선생님 본인의 Anthropic API 키로 이 기기에서 직접 요청. 키는 백업에 포함되지 않음
-        const AI_CONFIG = { model: 'claude-opus-5-5', sdkUrl: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.3.0/+esm', keyName: 'gb1000_ai_key' };
+        // AI 모델: 기본은 비용이 낮은 모델, '고급'은 선택 (선생님 본인 키로 요금이 나가므로)
+        const AI_MODELS = {
+            standard: { id: 'claude-sonnet-5-5', label: '기본 (비용 낮음)', note: '문장 다듬기에 충분하고 요금이 고급의 절반 정도예요.' },
+            premium: { id: 'claude-opus-5-5', label: '고급 (더 꼼꼼함)', note: '긴 글이나 미묘한 표현에 더 꼼꼼하지만 요금이 약 2배예요.' }
+        };
+        function aiModelId() { return (AI_MODELS[getSettings().aiModel] || AI_MODELS.standard).id; }
+        const AI_CONFIG = { model: 'claude-sonnet-5-5', sdkUrl: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.3.0/+esm', keyName: 'gb1000_ai_key' };
         const AI_RULES = '대괄호 표시([학생1], [학교명], [전화번호] 등)는 개인정보를 가린 자리이므로 글자 그대로 두세요. 초안에 없는 사실은 지어내지 마세요. 설명이나 머리말 없이 고친 글만 출력하세요.';
         const AI_MODES = {
             record: { label: '생기부 문장 다듬기', system: `초등학교 교사의 학교생활기록부 문장 작성을 돕습니다. 초안을 학교생활기록부 기재 문체로 다듬으세요: 관찰한 사실과 성장 중심, 객관적 서술, '~함', '~임'처럼 명사형으로 끝맺음. 분량은 초안과 비슷하게 유지하세요. ${AI_RULES}` },
@@ -3680,7 +3690,7 @@ ${weeklyAgendaHTML()}
             try {
                 const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
                 const response = await client.beta.messages.create({
-                    model: AI_CONFIG.model,
+                    model: aiModelId(),
                     max_tokens: 16000,
                     output_config: { effort: 'low' },
                     betas: ['server-side-fallback-2026-07-01'],
@@ -4527,6 +4537,7 @@ ${weeklyAgendaHTML()}
 ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-settings-card" class="${card}">
                         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-violet-500"></i> AI 문장 도우미 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">선택 기능 · 기본 꺼짐</span></h3>
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">본인의 Anthropic API 키를 넣으면 생기부 문장 도우미와 문서 양식에 <b>AI로 다듬기</b> 버튼이 생깁니다. 학급 명단의 이름, 학교·교사 이름, 전화번호·이메일·주민번호는 가린 뒤 보내고, 보내기 전에 보낼 내용을 보여 줍니다. 키는 이 기기에만 저장되고 백업 파일에는 들어가지 않습니다.</p>
+                        <div class="flex flex-wrap items-center gap-2"><label for="ai-model-select" class="text-sm font-bold text-slate-700 dark:text-slate-200">사용할 모델</label><select id="ai-model-select" onchange="saveSetting('aiModel', this.value); showToast('AI 모델을 바꿨어요.')" class="min-h-[40px] px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">${Object.entries(AI_MODELS).map(([k, m]) => `<option value="${k}" ${(getSettings().aiModel || 'standard') === k ? 'selected' : ''}>${m.label}</option>`).join('')}</select><span class="text-xs text-slate-600 dark:text-slate-300">${escapeHTML((AI_MODELS[getSettings().aiModel] || AI_MODELS.standard).note)}</span></div>
                         ${aiGetKey() ? `<div class="flex flex-wrap items-center gap-2"><span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">켜짐 · ${aiKeyRemembered() ? '이 기기에 기억 중' : '브라우저를 닫으면 지워짐'}</span><button type="button" onclick="forgetAiKey()" class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 text-xs font-bold">키 지우고 끄기</button></div>` : aiKeyFormHTML()}
                     </div>
 
@@ -4536,7 +4547,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                         ${(() => { const r = reviewSummary(); const pct = r.total ? Math.round(r.reviewed / r.total * 100) : 0; return r.total ? `
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어·상황 가이드·업무 순서 ${r.total}개 중 공식 근거와 대조를 마친 항목은 <b>${r.reviewed}개(${pct}%)</b>입니다. 검수 전 항목은 실무 경험을 바탕으로 정리한 내용이라, 처리 전에 상세 화면의 근거 법령과 소속 교육청 지침을 꼭 확인해 주세요.</p>
                         <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden" aria-hidden="true"><div class="bg-emerald-500 h-full" style="width:${pct}%"></div></div>
-                        <div class="flex flex-wrap gap-2 text-xs font-bold"><span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">✅ 대조 완료 ${r.reviewed}</span><span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300">⚠️ 변경 확인 중 ${r['needs-update']}</span><span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300">📝 검수 전 ${r['needs-review']}</span></div>` : `<p class="text-xs text-slate-500 dark:text-slate-400">검수 기록을 불러오지 못했습니다. 인터넷에 연결된 상태에서 다시 열어 주세요.</p>`; })()}
+                        <div class="flex flex-wrap gap-2 text-xs font-bold"><span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">✅ 대조 완료 ${r.reviewed}</span>${r.stale ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200">🔁 재확인 필요 ${r.stale}</span>` : ''}<span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300">⚠️ 변경 확인 중 ${r['needs-update']}</span><span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300">📝 검수 전 ${r['needs-review']}</span></div>` : `<p class="text-xs text-slate-500 dark:text-slate-400">검수 기록을 불러오지 못했습니다. 인터넷에 연결된 상태에서 다시 열어 주세요.</p>`; })()}
                         ${reviewQueueHTML()}
                     </div>
 
@@ -4654,6 +4665,21 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             });
             setMyboxTab(myboxTab, false);
         }
+        // 예상 못 한 오류: 멈춘 화면 대신 한 번만 '새로고침' 안내 + 기기 안에 최근 오류 5개 기록 (개인 내용 없이 메시지·위치만)
+        let errorNoticeShown = false;
+        function noteAppError(message, where) {
+            const msg = String(message || '').slice(0, 200);
+            if (!msg || /ResizeObserver loop|Script error\.?$/i.test(msg)) return; // 브라우저 경고·다른 사이트 스크립트 오류는 무시
+            try { const list = JSON.parse(localStorage.getItem('gb1000_errors') || '[]'); list.unshift({ at: new Date().toISOString(), msg, where: String(where || '').slice(0, 120), view: router?.current || '' }); localStorage.setItem('gb1000_errors', JSON.stringify(list.slice(0, 5))); } catch (_) {}
+            if (errorNoticeShown) return; errorNoticeShown = true;
+            const bar = document.createElement('div');
+            bar.setAttribute('role', 'alert');
+            bar.className = 'app-error-bar fixed left-3 right-3 md:left-auto md:right-6 md:w-[380px] top-20 z-[60] p-3 rounded-2xl bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 shadow-xl text-sm text-slate-800 dark:text-slate-100 flex items-center gap-2';
+            bar.innerHTML = '<span class="flex-1 min-w-0"><b class="text-rose-700 dark:text-rose-300">문제가 생겼어요.</b> 새로고침하면 대부분 해결돼요. 저장한 자료는 그대로예요.</span><button type="button" class="shrink-0 min-h-[40px] px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold" onclick="location.reload()">새로고침</button><button type="button" class="shrink-0 min-w-[40px] min-h-[40px] rounded-xl text-slate-500" aria-label="닫기" onclick="this.parentElement.remove()">✕</button>';
+            document.body.appendChild(bar);
+        }
+        window.addEventListener('error', e => { if (e.filename && !e.filename.startsWith(location.origin)) return; noteAppError(e.message, `${(e.filename || '').split('/').pop()}:${e.lineno || ''}`); });
+        window.addEventListener('unhandledrejection', e => { const r = e.reason; noteAppError(r && (r.message || r), 'promise'); });
         // 옆으로 넘기는 버튼 줄(.scroll-fade): 끝까지 넘기면 오른쪽 흐림을 없앰
         function updateScrollFade(el) { el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2); }
         document.addEventListener('scroll', e => { if (e.target.classList?.contains('scroll-fade')) updateScrollFade(e.target); }, true);
