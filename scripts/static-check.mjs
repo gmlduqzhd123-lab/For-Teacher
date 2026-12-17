@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { APP_PARTS } from './app-parts.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, root), 'utf8');
@@ -13,7 +14,7 @@ for (const file of ['terms.json', 'manifest.webmanifest', ...fs.readdirSync(new 
   try { JSON.parse(read(file)); } catch (err) { problems.push(`JSON ${file}: ${err.message}`); }
 }
 
-for (const file of ['js/data.js', 'js/app.js', 'sw.js', 'ys-install.js']) {
+for (const file of ['js/data.js', ...APP_PARTS, 'sw.js', 'ys-install.js']) {
   try { execFileSync(process.execPath, ['--check', fileURLToPath(new URL(file, root))], { stdio: 'pipe' }); }
   catch (err) { problems.push(`syntax ${file}: ${String(err.stderr || err.message).split('\n').slice(0, 4).join(' ')}`); }
 }
@@ -30,7 +31,7 @@ const sw = read('sw.js');
 const core = JSON.parse(sw.match(/const CORE = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
 for (const file of core) if (file !== './' && !exists(file)) problems.push(`sw.js CORE file missing: ${file}`);
 for (const ref of new Set(localRefs.filter(r => /\.(js|css)$/.test(r)))) if (!core.includes(`./${ref}`)) problems.push(`sw.js CORE does not cache ${ref}`);
-const required = JSON.parse(read('js/app.js').match(/const required = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+const required = JSON.parse(APP_PARTS.map(read).join('\n').match(/const required = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
 for (const file of required) if (!core.includes(file)) problems.push(`offline check expects ${file} but sw.js does not cache it`);
 
 if (problems.length) { console.error(problems.map(p => `✗ ${p}`).join('\n')); process.exit(1); }

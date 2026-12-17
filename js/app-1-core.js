@@ -1,0 +1,1140 @@
+// 교직백서 1000 — 앱 동작 코드 1/6: 공용 함수·저장소·데이터 불러오기·라우터
+// 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
+        function escapeHTML(str) { return String(str ?? '').replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
+        // 버튼 동작 연결 (인라인 onclick 대신): data-act="함수이름" [data-arg="문자열" | data-arg-num="숫자" | data-arg-key="데이터키"],
+        // data-nav="화면" [data-nav-param="값" | data-nav-key="데이터키"]. 바깥 요소까지 차례로 실행해 예전 onclick과 같은 순서·범위를 유지
+        document.addEventListener('click', e => {
+            for (let el = e.target instanceof Element ? e.target : null; el && el !== document.documentElement; el = el.parentElement) {
+                const d = el.dataset; if (!d) continue;
+                if (d.nav !== undefined || d.navKey !== undefined) {
+                    const view = d.nav !== undefined ? d.nav : d[d.navKey];
+                    if (d.nav !== undefined) router.navigate(view, d.navParam !== undefined ? d.navParam : null); else router.navigate(view);
+                } else if (d.act) {
+                    const fn = window[d.act];
+                    if (typeof fn !== 'function') { console.warn('[교직백서] 없는 동작:', d.act); continue; }
+                    if (d.arg !== undefined) fn.call(el, d.arg);
+                    else if (d.argNum !== undefined) fn.call(el, Number(d.argNum));
+                    else if (d.argKey !== undefined) fn.call(el, d[d.argKey]);
+                    else fn.call(el);
+                }
+            }
+        });
+        function debounce(func, wait) { let timeout; return function(...args) { clearTimeout(timeout); timeout = setTimeout(() => func.apply(this, args), wait); }; }
+        function hashCode(str) { let hash = 0; for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; } return hash; }
+        // 편향 없는 셔플 (Fisher-Yates)
+        function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+        const CHO_LIST = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+        function getChosung(str) { let r=""; for(let i=0; i<str.length; i++){ const c=str.charCodeAt(i)-44032; if(c>-1&&c<11172) r+=CHO_LIST[Math.floor(c/588)]; else r+=str.charAt(i); } return r; }
+        function highlightText(text, query) { if(!query||!text) return escapeHTML(text); const sT=escapeHTML(text); const sQ=escapeHTML(query); try{ const r=new RegExp(`(${sQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'); return sT.replace(r, '<span class="bg-amber-200 dark:bg-amber-800 text-slate-900 dark:text-white px-0.5 rounded">$1</span>'); } catch(e){ return sT; } }
+        // 저장 상태 표시: 제목 옆 [data-save-badge="키,키"]에 마지막 저장 시각과 암호화 여부를 보여 줌
+        const savedAt = {};
+        function noteSaved(k) { savedAt[k] = Date.now(); refreshSaveBadges(); if (PERSIST_KEYS.includes(k)) requestPersistOnce(); }
+        // 오래 보관 요청: 기록을 처음 저장할 때 브라우저에 '이 사이트 자료를 지우지 말아 달라'고 한 번 요청 (사파리·크롬이 공간 정리 때 지우지 않게)
+        const PERSIST_KEYS = ['class_names', 'counsel_records', 'attendance_evidence', 'record_drafts', 'board_tasks', 'timetable'];
+        let persistAsked = false;
+        async function requestPersistOnce() {
+            if (persistAsked || !navigator.storage?.persist) return; persistAsked = true;
+            try { if (!(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (_) {}
+            const el = document.getElementById('persist-status'); if (el) updatePersistStatus();
+        }
+        async function updatePersistStatus() {
+            const el = document.getElementById('persist-status'); if (!el) return;
+            if (!navigator.storage?.persisted) { el.innerHTML = '이 브라우저는 오래 보관 요청을 지원하지 않아요. 백업을 자주 받아 두세요.'; return; }
+            let ok = false; try { ok = await navigator.storage.persisted(); } catch (_) {}
+            el.innerHTML = ok ? '✅ 이 브라우저가 자료를 지우지 않고 보관하도록 허용했어요.' : `⚠️ 저장 공간이 부족하거나 오래 열지 않으면 브라우저가 자료를 정리할 수 있어요. 홈 화면에 앱으로 설치하면 더 안전해요. <button type="button" onclick="persistAsked = false; requestPersistOnce()" class="font-bold underline">오래 보관 요청</button>`;
+        }
+        function saveBadgeHTML(keys) { return `<span class="save-badge" data-save-badge="${keys.join(',')}" aria-live="polite"></span>`; }
+        function refreshSaveBadges() {
+            document.querySelectorAll('[data-save-badge]').forEach(el => {
+                const keys = el.dataset.saveBadge.split(',');
+                const last = Math.max(0, ...keys.map(k => savedAt[k] || 0));
+                const locked = typeof Vault !== 'undefined' && Vault.state === 'unlocked' && keys.some(k => Vault.KEYS.includes(k));
+                const ago = !last ? '' : Date.now() - last < 60000 ? '방금' : `${Math.floor((Date.now() - last) / 60000)}분 전`;
+                const left = locked ? Math.max(1, Math.ceil((Vault.IDLE_MS - (Date.now() - (Vault.lastTouch || Date.now()))) / 60000)) : 0;
+                el.innerHTML = `${locked ? '<i class="fa-solid fa-lock" aria-hidden="true"></i> 암호화 저장' : '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> 이 기기에 저장'}${ago ? ` · ${ago}` : ''}${locked ? ` · ${left}분 뒤 자동 잠금` : ''}`;
+            });
+        }
+        setInterval(refreshSaveBadges, 30000);
+        // 알림: 한 번에 하나만 (새 알림이 오면 앞의 것을 바로 바꿈). action = { label, run } 이면 버튼을 붙이고 5초 동안 보여 줌
+        let toastTimer = null;
+        function showToast(msg, type = 'success', action = null) {
+            const c = document.getElementById('toast-container'); if (!c) return;
+            clearTimeout(toastTimer); c.replaceChildren();
+            const t = document.createElement('div');
+            const bgs = { success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900', error: 'bg-rose-700 text-white', info: 'bg-blue-700 text-white' };
+            t.className = `${bgs[type] || bgs.success} max-w-full px-4 py-3 rounded-2xl shadow-xl text-xs font-bold pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 flex items-center gap-2`;
+            t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            t.innerHTML = `<i class="fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}" aria-hidden="true"></i> <span class="min-w-0">${escapeHTML(msg)}</span>`;
+            if (action) {
+                const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label;
+                b.className = 'ml-1 shrink-0 min-h-[40px] px-3 rounded-full bg-white text-slate-900 border border-slate-300';
+                b.addEventListener('click', () => { clearTimeout(toastTimer); t.remove(); action.run(); });
+                t.appendChild(b);
+            }
+            t.dataset.at = Date.now(); if (action) t.dataset.keep = '1';
+            c.appendChild(t);
+            setTimeout(() => t.classList.remove('translate-y-2', 'opacity-0'), 10);
+            toastTimer = setTimeout(() => { t.classList.add('translate-y-2', 'opacity-0'); setTimeout(() => t.remove(), 300); }, action ? 5000 : 2500);
+        }
+        // 화면을 옮기면 이전 화면의 알림은 닫기 (되돌리기 알림과 이동 직전에 띄운 안내는 남김)
+        function dismissStaleToast() {
+            const c = document.getElementById('toast-container'); if (!c) return;
+            [...c.children].forEach(t => { if (!t.dataset.keep && Date.now() - Number(t.dataset.at || 0) > 400) { clearTimeout(toastTimer); t.remove(); } });
+        }
+        // 지우기 되돌리기: 바로 지우고 5초 동안 '되돌리기' (확인 창 대신)
+        function deleteWithUndo(msg, restore) { showToast(msg, 'info', { label: '되돌리기', run: () => { if (restore() !== false) showToast('되돌렸어요.'); } }); }
+
+        // 클립보드 복사 (카카오톡 인앱 브라우저 등 Clipboard API가 막힌 환경용 대체 경로 포함)
+        function copyText(text, msg = '클립보드에 복사되었습니다.') {
+            if (!text) return;
+            const fallback = () => {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+                ta.remove();
+                showToast(ok ? msg : '복사에 실패했습니다. 직접 선택해서 복사해 주세요.', ok ? 'success' : 'error');
+            };
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(fallback);
+            else fallback();
+        }
+        // 일반 텍스트(메신저용)와 HTML 표(한글·워드·엑셀 붙여넣기용)를 동시에 클립보드에 복사
+        function copyRichTable(plainText, htmlTable, msg = '클립보드에 복사되었습니다.') {
+            if (!plainText) return;
+            if (navigator.clipboard && window.isSecureContext && typeof ClipboardItem !== 'undefined' && htmlTable) {
+                try {
+                    const item = new ClipboardItem({
+                        'text/plain': new Blob([plainText], { type: 'text/plain' }),
+                        'text/html': new Blob([htmlTable], { type: 'text/html' })
+                    });
+                    navigator.clipboard.write([item]).then(() => showToast(msg)).catch(() => copyText(plainText, msg));
+                    return;
+                } catch (_) {}
+            }
+            copyText(plainText, msg);
+        }
+
+        const Storage = {
+            PREFIX: 'eb_1000_final_', LEGACY: 'eb_1000_v7_',
+            error: null,
+            warned: false,
+            warnReadError() {
+                if (!this.warned) { this.warned = true; showToast('일부 저장 자료를 읽지 못했습니다. 기존 자료는 보존했습니다.', 'error'); }
+            },
+            get(k, def) {
+                if (typeof Vault !== 'undefined' && Vault && Vault.protects(k)) return Vault.get(k, def);
+                try {
+                    const current = localStorage.getItem(this.PREFIX+k);
+                    const legacy = localStorage.getItem(this.LEGACY+k);
+                    if (current !== null) {
+                        try { return JSON.parse(current); } catch (_) {
+                            this.error = { key: k, kind: 'damaged' };
+                            this.warnReadError();
+                            if (legacy !== null) { try { return JSON.parse(legacy); } catch (_) {} }
+                            return def;
+                        }
+                    }
+                    if (legacy !== null) { try { return JSON.parse(legacy); } catch (_) { this.error = { key: k, kind: 'damaged' }; this.warnReadError(); } }
+                } catch (_) { this.error = { key: k, kind: 'unavailable' }; this.warnReadError(); }
+                return def;
+            },
+            set(k, v) {
+                if (typeof Vault !== 'undefined' && Vault && Vault.protects(k)) { const ok = Vault.set(k, v); if (ok && typeof noteSaved === 'function') noteSaved(k); return ok; }
+                try {
+                    // A damaged current value is kept intact for recovery instead of being overwritten.
+                    const raw = localStorage.getItem(this.PREFIX+k);
+                    if (raw !== null) { try { JSON.parse(raw); } catch (_) { throw new Error('damaged'); } }
+                    const serialized = JSON.stringify(v);
+                    if (typeof serialized !== 'string') throw new Error('invalid');
+                    localStorage.setItem(this.PREFIX+k, serialized);
+                    this.error = null;
+                    if (typeof noteSaved === 'function') noteSaved(k);
+                    return true;
+                } catch (_) {
+                    this.error = { key: k, kind: 'write-failed' };
+                    showToast('저장하지 못했습니다. 입력을 복사하거나 다시 시도해 주세요.', 'error');
+                    return false;
+                }
+            },
+            ownKeys() {
+                const out = new Set();
+                try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k) continue; if (k.startsWith(this.PREFIX)) out.add(k.slice(this.PREFIX.length)); else if (k.startsWith(this.LEGACY)) out.add(k.slice(this.LEGACY.length)); } } catch(e) { this.error = { kind: 'unavailable' }; this.warnReadError(); }
+                if (typeof Vault !== 'undefined' && Vault) Vault.presentKeys().forEach(k => out.add(k));
+                return [...out];
+            },
+            // github.io 도메인은 같은 계정의 다른 앱과 localStorage를 공유하므로 이 앱의 키만 삭제
+            clearAll() {
+                try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith(this.PREFIX) || k.startsWith(this.LEGACY))) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); return true; }
+                catch (_) { showToast('일부 자료를 지우지 못했습니다. 새로고침 후 확인해 주세요.', 'error'); return false; }
+            }
+        };
+
+        const FOOTER_HTML = `<div class="app-footer w-full text-center mt-12 mb-4"><span class="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-4 py-1.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"><span class="whitespace-nowrap">© 2026 엽쌤. All rights reserved.</span><span>·</span><a href="https://gmlduqzhd123-lab.github.io/YScode/" class="whitespace-nowrap" style="color:inherit;text-decoration:underline;text-underline-offset:3px">엽쌤의 다른 앱 보기 →</a></span></div>`;
+
+        const STRICT_CATEGORY_MAP = {
+            "인사·발령": ["전보", "파견", "복직", "퇴직", "면직", "해임", "파면", "인사내신", "승진", "전출", "전입", "호봉", "경력", "근평", "근무성적", "다면평가", "상훈", "모범공무원"],
+            "승진·전직": ["교장", "교감", "장학", "교육연구관", "수석교사", "교육전문직"],
+            "복무·휴가": ["휴직", "휴가", "연가", "병가", "공가", "조퇴", "지각", "결근", "외출", "출장", "근무", "유연근무", "겸직"],
+            "학교회계·예산": ["품의", "결의", "결산", "예산", "회계", "세입", "세출", "계약", "검수", "수당", "에듀파인", "물품구입", "조달청"],
+            "급여·수당·연금": ["급여", "본봉", "연금", "퇴직금", "기여금", "보험료", "복지포인트"],
+            "학교조직·행정": ["나이스", "NEIS", "교무", "기안", "결재", "행정", "공문", "위원회"],
+            "교육과정": ["교육과정", "시수", "수업일수", "창체", "동아리", "자율활동"],
+            "수업": ["수업", "학습", "지도안", "플립러닝", "프로젝트", "하브루타", "블렌디드"],
+            "평가": ["평가", "성취도", "성적"],
+            "학적·출결": ["학적", "출결", "출석", "결석", "입학", "졸업", "진급", "유예", "면제", "전학", "자퇴", "퇴학", "취학", "수료", "생활기록부", "생기부", "세특", "행특"],
+            "학생생활": ["생활지도", "규정", "자치회", "인성교육", "안전지도", "교통안전"],
+            "학교폭력": ["학교폭력", "학폭", "사안조사", "심의위원회", "접촉금지", "가해학생", "피해학생"],
+            "교육활동보호": ["교권", "침해", "보호위원회"],
+            "학부모": ["학부모", "상담주간", "총회"],
+            "상담": ["상담", "위클래스", "위센터", "심리검사"],
+            "기초학력": ["기초학력", "부진", "두드림", "진단평가"],
+            "특수교육": ["특수교육", "통합교육", "개별화", "특수학급", "장애"],
+            "연구·연수": ["연수", "연구", "학습공동체", "전학공"],
+            "연구대회": ["대회", "자료전", "실천사례"],
+            "체육": ["체육", "팝스", "PAPS", "운동부", "소년체전", "수영", "스포츠클럽"],
+            "보건·안전": ["보건", "응급처치", "심폐소생술", "재해", "공제회", "소방", "지진", "미세먼지", "감염병"],
+            "급식": ["급식", "식단", "조리", "위생", "식중독"],
+            "늘봄·방과후": ["늘봄", "돌봄", "방과후"],
+            "현장체험학습": ["체험학습", "수학여행", "수련활동"],
+            "시설·물품": ["시설", "물품", "기자재", "비품", "당직", "보수"],
+            "AI·에듀테크": ["에듀테크", "디지털", "스마트", "AI", "패블릿", "코딩", "메타버스", "소프트웨어"],
+            "교직생활": ["신규", "멘토링", "교무실", "스승의날"]
+        };
+        // 띄어쓰기 차이("다면 평가" vs "다면평가")로 분류가 틀어지지 않도록 공백 제거 후 비교
+        function assignCategory(kw) {
+            const n = String(kw).replace(/\s/g, '');
+            for (const [c, ks] of Object.entries(STRICT_CATEGORY_MAP)) { if (ks.some(k => n.includes(k.replace(/\s/g, '')))) return c; }
+            return "학교조직·행정";
+        }
+        const CATEGORIES = Object.keys(STRICT_CATEGORY_MAP);
+
+        const QUOTES = ["선생님의 오늘 하루도 아이들에게는 우주입니다.", "완벽하지 않아도 괜찮아요, 매일 성장하고 있으니까요.", "퇴근 후에는 온전히 나를 위한 시간을 보내세요.", "힘들 땐 동학년 선생님과 커피 한 잔 어때요?", "아이들의 긍정적인 변화는 느리지만 반드시 일어납니다.", "선생님의 따뜻한 눈빛 하나가 아이의 하루를 구합니다.", "오늘도 무사히 하루를 마친 선생님, 정말 고생 많으셨습니다."];
+        const DOC_TEMPLATES = [
+            { id: 't1', title: '학폭 발생 초기 학부모 안내', content: '학부모님 안녕하십니까. [학교명] [학년반] 담임교사 [담임]입니다. 오늘 교내에서 [학생이름] 학생 관련 다툼 사안이 접수되었습니다. 학교에서는 관련 법령과 절차에 따라 공정하게 사실관계를 확인 중이며, 학생의 심리적 안정과 보호를 최우선으로 조치하고 있습니다. 추가로 확인이 필요하신 사항은 [연락가능시간]에 교무실로 연락 주시기 바랍니다.' },
+            { id: 't2', title: '현장체험학습 품의서', content: '1. 관련: [학교명] [학년/반] 현장체험학습 운영 계획\n2. 위와 관련하여 현장체험학습 예산을 다음과 같이 집행하고자 합니다.\n 가. 일시: [일시]\n 나. 장소: [장소]\n 다. 대상: [학년/반] 학생 [인원]명 및 인솔교사\n 라. 소요예산: 금 [예산액]원\n 마. 예산과목: [예산과목]\n끝.' },
+            { id: 't3', title: '보건실 응급처치 안내', content: '[학생이름] 학부모님 안녕하십니까. [학교명] [학년반] 담임교사 [담임]입니다. 오늘 [발생시간]경 [장소]에서 [학생이름] 학생이 [부상내용]으로 보건실에서 소독 및 응급처치를 받았습니다. 현재 상태는 안정적이나 귀가 후에도 통증이 지속될 경우 병원 진료를 권장드리며, 학교안전공제회 보상 절차가 필요하신 경우 언제든 말씀해 주세요.' },
+            { id: 't4', title: '운동부 출전 품의서', content: '1. 대회명: [대회명]\n2. 일시/장소: [일시] / [장소]\n3. 출전인원: [참가인원]명\n4. 소요예산: 금 [예산액]원 (출전비, 식비, 간식비 등)\n5. 예산과목: [예산과목]\n끝.' },
+            { id: 't5', title: 'PAPS 측정 결과 안내장', content: '학부모님 안녕하십니까. 학생들의 건강 체력 향상을 위한 학생건강체력평가(PAPS) 측정 결과를 안내해 드립니다.\n\n- 대상 학생: [학년반] [학생이름]\n- 심폐지구력: [심폐지구력기록]\n- 유연성: [유연성기록]\n- 근력·근지구력: [근력기록]\n\n가정에서도 규칙적인 운동과 건강한 생활 습관을 기를 수 있도록 격려 부탁드립니다.' },
+            { id: 't6', title: '학부모 상담주간 안내 및 신청서', content: '학부모님 안녕하십니까. [학교명] [학년반] 담임교사 [담임]입니다.\n새 학기 아이들의 학교 적응과 성장을 함께 나누기 위해 아래와 같이 학부모 상담주간을 운영합니다.\n\n1. 상담 기간: [상담기간]\n2. 상담 가능 시간: [상담시간] (1인당 약 15~20분)\n3. 상담 방법: 대면 상담 또는 전화 상담 중 선택\n4. 신청 방법: [신청방법]으로 희망 일시 1·2순위를 회신해 주세요.\n\n항상 따뜻한 관심과 협조에 감사드립니다.' },
+            { id: 't7', title: '교외체험학습 신청·보고서 안내', content: '학부모님 안녕하십니까. 가족 동반 교외체험학습 출석인정 절차를 안내해 드립니다.\n\n1. 신청서 제출: 체험학습 시작 [신청기한]일 전까지 담임교사에게 제출 후 학교장 사전 승인 확인\n2. 결과보고서 제출: 체험학습 종료 후 [보고기한]일 이내에 보고서 및 증빙자료 제출\n3. 연간 인정 일수: 본교 학칙 기준 연간 [인정일수]일 이내\n\n※ 사전 승인 없이 실시하거나 기한 내 보고서를 제출하지 않을 경우 미인정 결석으로 처리되오니 유의해 주시기 바랍니다.' },
+            { id: 't8', title: '감염병(독감·수두 등) 등교중지 및 출석인정 안내', content: '[학생이름] 학부모님 안녕하십니까. [학년반] 담임교사 [담임]입니다.\n학교 내 감염병 확산 예방을 위해 법정 감염병([감염병명]) 진단 시 전염 기간 동안 등교중지(출석인정 결석)가 적용됩니다.\n\n- 등교중지 기간: 의사 소견서상 격리 권고 기간\n- 등교 시 제출 서류: 진료확인서, 의사소견서, 진단서 중 1부 ([감염병명] 및 격리기간 명시)\n\n학생이 충분히 쉬고 건강하게 쾌유하기를 바랍니다.' },
+            { id: 't9', title: '미등교·결석 학생 보호자 확인 및 결석계 안내', content: '[학생이름] 학부모님 안녕하십니까. [학교명] [학년반] 담임교사 [담임]입니다.\n오늘([오늘]) [학생이름] 학생이 등교 시각까지 등교하지 않아 안전 확인차 연락드립니다. 현재 학생의 소재와 건강 상태를 회신해 주시기 바랍니다.\n\n질병으로 결석한 경우, 결석한 날부터 5일 이내에 결석 신고서와 해당 증빙서류를 제출해 주세요. 필요한 서류는 결석 기간과 사유에 따라 다르므로 학교 안내를 확인해 주세요.' },
+            { id: 't10', title: '식품 알레르기 및 건강 상태 사전 조사 안내', content: '학부모님 안녕하십니까. 안전한 학교 급식 및 요리·체험 활동을 위해 학생별 식품 알레르기 및 특이 건강 상태를 조사합니다.\n\n- 조사 항목: 알레르기 유발 식품 번호, 증상 정도, 에피펜 소지 여부, 체육 활동 시 유의사항\n- 회신 기한: [회신기한]까지\n\n변동 사항이 생기면 언제든 담임교사([담임])에게 알려주시기 바랍니다.' },
+            { id: 't11', title: '민원 면담 사전 예약 및 소통 창구 안내', content: '학부모님 안녕하십니까. [학교명] [학년반] 담임교사 [담임]입니다.\n학생들의 수업권 보호와 깊이 있는 상담을 위해 교사 면담 및 유선 상담은 사전 예약제로 운영되고 있습니다.\n\n- 연락 가능 시간: 평일 [연락가능시간] (수업 시간 중에는 통화가 어렵습니다)\n- 방문 면담 신청: 방문 전 하이톡/학교 대표번호로 일시 사전 협의\n\n학생 지도에 최선을 다하겠습니다. 감사합니다.' },
+            { id: 't12', title: '학급 교육활동 물품 구입 품의서', content: '1. 관련: [학교명] 교육과정 운영 계획\n2. [학년/반] 원활한 수업 및 학급 운영을 위하여 다음과 같이 교육활동 물품을 구입하고자 합니다.\n 가. 품목 및 수량: [품목명] 외 [수량]종 (붙임 내역서 참조)\n 나. 소요예산: 금 [예산액]원\n 다. 예산과목: [예산과목]\n 라. 구입방법: 학교장터(S2B) 또는 신용카드 구입\n붙임  물품 구입 내역서 1부.  끝.' },
+            { id: 't13', title: '개인정보 수집·이용 및 제3자 제공 동의 안내', content: '학부모님 안녕하십니까. [학교명]에서는 [사업또는행사명] 운영을 위하여 「개인정보 보호법」에 따라 아래와 같이 개인정보 수집·이용 및 제3자 제공 동의를 받고자 합니다.\n\n1. 수집·제공받는 자: [제공기관명]\n2. 목적: [수집목적]\n3. 항목: 학년, 반, 성명, [추가항목]\n4. 보유 및 이용 기간: [보유기간]\n\n동의서를 확인하신 후 [제출기한]까지 회신해 주시기 바랍니다.' },
+            { id: 't14', title: '통합학급 교육활동 안내 및 협력 지도 협조문', content: '학부모님 안녕하십니까. [학교명] [학년반] 담임교사 [담임]입니다.\n우리 반은 서로의 다름을 이해하고 함께 성장하는 통합교육 학급으로 운영됩니다. 특수교사 선생님과 긴밀히 협력하여 모든 학생이 배려와 존중을 배우고 안전하게 수업에 참여할 수 있도록 세심히 지도하겠습니다. 가정에서도 따뜻한 격려와 응원을 부탁드립니다.' },
+            { id: 't15', title: '복무(출장·연가·병가)에 따른 보결 및 합반 협조 요청', content: '[동학년선생님] 선생님, 안녕하십니까. [학년반] [담임]입니다.\n[일시] [복무사유]로 인하여 부득이하게 자리를 비우게 되어 보결(자습 감독) 협조를 부탁드립니다.\n\n- 대상 교시: [대상교시]\n- 학생 활동 안내: [자습과제내용]\n- 특이사항: [주의할학생및전달사항]\n\n교탁 위에 학습지와 안내 자료를 준비해 두었습니다. 늘 배려해 주셔서 진심으로 감사합니다.' },
+            { id: 't16', title: '복직 교원 부임 및 학급 운영 안내장', content: '학부모님 안녕하십니까. [오늘]자로 복직하여 [학교명] [학년반] 학생들과 함께하게 된 교사 [담임]입니다.\n아이들이 학기 중 변화에도 안정감을 느끼고 즐겁게 학교생활을 이어갈 수 있도록 기존 학급 규칙과 일과를 존중하며 정성껏 지도하겠습니다. 궁금하신 점이나 전달하실 사항은 편히 연락 주시기 바랍니다.' },
+            { id: 't17', title: '학기말 학교생활기록부 마감 전 출결·기록 확인 안내', content: '학부모님 안녕하십니까. [학년반] 담임교사 [담임]입니다.\n학기말 학교생활기록부 마감을 앞두고 출결 증빙서류(결석계, 교외체험학습 보고서 등) 미제출 건이 있는지 최종 확인하고 있습니다.\n\n- 마감 기한: [마감기한]까지\n- 확인 사항: 미제출 결석계·진료확인서, 체험학습 보고서, 개명·주민번호 정정 사항 등\n\n기한 이후에는 정정이 어려우니 기한 내 제출을 부탁드립니다.' },
+            { id: 't18', title: '학부모 공개수업 참관 안내장', content: '학부모님 안녕하십니까. 자녀의 학교생활과 수업 모습을 살펴보실 수 있도록 학부모 공개수업을 다음과 같이 실시합니다.\n\n1. 일시: [공개수업일시]\n2. 장소: [학년반] 교실\n3. 과목 및 주제: [과목명] — [수업주제]\n4. 유의사항: 수업 중 사진·동영상 촬영 및 녹음은 학생 초상권과 교육활동 보호를 위해 금지되어 있습니다.\n\n바쁘시더라도 참석하시어 아이들에게 큰 격려를 보내주시기 바랍니다.' },
+            { id: 't19', title: '기초학력 맞춤형 지도(두드림·보충지도) 참여 동의 안내', content: '[학생이름] 학부모님 안녕하십니까. [학교명] [학년반] 담임교사 [담임]입니다.\n학생의 기초 학습 자신감을 높이고 맞춤형 성장을 돕기 위해 아래와 같이 보충 학습 지원 프로그램을 운영하고자 합니다.\n\n1. 운영 기간 및 요일: [운영기간] ([운영요일및시간])\n2. 지도 영역: [지도영역]\n3. 참가비: 무료 (학교 예산 전액 지원)\n\n동봉된 참여 동의서를 작성하시어 [제출기한]까지 보내주시기 바랍니다.' },
+            { id: 't20', title: '수업 집중 및 생활지도 가정 연계 협조 안내', content: '[학생이름] 학부모님 안녕하십니까. [학년반] 담임교사 [담임]입니다.\n평소 밝게 생활하는 [학생이름] 학생이 최근 수업 중 [관찰행동] 모습을 보여, 학교에서도 바른 학습 습관을 기를 수 있도록 격려하며 지도하고 있습니다.\n가정에서도 학생이 규칙을 지키고 친구들과 배려하며 지낼 수 있도록 따뜻한 대화와 관심 부탁드립니다. 통화 가능하신 시간을 알려주시면 자세히 말씀 나누겠습니다.' }
+        ];
+        // 15개 상황 가이드 전체에 대한 맞춤형 문서 양식(doc) 및 업무 플로우(course) 매핑
+        const SITUATION_ACTION_MAP = {
+            1: { doc: 't3', course: null, docLabel: '보건실 응급처치 알림장' },
+            2: { doc: 't11', course: 9, docLabel: '민원 면담 사전예약 안내문' },
+            3: { doc: 't1', course: 5, docLabel: '학폭 초기 학부모 안내문' },
+            4: { doc: 't12', course: 6, docLabel: '물품 구입 품의서 양식' },
+            5: { doc: 't15', course: null, docLabel: '보결 수업 협조 요청문' },
+            6: { doc: 't9', course: null, docLabel: '미등교 확인 및 결석계 안내' },
+            7: { doc: 't20', course: 9, docLabel: '생활지도 가정 연계 안내' },
+            8: { doc: 't11', course: 9, docLabel: '교육활동 보호 안내문' },
+            9: { doc: 't2', course: 1, docLabel: '현장체험학습 품의서' },
+            10: { doc: 't8', course: null, docLabel: '감염병 등교중지 안내문' },
+            11: { doc: 't10', course: null, docLabel: '알레르기 사전 조사 안내' },
+            12: { doc: 't16', course: null, docLabel: '복직 인사 및 학급 안내장' },
+            13: { doc: 't14', course: null, docLabel: '통합학급 협력 안내문' },
+            14: { doc: 't13', course: null, docLabel: '개인정보 제공 동의 안내' },
+            15: { doc: 't17', course: null, docLabel: '생기부 마감 전 확인 안내' }
+        };
+        const EDUCATION_OFFICES = [
+            { code: 'seoul', name: '서울특별시교육청', url: 'https://www.sen.go.kr' },
+            { code: 'gyeonggi', name: '경기도교육청', url: 'https://www.goe.go.kr' },
+            { code: 'incheon', name: '인천광역시교육청', url: 'https://www.ice.go.kr' },
+            { code: 'busan', name: '부산광역시교육청', url: 'https://www.pen.go.kr' },
+            { code: 'daegu', name: '대구광역시교육청', url: 'https://www.dge.go.kr' },
+            { code: 'gwangju', name: '광주광역시교육청', url: 'https://www.gen.go.kr' },
+            { code: 'daejeon', name: '대전광역시교육청', url: 'https://www.dje.go.kr' },
+            { code: 'ulsan', name: '울산광역시교육청', url: 'https://www.use.go.kr' },
+            { code: 'sejong', name: '세종특별자치시교육청', url: 'https://www.sje.go.kr' },
+            { code: 'gangwon', name: '강원특별자치도교육청', url: 'https://www.gwe.go.kr' },
+            { code: 'chungbuk', name: '충청북도교육청', url: 'https://www.cbe.go.kr' },
+            { code: 'chungnam', name: '충청남도교육청', url: 'https://www.cne.go.kr' },
+            { code: 'jeonbuk', name: '전북특별자치도교육청', url: 'https://www.jbe.go.kr' },
+            { code: 'jeonnam', name: '전라남도교육청', url: 'https://www.jne.go.kr' },
+            { code: 'gyeongbuk', name: '경상북도교육청', url: 'https://www.gbe.kr' },
+            { code: 'gyeongnam', name: '경상남도교육청', url: 'https://www.gne.go.kr' },
+            { code: 'jeju', name: '제주특별자치도교육청', url: 'https://www.jje.go.kr' }
+        ];
+        const EDUTECH_TOOLS = [
+            { name: "Canva (캔바)", desc: "수업 PPT · 학급 게시물 디자인 끝판왕", url: "https://www.canva.com", prompt: "초등 3학년 체육 수업 안전규칙 포스터 양식 찾아줘" },
+            { name: "Suno", desc: "학급송 · 계기교육 창작곡 AI", url: "https://suno.com", prompt: "초등학생이 부르기 쉬운 밝은 학급 규칙 동요 만들어줘" },
+            { name: "Cursor AI", desc: "교실 미니 웹앱 코딩 AI 에디터", url: "https://cursor.sh", prompt: "바닐라 JS로 전자칠판에서 쓸 1분 구구단 퀴즈 웹앱 짜줘" },
+            { name: "ChatGPT", desc: "가정통신문 초안 · 수업 아이디어 자동화", url: "https://chatgpt.com", prompt: "초등 운동회 학년군별 협동 릴레이 게임 아이디어 5가지 추천해줘" },
+            { name: "Padlet (패들릿)", desc: "모둠 활동 결과물 실시간 공유 보드", url: "https://padlet.com", prompt: "독서 토론 후 모둠별 한 줄 감상평과 질문을 포스트잇으로 붙여보세요" },
+            { name: "Kahoot! / 띵커벨", desc: "실시간 참여형 형성평가 퀴즈", url: "https://www.tkbell.co.kr", prompt: "오늘 배운 사회 단원 핵심 개념 OX 및 4지선다 퀴즈 10문항 출제" }
+        ];
+
+        // ----------------------------------------------------
+        // 2. 데이터 (terms.json에서 불러오고, 실패하면 아래 내장 데이터 사용)
+        //    ※ 용어·상황 가이드·내비게이터·연간 업무를 고치려면 terms.json만 수정하면 됩니다.
+        // ----------------------------------------------------
+        // 아래 내장 데이터는 terms.json과 같은 내용입니다 (terms.json을 못 불러올 때 사용)
+
+        let DB = [];
+        let LEGACY_TERM_MAP = {};
+        let PUBLIC_LINKS = { situations: [], courses: [] };
+        let CONTENT_META = null;
+        const SEARCH_LINKS = [
+            { words: ['학부모 민원', '민원 대응', '민원 응대', '보호자 민원'], terms: [97, 101], situations: [2, 8], courses: [9] },
+            { words: ['나이스 출결', '출결 입력', '출결 마감', '출결 처리'], terms: [83, 80, 5], situations: [6], courses: [] },
+            { words: ['연수 시간', '연수 이수', '연수 학점', '연수 실적'], terms: [112, 114, 3013], situations: [], courses: [] },
+            { words: ['졸업식', '졸업 처리', '졸업장'], terms: [88], situations: [], courses: [] },
+            { words: ['담임 업무', '담임 할 일', '학급 담임', '담임 수당'], terms: [149, 3005, 83], situations: [], courses: [] },
+            { words: ['방학 근무', '방학 중 근무', '방학 연수 계획'], terms: [3013, 3001], situations: [], courses: [] },
+            { primary: 'workflow', words: ['현장체험학습 준비', '현장체험학습 준비해요'], terms: [120], situations: [9], courses: [1] },
+            { primary: 'situation', words: ['학생이 다쳤어요', '학생 다쳤어요', '애가 다쳤어요', '아이가 다쳤어요', '학생 부상', '피가 나요', '다침'], terms: [10, 1002], situations: [1], courses: [] },
+            { primary: 'situation', words: ['학폭', '학폭 신고', '학교폭력 신고'], terms: [4, 2005], situations: [3], courses: [5] },
+            { primary: 'workflow', words: ['물건 살 때', '학급 물품 구입'], terms: [3], situations: [4], courses: [6] },
+            { words: ['출석인정결석'], terms: [80], situations: [], courses: [] },
+            { words: ['응급처치', '병원 치료비', '공제회 청구', '보건실'], terms: [10, 50, 1002], situations: [1], courses: [] },
+            { primary: 'situation', words: ['아파서 못가요', '출근 못해요', '몸살', '병가 내기', '진단서 기준', '조퇴할래요', '병원 다녀올게요'], terms: [1001, 82, 5], situations: [5], courses: [] },
+            { words: ['내일 쉬고 싶어요', '연차 쓰기', '휴가 신청', '나이스 복무', '반차', '지참'], terms: [3001, 5, 82, 1001, 35], situations: [5], courses: [] },
+            { words: ['부모님 전화', '엄마가 화났어요', '학부모 항의', '악성 민원', '폭언', '교권 침해', '밤에 전화'], terms: [97, 2003, 99], situations: [2, 8], courses: [9] },
+            { words: ['아이들이 싸웠어요', '다툼', '괴롭힘', '단톡방 욕설', '사이버폭력'], terms: [4, 2005], situations: [3], courses: [5] },
+            { primary: 'situation', words: ['애가 안 왔어요', '연락두절', '무단결석', '미등교', '결석계 서류', '아파서 결석'], terms: [80, 5], situations: [6], courses: [] },
+            { words: ['가족여행', '교외체험학습 신청', '체험학습 보고서', '국내외 체험학습'], terms: [120, 80], situations: [9], courses: [1] },
+            { words: ['독감 걸렸어요', '코로나', '수두', '전염병', '법정감염병', '등교중지'], terms: [131, 80, 50], situations: [10], courses: [] },
+            { words: ['전학 왔어요', '전학 가요', '전입생', '전출생', '반 배정'], terms: [85, 5], situations: [], courses: [] },
+            { words: ['생기부 뭐 써요', '행특 예시', '세특 작성', '바이트 계산', '생기부 금지어'], terms: [2001, 5], situations: [15], courses: [] },
+            { primary: 'workflow', words: ['돈 어떻게 써요', '예산 집행', '법인카드 결제', '견적서', '물건 도착', '검수하기'], terms: [3, 6, 53, 55, 56], situations: [4], courses: [6] },
+            { words: ['공문 어떻게 써요', '기안 올리기', '결재 취소', '문서 반려', '공람 처리'], terms: [65, 60, 61, 62, 63, 64, 6], situations: [], courses: [] },
+            { primary: 'situation', words: ['수업 방해해요', '돌아다니는 아이', '말 안 듣는 학생', '훈육 방법', '분리 조치'], terms: [150, 97], situations: [7], courses: [] },
+            { primary: 'workflow', words: ['상담주간 준비', '학부모 상담 신청', '학부모 총회'], terms: [100, 101, 40], situations: [], courses: [7] },
+            { words: ['월급 명세서', '수당 신청', '출산 수당', '결혼 수당', '복지포인트', '호봉 언제 올라요'], terms: [30, 31, 32, 33, 34, 35], situations: [], courses: [] },
+            { words: ['이사 가요', '다른 학교 가고 싶어요', '전보 내신', '만기 언제예요', '타시도 교류'], terms: [1, 11, 12, 13, 14, 20], situations: [], courses: [4] },
+            { words: ['육아휴직', '육아휴직 복직', '휴직 신청', '복직 신청', '휴직 끝나가요'], terms: [3002, 16], situations: [12], courses: [] },
+            { words: ['급식 알레르기', '우유 급식', '배탈 났어요'], terms: [135, 49, 44], situations: [11], courses: [] },
+            { words: ['통합학급', '특수학급 아이', '개별화교육', 'IEP'], terms: [109, 52, 110], situations: [13], courses: [] },
+            { words: ['기초학력 부진', '한글 못 읽어요', '진단검사', '두드림'], terms: [103, 106, 104], situations: [], courses: [8] },
+            { words: ['공개수업 준비', '수업 지도안', '동료장학'], terms: [102], situations: [], courses: [] },
+            { words: ['교실 고장났어요', '에어컨 고장', '문 고장', '수리 요청'], terms: [42, 43, 57], situations: [], courses: [] },
+            { words: ['개인정보 파일', '명단 암호', '정보공개 청구'], terms: [58, 59], situations: [14], courses: [] },
+            // 복무·수당 등 자주 찾는 말 (3001~ 용어는 data/terms-extra.json)
+            { words: ['연가', '연차'], terms: [3001, 35, 5], situations: [], courses: [] },
+            { words: ['출장', '출장 신청', '여비'], terms: [3003, 5], situations: [], courses: [] },
+            { words: ['초과근무', '시간외근무', '야근 수당'], terms: [3004, 5], situations: [], courses: [] },
+            { words: ['담임수당', '교직수당', '보직수당'], terms: [3005], situations: [], courses: [] },
+            { words: ['성과급', '성과상여금'], terms: [3006, 22, 23], situations: [], courses: [] },
+            { words: ['아동학대 신고', '아동학대'], terms: [3007, 99, 150], situations: [], courses: [] },
+            { words: ['보결', '보강 수업', '결강'], terms: [3008, 8, 28], situations: [], courses: [] }
+        ];
+        const QUICK_CONVERSATIONAL_CHIPS = [
+            { label: '🩹 학생이 다쳤어요', query: '학생이 다쳤어요' },
+            { label: '🛒 물건 살 때(품의)', query: '물건 살 때' },
+            { label: '🤒 아파서 못가요(병가)', query: '아파서 못가요' },
+            { label: '📞 학부모 강한 항의', query: '학부모 항의' },
+            { label: '🚨 아이들이 싸웠어요(학폭)', query: '학폭' },
+            { label: '🏫 애가 안 왔어요(미등교)', query: '애가 안 왔어요' },
+            { label: '🚌 현장체험학습 준비', query: '현장체험학습 준비' },
+            { label: '✍️ 생기부 뭐 써요', query: '생기부 뭐 써요' },
+            { label: '📄 공문 어떻게 써요', query: '공문 어떻게 써요' }
+        ];
+        const ROLE_PRESETS = {
+            'role:newbie': {
+                label: '🌱 신규·저경력 필수',
+                ids: [1, 3, 4, 5, 6, 10, 20, 31, 32, 33, 50, 56, 59, 60, 61, 62, 63, 65, 68, 74, 80, 120, 226, 260, 1002],
+                categories: ['교직생활', '복무·휴가']
+            },
+            'role:homeroom': {
+                label: '🏫 학급담임 핵심',
+                ids: [4, 5, 10, 50, 51, 52, 68, 73, 74, 80, 120, 260],
+                categories: ['학적·출결', '학생생활', '학교폭력', '학부모', '상담', '수업', '평가', '현장체험학습', '기초학력']
+            },
+            'role:admin': {
+                label: '📂 부장·업무담당',
+                ids: [1, 3, 6, 9, 11, 20, 21, 22, 23, 28, 29, 39, 53, 54, 55, 56, 58, 59, 60, 61, 65, 66, 67],
+                categories: ['학교조직·행정', '학교회계·예산', '교육과정', '인사·발령', '승진·전직', '시설·물품', '연구·연수', '연구대회']
+            },
+            'role:specialist': {
+                label: '🩺 비교과·특수·전담',
+                ids: [10, 44, 45, 46, 47, 48, 49, 50, 51, 52],
+                categories: ['보건·안전', '급식', '상담', '특수교육', '체육', '늘봄·방과후', 'AI·에듀테크']
+            }
+        };
+        function normalizeSearch(value) { return String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('ko'); }
+        function compactSearch(value) { return normalizeSearch(value).replace(/\s/g, ''); }
+        function canonicalTermId(id) { const mapped = LEGACY_TERM_MAP[String(id)]; return mapped ? Number(mapped.split(':')[1]) : Number(id); }
+        function canonicalTerm(item) { return DB.find(term => term.id === canonicalTermId(item.id)) || item; }
+        function searchLinks(query) {
+            const q = compactSearch(query);
+            if (!q) return undefined;
+            const exact = SEARCH_LINKS.find(link => link.words.some(word => compactSearch(word) === q));
+            if (exact) return exact;
+            if (q.length < 2) return undefined;
+            const partial = SEARCH_LINKS.filter(link => link.words.some(word => {
+                const w = compactSearch(word);
+                return w.length >= 2 && (q.includes(w) || (q.length >= 3 && w.includes(q)));
+            }));
+            if (!partial.length) return undefined;
+            if (partial.length === 1) return partial[0];
+            return {
+                words: [...new Set(partial.flatMap(p => p.words))],
+                terms: [...new Set(partial.flatMap(p => p.terms))],
+                situations: [...new Set(partial.flatMap(p => p.situations))],
+                courses: [...new Set(partial.flatMap(p => p.courses))]
+            };
+        }
+        function matchesCategoryOrRole(item, category) {
+            if (!category || category === '전체') return true;
+            const preset = ROLE_PRESETS[category];
+            if (preset) {
+                const cid = canonicalTermId(item.id);
+                return (preset.ids && preset.ids.some(id => canonicalTermId(id) === cid)) || (preset.categories && preset.categories.includes(item.category));
+            }
+            return item.category === category;
+        }
+        let FILTER_CATEGORIES = [];
+        let SITUATIONS = [];
+        let NAVIGATOR_COURSES = [];
+        let YEAR_TASKS = {};
+        const DATA_META = { source: '내장 데이터', updatedAt: DEFAULT_DATA.updatedAt, curated: 0 };
+
+        // 자동 생성 항목(주제어 × 접두어)은 id 11~1000을 고정으로 사용 → 기존 즐겨찾기 번호 유지
+        const GEN_START_ID = 11, GEN_COUNT = 990;
+        const GEN_PREFIXES = ["", "초등 ", "학교 ", "실무 ", "교육 ", "기본 ", "현장 ", "행정 ", "운영 ", "지원 "];
+
+        // ---------- 10대 교직어 상세 보강 데이터 (실무 팁 100% · 시스템 경로 · 3단계 절차 · VS 비교 · 핵심 수치 · Q&A · 법령 · 도구 직결 · 협의 파트너 · 학교별 메모) ----------
+
+        // 휴대폰 폭(640px 미만)에서는 잘리지 않게 짧은 안내 문구를 씀
+        function narrowScreen() { return !!window.matchMedia?.('(max-width: 639.98px)').matches; }
+
+        function applyTermEnrichment(item) {
+            if (!item) return item;
+            const cid = item._baseId || canonicalTermId(item.id);
+            const enrich = TERM_ENRICH_MAP[cid] || {};
+            const playbook = CATEGORY_PLAYBOOKS[item.category] || CATEGORY_PLAYBOOKS["학교조직·행정"];
+            const vsGroup = TERM_VS_GROUPS.find(g => g.ids.includes(cid)) || null;
+            if (!item._shortDesc) item._shortDesc = item.description;
+            if (enrich.descAdd) {
+                // descMode 'replace': 보강 설명이 기본 설명을 다시 풀어 쓴 경우 → 상세 설명은 보강본만 (목록 카드는 _shortDesc)
+                item.description = enrich.descMode === 'replace' ? enrich.descAdd : `${item._shortDesc} ${enrich.descAdd}`;
+            }
+            if (item._origTip === undefined) item._origTip = item.tip || '';
+            if (enrich.tip) {
+                if (item._origTip && !enrich.tip.includes(item._origTip.slice(0, 12))) item.tip = `${item._origTip} ${enrich.tip}`;
+                else item.tip = enrich.tip;
+            } else if (!item.tip && playbook.tip) {
+                item.tip = playbook.tip;
+            }
+            item.metrics = enrich.metrics || playbook.metrics || [];
+            item.systemPath = enrich.systemPath ?? playbook.systemPath ?? '';
+            item.steps = enrich.steps || playbook.steps || [];
+            item.docs = enrich.docs || playbook.docs || [];
+            item.vsGroup = vsGroup;
+            item.faq = enrich.faq || playbook.faq || [];
+            item.legalBasis = enrich.legalBasis || playbook.legalBasis || { law: '초·중등교육법', guide: '시도교육청 지침', query: '초중등교육법' };
+            item.toolLinks = enrich.toolLinks || playbook.toolLinks || [];
+            item.partner = enrich.partner || playbook.partner || { school: '교무기획부 · 행정실', external: '관할 교육지원청' };
+            return item;
+        }
+
+        function getTermNote(id) {
+            const cid = canonicalTermId(id);
+            const val = getSettings()[`termNote_${cid}`];
+            return typeof val === 'string' ? val : '';
+        }
+        function saveTermNote(id, rawValue) {
+            const cid = canonicalTermId(id);
+            const s = getSettings();
+            const val = String(rawValue ?? '').trim().slice(0, 1000);
+            if (val) s[`termNote_${cid}`] = val;
+            else delete s[`termNote_${cid}`];
+            const ok = Storage.set('settings', s);
+            if (ok) {
+                showToast(val ? '우리 학교 기준 메모를 저장했습니다.' : '메모를 지웠습니다.', val ? 'success' : 'info');
+                if (isModalOpen() && currentDetailId === cid) openDetail(cid, false);
+                if (router.current === 'search') handleSearch();
+                else if (router.current === 'mybox') router.render();
+            }
+            return ok;
+        }
+        function getAllTermNotes() {
+            const s = getSettings();
+            const out = [];
+            for (const [k, v] of Object.entries(s)) {
+                if (k.startsWith('termNote_') && typeof v === 'string' && v.trim()) {
+                    const id = canonicalTermId(Number(k.slice(9)));
+                    const item = DB.find(d => d.id === id);
+                    if (item) out.push({ id: item.id, item, note: v.trim() });
+                }
+            }
+            return out;
+        }
+
+        // ---------- 직관적 온보딩 & 빠른 접근 도우미 (핀 고정 · SOS 모달 · 미니 계산기 · 이달의 브리핑 · TTS/음성검색 · 요약 인쇄) ----------
+        const DEFAULT_PINNED_TERMS = [3, 4, 10, 80, 120];
+        function getPinnedTermIds() {
+            const raw = getSettings().pinnedTerms;
+            if (typeof raw !== 'string') return [...DEFAULT_PINNED_TERMS];
+            if (raw === 'none') return [];
+            const ids = raw.split(',').map(x => canonicalTermId(Number(x.trim()))).filter(n => Number.isFinite(n) && n > 0);
+            return [...new Set(ids)];
+        }
+        function isTermPinned(id) {
+            return getPinnedTermIds().includes(canonicalTermId(id));
+        }
+        function togglePinTerm(id) {
+            const cid = canonicalTermId(id);
+            const current = getPinnedTermIds();
+            let next;
+            let added = false;
+            if (current.includes(cid)) {
+                next = current.filter(x => x !== cid);
+            } else {
+                if (current.length >= 10) {
+                    showToast('홈 고정핀은 최대 10개까지 등록할 수 있어요.', 'info');
+                    return false;
+                }
+                next = [...current, cid];
+                added = true;
+            }
+            const serialized = next.length ? next.join(',') : 'none';
+            const ok = saveSetting('pinnedTerms', serialized);
+            if (ok) {
+                const item = DB.find(d => d.id === cid);
+                showToast(added ? `📌 '${item?.keyword || '용어'}' 항목을 홈 화면 고정핀에 추가했습니다.` : '고정핀에서 해제했습니다.', added ? 'success' : 'info');
+                if (isModalOpen() && currentDetailId === cid) openDetail(cid, false);
+                if (router.current === 'home') renderHome(document.getElementById('app-view'));
+            }
+            return ok;
+        }
+
+        function copyTermSummary(id) {
+            const item = DB.find(d => d.id === canonicalTermId(id));
+            if (!item) return;
+            applyTermEnrichment(item);
+            const lines = [
+                `📌 [교직백서 핵심요약] ${item.keyword} (${item.category})`,
+                `💡 쉽게 말하면: ${item.simple}`
+            ];
+            if (item.metrics && item.metrics.length) lines.push(`📊 핵심 기준: ${item.metrics.join(' · ')}`);
+            if (item.systemPath) lines.push(`🖥️ 시스템 경로: ${item.systemPath}`);
+            if (item.steps && item.steps.length) {
+                lines.push('✅ 처리 3단계:');
+                item.steps.forEach((st, idx) => lines.push(`  ${idx + 1}) ${st}`));
+            }
+            if (item.docs && item.docs.length) lines.push(`📂 필수 서류: ${item.docs.join(', ')}`);
+            if (item.tip) lines.push(`🍯 실무 팁: ${item.tip}`);
+            const note = getTermNote(item.id);
+            if (note) lines.push(`📝 우리 학교 메모: ${note}`);
+            copyText(lines.join('\n'), `'${item.keyword}' 1장 요약 카드를 복사했습니다! 메신저에 바로 붙여넣으세요.`);
+        }
+
+        let ttsSpeakingId = null;
+        function speakTermDetail(id) {
+            const item = DB.find(d => d.id === canonicalTermId(id));
+            if (!item) return;
+            applyTermEnrichment(item);
+            if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+                showToast('현재 브라우저에서는 음성 읽어주기(TTS)를 지원하지 않습니다.', 'info');
+                return false;
+            }
+            try {
+                if (window.speechSynthesis.speaking && ttsSpeakingId === item.id) {
+                    window.speechSynthesis.cancel();
+                    ttsSpeakingId = null;
+                    showToast('음성 듣기를 중지했습니다.', 'info');
+                    const btn = document.getElementById('tts-detail-btn');
+                    if (btn) btn.innerHTML = '<i class="fa-solid fa-volume-high text-sm"></i><span class="text-xs font-bold ml-1 hidden sm:inline">듣기</span>';
+                    return true;
+                }
+                window.speechSynthesis.cancel();
+                const text = `${item.keyword}. 쉽게 말하면, ${item.simple}. ${item.description}. ${item.tip ? '실무 팁. ' + item.tip : ''}`;
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'ko-KR';
+                utter.rate = 1.02;
+                ttsSpeakingId = item.id;
+                utter.onend = () => {
+                    ttsSpeakingId = null;
+                    const btn = document.getElementById('tts-detail-btn');
+                    if (btn) btn.innerHTML = '<i class="fa-solid fa-volume-high text-sm"></i><span class="text-xs font-bold ml-1 hidden sm:inline">듣기</span>';
+                };
+                window.speechSynthesis.speak(utter);
+                const btn = document.getElementById('tts-detail-btn');
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-stop text-rose-500 text-sm"></i><span class="text-xs font-bold ml-1 hidden sm:inline text-rose-500">중지</span>';
+                showToast(`🔊 '${item.keyword}' 설명을 음성으로 읽어 드립니다.`, 'info');
+                return true;
+            } catch (_) {
+                showToast('음성 재생 중 오류가 발생했습니다.', 'error');
+                return false;
+            }
+        }
+
+        function startVoiceSearch(targetInputId = 'main-search-input') {
+            const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+            if (!SR) {
+                showToast('이 브라우저는 음성 인식을 지원하지 않습니다. 검색창에 일상어로 바로 입력해 보세요!', 'info');
+                const el = document.getElementById(targetInputId);
+                if (el) el.focus();
+                return false;
+            }
+            try {
+                const rec = new SR();
+                rec.lang = 'ko-KR';
+                rec.interimResults = false;
+                rec.maxAlternatives = 1;
+                showToast('🎙️ 말씀해 주세요 (예: "학생이 다쳤어요", "물건 살 때")...', 'info');
+                rec.onresult = (event) => {
+                    const transcript = event.results?.[0]?.[0]?.transcript?.trim() || '';
+                    if (!transcript) return;
+                    if (router.current !== 'search') {
+                        router.navigate('search', transcript);
+                    } else {
+                        const input = document.getElementById('main-search-input');
+                        if (input) {
+                            input.value = transcript;
+                            searchDisplayLimit = 60;
+                            handleSearch();
+                        }
+                    }
+                    showToast(`🎙️ "${transcript}" 검색 결과입니다.`);
+                };
+                rec.onerror = () => showToast('음성을 인식하지 못했습니다. 다시 시도하거나 텍스트로 입력해 주세요.', 'info');
+                rec.start();
+                return true;
+            } catch (_) {
+                showToast('음성 인식을 시작할 수 없습니다.', 'info');
+                return false;
+            }
+        }
+
+        // 교무실 미니 계산기 3종 순수 계산 함수
+        function calcAttendance23(totalDays = 190, currentAbsent = 0) {
+            const total = Math.max(1, Math.min(365, Number(totalDays) || 190));
+            const absent = Math.max(0, Number(currentAbsent) || 0);
+            const requiredDays = Math.ceil((total * 2) / 3);
+            const maxAbsentDays = Math.max(0, total - requiredDays);
+            const remainAllowance = maxAbsentDays - absent;
+            return { totalDays: total, requiredDays, maxAbsentDays, currentAbsent: absent, remainAllowance };
+        }
+        function calcSickLeave6(usedDays = 0, usedHours = 0, usedMins = 0) {
+            const d = Math.max(0, Number(usedDays) || 0);
+            const h = Math.max(0, Number(usedHours) || 0);
+            const m = Math.max(0, Number(usedMins) || 0);
+            const totalMins = d * 480 + h * 60 + m;
+            const limitMins = 6 * 480; // 6일 = 48시간 = 2,880분
+            const remainMins = Math.max(0, limitMins - totalMins);
+            const eqDays = Math.floor(totalMins / 480);
+            const eqHours = Math.floor((totalMins % 480) / 60);
+            const eqMins = totalMins % 60;
+            const remDays = Math.floor(remainMins / 480);
+            const remHours = Math.floor((remainMins % 480) / 60);
+            const remMins = remainMins % 60;
+            return {
+                totalMins,
+                limitMins,
+                needsDoctorNote: totalMins > limitMins,
+                usedLabel: `${eqDays}일 ${eqHours}시간 ${eqMins}분 (총 ${(totalMins / 60).toFixed(1)}시간)`,
+                remainLabel: totalMins > limitMins ? '진단서 면제 한도(6일·48시간) 초과 — 추가 병가 시 진단서 첨부 필수' : `진단서 없이 사용 가능한 잔여 병가: ${remDays}일 ${remHours}시간 ${remMins}분`
+            };
+        }
+        function calcWeekdaysBetween(startYmd, endYmd) {
+            const s = parseYMD(startYmd);
+            const e = parseYMD(endYmd);
+            if (!s || !e || isNaN(s) || isNaN(e) || e < s) return { weekdays: 0, totalDays: 0, weekendDays: 0 };
+            let weekdays = 0, totalDays = 0, weekendDays = 0;
+            const cur = new Date(s.getTime());
+            while (cur <= e && totalDays < 3700) {
+                totalDays++;
+                const dow = cur.getDay();
+                if (dow === 0 || dow === 6) weekendDays++;
+                else weekdays++;
+                cur.setDate(cur.getDate() + 1);
+            }
+            return { weekdays, totalDays, weekendDays };
+        }
+        function parseSmartCalcQuery(rawQuery) {
+            const q = String(rawQuery || '').trim();
+            if (q.length < 2) return null;
+            // 1. 병가 6일(48시간) 누계 계산
+            if (/병가|진단서\s*기준|48\s*시간/.test(q) && (/\d/.test(q) || /병가\s*계산|진단서\s*기준/.test(q))) {
+                const dm = q.match(/(\d+)\s*일/);
+                const hm = q.match(/(\d+)\s*시간/);
+                const mm = q.match(/(\d+)\s*분/);
+                const hasExplicitTime = !!(dm || hm || mm);
+                const d = dm ? Number(dm[1]) : (hasExplicitTime ? 0 : 4);
+                const h = hm ? Number(hm[1]) : (hasExplicitTime ? 0 : 5);
+                const m = mm ? Number(mm[1]) : (hasExplicitTime ? 0 : 30);
+                const r = calcSickLeave6(d, h, m);
+                return {
+                    tab: 'sick',
+                    title: `${hasExplicitTime ? '' : '(예시) '}병가 누계 ${r.usedLabel}`,
+                    sub: r.remainLabel,
+                    warn: r.needsDoctorNote
+                };
+            }
+            // 2. 수업일수 2/3 출석·결석 계산
+            if (/수업\s*일수|출석\s*일수|결석\s*\d+|\d+\s*일?\s*결석|2\/3|유급\s*기준|수료\s*기준/.test(q)) {
+                const nums = [...q.matchAll(/\d+/g)].map(m => Number(m[0])).filter(n => n !== 2 && n !== 3);
+                const total = nums.find(n => n >= 150 && n <= 240) || 190;
+                const absMatch = q.match(/결석\s*(\d+)|(\d+)\s*일?\s*결석/);
+                const absent = absMatch ? Number(absMatch[1] || absMatch[2]) : (nums.find(n => n > 0 && n < 150) || 0);
+                const r = calcAttendance23(total, absent);
+                return {
+                    tab: 'att',
+                    title: `연간 ${r.totalDays}일 기준 수료 최소 출석 ${r.requiredDays}일 (최대 결석 허용 ${r.maxAbsentDays}일)`,
+                    sub: r.currentAbsent > 0 ? (r.remainAllowance >= 0 ? `현재 결석 ${r.currentAbsent}일 반영 시 수료 마지노선까지 ${r.remainAllowance}일 여유` : `수료 기준보다 ${Math.abs(r.remainAllowance)}일 부족 (유급·미수료 주의)`) : '초·중등교육법 시행령 기준 수업일수의 2/3 이상 출석 시 수료 인정',
+                    warn: r.remainAllowance < 0
+                };
+            }
+            // 3. 날짜 기간 평일 일수 계산 (YYYY-MM-DD~YYYY-MM-DD 또는 M/D~M/D)
+            const ymdRange = q.match(/(\d{4}-\d{2}-\d{2})\s*(?:~|∼|-|부터)\s*(\d{4}-\d{2}-\d{2})/);
+            const mdRange = !ymdRange && q.match(/(\d{1,2})\s*[./월]\s*(\d{1,2})\s*일?\s*(?:~|∼|-|부터)\s*(\d{1,2})\s*[./월]\s*(\d{1,2})\s*일?/);
+            if (ymdRange || mdRange) {
+                const yr = new Date().getFullYear();
+                const sYmd = ymdRange ? ymdRange[1] : `${yr}-${pad2(mdRange[1])}-${pad2(mdRange[2])}`;
+                const eYmd = ymdRange ? ymdRange[2] : `${yr}-${pad2(mdRange[3])}-${pad2(mdRange[4])}`;
+                const r = calcWeekdaysBetween(sYmd, eYmd);
+                if (r.totalDays > 0) {
+                    return {
+                        tab: 'trip',
+                        title: `${sYmd} ~ ${eYmd} 주말 제외 평일 ${r.weekdays}일`,
+                        sub: `전체 ${r.totalDays}일 중 주말(토·일) ${r.weekendDays}일 제외 (공휴일·재량휴업일은 별도 제외)`,
+                        warn: false
+                    };
+                }
+            }
+            return null;
+        }
+        function buildSmartSearchAnswerHTML(rawQuery) {
+            const res = parseSmartCalcQuery(rawQuery);
+            if (!res) return '';
+            return `<div class="p-3.5 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-extrabold shrink-0">🧮 즉시 계산</span>
+                    <span class="font-extrabold text-slate-900 dark:text-white">${escapeHTML(res.title)}</span>
+                    <span class="${res.warn ? 'text-rose-600 dark:text-rose-400 font-extrabold' : 'text-indigo-700 dark:text-indigo-300 font-semibold'}">· ${escapeHTML(res.sub)}</span>
+                </div>
+                <button type="button" onclick="openCalcModal('${res.tab}')" class="shrink-0 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100">계산기 열기 →</button>
+            </div>`;
+        }
+
+        const SOS_CASES = [
+            {
+                id: 'injury',
+                badge: '🚑 응급·안전',
+                title: '학생 부상 · 응급상황 발생',
+                goldenTime: '즉시 보건실·119 호출 → 관리자 보고 → 보호자 안심 통화',
+                steps: [
+                    '학생을 임의로 이동시키지 말고 보건교사 호출 (의식·호흡 이상·골절 의심 시 즉시 119 신고)',
+                    '교감 선생님께 발생 시각·장소·현재 상태 구두 보고 및 주변 학생 안정 조치',
+                    '보호자에게 현재 상태·응급처치 결과·병원 이송 및 학교안전공제회 보상 절차 안내'
+                ],
+                script: '학부모님, 놀라게 해드려 죄송합니다. 오늘 [시각]경 [장소]에서 학생이 활동 중 다쳐 즉시 보건실에서 응급처치를 받았습니다. 현재 의식과 상태는 안정적이나 정확한 확인을 위해 병원 진료가 필요해 연락드렸습니다. 치료비는 학교안전공제회로 청구하실 수 있도록 안내해 드리겠습니다.',
+                termId: 10,
+                situationId: 'situation:01',
+                docId: 't3'
+            },
+            {
+                id: 'bullying',
+                badge: '🛑 학폭 초기',
+                title: '학교폭력 신고 · 학생 간 다툼 인지',
+                goldenTime: '즉시 분리 의사 확인(최대 7일) → 48시간 내 교육지원청 보고',
+                steps: [
+                    '가해·피해 관련 학생 분리 및 즉시분리(최대 7일, 주말 포함) 의사 확인 후 학폭책임교사·학교장 보고',
+                    '초기 사실관계 확인서(누가·언제·어디서·무엇을) 확보 — 단정적 발언이나 성급한 화해·합의 종용 절대 금지',
+                    '양측 보호자에게 사안 접수 사실과 교육지원청 전담조사관 조사 절차를 객관적으로 안내'
+                ],
+                script: '학부모님, 오늘 교내에서 학생 간 다툼(학교폭력 관련) 사안이 접수되어 연락드립니다. 현재 관련 학생들의 심리적 안정과 보호 조치를 우선 시행 중이며, 관련 법령과 절차에 따라 공정하게 사실관계를 확인하고 있습니다. 진행 절차를 자세히 안내해 드리겠습니다.',
+                termId: 4,
+                situationId: 'situation:03',
+                docId: 't1'
+            },
+            {
+                id: 'complaint',
+                badge: '📞 특이민원',
+                title: '학부모 강한 항의 · 폭언 민원',
+                goldenTime: '감정 대립 중단 → 녹음·증거 확보 → 사전예약·민원대응팀 이관',
+                steps: [
+                    '폭언·고성·반복 항의 시 "원활한 상담을 위해 통화가 녹음될 수 있으며, 지금 상태로는 상담이 어렵습니다" 고지 후 종료',
+                    '통화 일시·발언 요지·문자 캡처 등 객관적 기록을 남기고 즉시 교감·교장(학교 민원대응팀)에 공유',
+                    '개별 재연락 대신 공식 사전예약 면담 또는 관리자 동석 상담으로 전환'
+                ],
+                script: '학부모님, 말씀하신 우려 사항은 잘 메모하였습니다. 다만 현재 수업 및 학생 지도 중이거나 감정적인 표현이 이어져 정확한 안내가 어렵습니다. 관련 사실을 면밀히 확인한 뒤 공식 상담 가능 시간에 교무실을 통해 다시 연락드리겠습니다.',
+                termId: 260,
+                situationId: 'situation:02',
+                docId: 't11'
+            },
+            {
+                id: 'absent',
+                badge: '🔍 미등교 확인',
+                title: '연락 없는 미등교 · 소재 미확인',
+                goldenTime: '1교시 시작 직후 보호자 연락 → 학생 직접 통화·안전 확인',
+                steps: [
+                    '등교 시각까지 연락 없이 결석한 경우 1교시 직후 보호자에게 전화·문자로 학생 소재와 건강 상태 확인',
+                    '보호자와도 연락이 닿지 않거나 학대·안전 우려가 있으면 즉시 교감·학적담당에게 보고',
+                    '질병 결석은 결석한 날부터 5일 이내에 신고서와 해당 증빙을 제출하도록 안내하고, 경조사 등은 사유별 기준 확인'
+                ],
+                script: '학부모님 안녕하십니까. 오늘 등교 시각까지 학생이 등교하지 않아 안전 확인차 연락드립니다. 현재 학생의 소재와 건강 상태를 회신해 주시기 바랍니다. 질병으로 결석한 경우 결석한 날부터 5일 이내에 결석 신고서와 해당 증빙을 제출해 주세요.',
+                termId: 80,
+                situationId: 'situation:06',
+                docId: 't9'
+            },
+            {
+                id: 'sickleave',
+                badge: '🏥 긴급 복무',
+                title: '교사 당일 긴급 병가 · 조퇴',
+                goldenTime: '교감·학년부장 유선 보고 우선 → 보결 배정 → 나이스 복무 상신',
+                steps: [
+                    '출근 전 급병 발생 시 나이스보다 먼저 교감 선생님과 동학년 부장님께 전화로 상황을 보고',
+                    '오늘 시간표와 자습·보결 학습지 위치를 동학년 선생님께 공유해 수업 공백 최소화',
+                    '출근 후(또는 대리 신청으로) 4세대 나이스 [개인근무상황신청] 상신 (연 누계 6일 초과 시 진단서 첨부)'
+                ],
+                script: '교감 선생님(부장님), 죄송합니다. 제가 오늘 아침 갑작스러운 고열(급병)로 출근이 어려운 상태입니다. 오늘 저희 반 시간표와 차시별 활동 자료는 동학년 메신저에 공유해 두겠습니다. 병원 진료 후 나이스 병가 상신하겠습니다.',
+                termId: 226,
+                situationId: 'situation:05',
+                docId: 't15'
+            }
+        ];
+
+        const MONTHLY_BRIEFING = {
+            1: [
+                { icon: 'fa-coins text-amber-600', title: '1월 정근수당 · 연말정산 확인', sub: '나이스 급여명세서 & 연말정산 간소화 서류 제출', action: "openDetail(30)" },
+                { icon: 'fa-calendar-check text-blue-600', title: '1월 학사 마무리 체크리스트', sub: '겨울방학 중 연수 · 새 학년 교육과정 구상', action: "router.navigate('year')" }
+            ],
+            2: [
+                { icon: 'fa-truck-moving text-indigo-600', title: '전입·복직 · 업무분장 인수인계', sub: '새 학교 부임 인사 · 학년 및 부서 업무 파악', action: "openDetail(1)" },
+                { icon: 'fa-wand-magic-sparkles text-emerald-600', title: '신학기 우리 반 1분 초기 세팅', sub: '학교·학반·명렬표 미리 등록하기', action: "openSetupWizard()" }
+            ],
+            3: [
+                { icon: 'fa-list-check text-emerald-600', title: '3월 신학기 첫 주 체크리스트', sub: '응급연락망·알레르기 조사 · 시간표 세팅', action: "router.navigate('tools-board')" },
+                { icon: 'fa-comments text-blue-600', title: '1학기 학부모 상담주간 준비', sub: '상담 신청 안내장 발송 & 시간표 자동 배정', action: "router.navigate('counsel')" }
+            ],
+            4: [
+                { icon: 'fa-bus text-emerald-600', title: '봄 현장체험학습 사전답사·품의', sub: '안전계획 내부결재 · 차량 계약 · 동의서', action: "openDetail(120)" },
+                { icon: 'fa-chalkboard-user text-blue-600', title: '학부모 공개수업 안내장 발송', sub: '무단 촬영·녹음 금지 안내 포함 양식', action: "router.navigate('tools-doc', 't18')" }
+            ],
+            5: [
+                { icon: 'fa-heart-pulse text-rose-600', title: '학생건강체력평가(PAPS) · 체육행사', sub: '측정 결과 통지표 양식 & 야외 안전점검', action: "router.navigate('tools-doc', 't5')" },
+                { icon: 'fa-plane-departure text-amber-600', title: '교외체험학습 신청·보고서 안내', sub: '사전 승인 원칙 및 연간 인정 일수 안내', action: "openDetail(120)" }
+            ],
+            6: [
+                { icon: 'fa-pen-nib text-purple-600', title: '1학기 교과 세특·행특 사전 작성', sub: '나이스 바이트 계산 & 기재금지어 자동 점검', action: "router.navigate('tools-record')" },
+                { icon: 'fa-file-circle-check text-blue-600', title: '1학기 출결 증빙서류 중간 점검', sub: '결석계·체험학습 보고서 누락 확인', action: "openDetail(80)" }
+            ],
+            7: [
+                { icon: 'fa-check-double text-emerald-600', title: '1학기말 생기부·출결 마감 보드', sub: '동학년 상호 점검 체크리스트 바로 열기', action: "router.navigate('tools-board')" },
+                { icon: 'fa-graduation-cap text-indigo-600', title: '여름방학 직무연수 · 정근수당 확인', sub: '교육연수원 학점 등재 & 7월 급여 확인', action: "openDetail(30)" }
+            ],
+            8: [
+                { icon: 'fa-school text-blue-600', title: '2학기 개학 준비 · 전입생 학적 처리', sub: '교실 시설 점검 · 교과서 배부 · 시간표', action: "router.navigate('timetable')" },
+                { icon: 'fa-chair text-emerald-600', title: '2학기 새 자리 배치표 생성', sub: '앞자리·분리 조건 반영해 1초 배치', action: "router.navigate('tools-class')" }
+            ],
+            9: [
+                { icon: 'fa-comments text-emerald-600', title: '2학기 학부모 상담주간 운영', sub: '상담 안내문 양식 & 암호화 상담 기록장', action: "router.navigate('counsel')" },
+                { icon: 'fa-shield-halved text-rose-600', title: '학교폭력 예방 · 학급 분위기 다지기', sub: '사안 처리 절차 및 생활지도 기준 확인', action: "openDetail(4)" }
+            ],
+            10: [
+                { icon: 'fa-medal text-amber-600', title: '가을 체육대회 · 현장체험학습 운영', sub: '물품 품의서 & 현장 안전사고 예방 점검', action: "openDetail(3)" },
+                { icon: 'fa-calculator text-indigo-600', title: '교무실 미니 계산기 (출석·병가·평일수)', sub: '수업일수 2/3 및 체험학습 일수 즉시 계산', action: "openCalcModal()" }
+            ],
+            11: [
+                { icon: 'fa-file-invoice-dollar text-blue-600', title: '차년도 예산 요구 · 복지포인트 소진', sub: '산출기초 작성법 & 맞춤형 복지 마감 확인', action: "openDetail(53)" },
+                { icon: 'fa-paper-plane text-purple-600', title: '전보 인사내신 · 다면평가 사전 준비', sub: '시도교육청 전보관리원칙 및 제출 기한 점검', action: "openDetail(20)" }
+            ],
+            12: [
+                { icon: 'fa-award text-indigo-600', title: '다면평가 · 근무성적평정(근평) 제출', sub: '자기실적평가서 정량·정성 항목 누락 점검', action: "openDetail(22)" },
+                { icon: 'fa-pen-nib text-emerald-600', title: '학년말 생기부 종합의견 · 통합 백업', sub: '생기부 마감 점검 및 내 교직함 암호화 백업', action: "router.navigate('tools-record')" }
+            ]
+        };
+
+        function buildData(src) {
+            const data = src || DEFAULT_DATA;
+            const pick = (k, fallback) => (Array.isArray(data[k]) && data[k].length ? data[k] : fallback);
+
+            const terms = pick('terms', DEFAULT_DATA.terms)
+                .filter(t => t && t.id != null && t.keyword && t.description && t.simple)
+                .map(t => ({ aliases: [], tags: [], situations: [], difficulty: 1, ...t, related: Array.isArray(t.related) ? t.related : [], category: t.category || assignCategory(t.keyword) }));
+            const usedIds = new Set(terms.map(t => t.id));
+            const db = [...terms];
+
+            const topics = pick('topics', DEFAULT_DATA.topics).map(s => String(s).trim()).filter(Boolean);
+            const byKeyword = new Map(terms.map(t => [t.keyword, t]));
+            const useVariants = data.variants !== false;
+            for (let tIdx = 0; tIdx < GEN_COUNT && topics.length; tIdx++) {
+                const id = GEN_START_ID + tIdx;
+                if (usedIds.has(id)) continue;
+                const baseTopic = topics[tIdx % topics.length];
+                const cycle = Math.floor(tIdx / topics.length);
+                if (cycle > 0 && !useVariants) continue;
+                let finalKw = (cycle === 0) ? baseTopic : `${GEN_PREFIXES[cycle % GEN_PREFIXES.length]}${baseTopic}`;
+                if (db.some(d => d.keyword === finalKw)) finalKw += " 관련 지침";
+                const base = byKeyword.get(baseTopic);
+                if (base) {
+                    // 직접 작성한 주제어가 있으면 변형 항목("초등 ○○" 등)은 그 설명을 그대로 이어받음
+                    db.push({
+                        id, keyword: finalKw, aliases: [baseTopic], category: base.category, _generated: true, _baseId: base.id,
+                        description: base.description, simple: base.simple, tags: base.tags || [], tip: base.tip,
+                        related: [base.keyword], situations: base.situations || [], difficulty: base.difficulty || 1
+                    });
+                    continue;
+                }
+                // 접두어("교육 ", "행정 " 등)에 분류가 끌려가지 않도록 원래 주제어로 분류
+                const cat = assignCategory(baseTopic);
+                db.push({
+                    id, keyword: finalKw, aliases: [baseTopic], category: cat, _generated: true,
+                    description: `실무에서 다루어지는 [${finalKw}] 관련 세부 개념입니다.`,
+                    simple: `${cat} 업무 처리에 참고할 핵심 사항`, tags: [cat, "실무"],
+                    related: [], situations: [`${finalKw} 처리 시`], difficulty: (id % 3) + 1
+                });
+            }
+            db.sort((a, b) => a.id - b.id);
+
+            db.forEach(item => {
+                if (item.related.length > 0 && !item._baseId) return;
+                // 자동 생성 변형 항목('실무 ○○' 등)은 실제 용어가 아니므로 관련어로 추천하지 않음
+                if (item._baseId) { const more = shuffle(db.filter(d => d.category === item.category && !d._generated && d.id !== item._baseId && d.id !== item.id)).slice(0, 2).map(d => d.keyword); item.related = [...item.related, ...more]; return; }
+                const sameCat = db.filter(d => d.category === item.category && d.id !== item.id && !d._generated);
+                item.related = sameCat.length > 0 ? shuffle(sameCat).slice(0, 3).map(d => d.keyword) : [db[0].keyword];
+            });
+
+            db.forEach(item => applyTermEnrichment(item));
+            DB = db.map(item => ({ ...item, _keywordLower: item.keyword.toLowerCase(), _searchText: `${item.keyword} ${(item.aliases||[]).join(' ')} ${item.category} ${item.description} ${item.simple} ${(item.tags||[]).join(' ')} ${item.tip || ''} ${item.systemPath || ''} ${item.legalBasis?.law || ''}`.toLowerCase(), _chosung: getChosung(item.keyword) }));
+
+            // 필터에는 실제 항목이 있는 분류만 노출 (terms.json에서 새 분류를 써도 자동 추가)
+            const allCats = [...new Set([...CATEGORIES, ...DB.map(d => d.category)])];
+            FILTER_CATEGORIES = allCats.filter(c => DB.some(d => d.category === c));
+
+            SITUATIONS = pick('situations', DEFAULT_DATA.situations).filter(s => s && s.title).map((s, i) => ({ id: i + 1, publicId: PUBLIC_LINKS.situations.find(link => link.title === s.title)?.id || `situation:${String(i + 1).padStart(2, '0')}`, category: '기타', summary: '', firstCheck: [], steps: [], caution: [], relatedKeywords: [], ...s }));
+            NAVIGATOR_COURSES = pick('courses', DEFAULT_DATA.courses).filter(c => c && c.title).map((c, i) => ({ id: i + 1, publicId: PUBLIC_LINKS.courses.find(link => link.title === c.title)?.id || `workflow:${String(i + 1).padStart(2, '0')}`, category: '기타', steps: [], targetKeyword: '', ...c }));
+
+            const yt = (data.yearTasks && typeof data.yearTasks === 'object') ? data.yearTasks : DEFAULT_DATA.yearTasks;
+            YEAR_TASKS = {};
+            for (let m = 1; m <= 12; m++) YEAR_TASKS[m] = Array.isArray(yt[m]) ? yt[m].filter(t => t && t.title).map(t => ({ role: 'all', ...t })) : [];
+
+            DATA_META.updatedAt = data.updatedAt || '';
+            DATA_META.version = data.version;
+            DATA_META.curated = terms.length; DATA_META.variants = useVariants;
+        }
+
+        let EXTRA_TERMS_UPDATED = '';
+        let EXTRA_TERMS_VERSION = null;
+        async function loadData() {
+            // 시작 자료 6개를 한꺼번에 요청하고(느린 망에서 순서대로 기다리지 않도록), 처리는 기존 순서대로
+            const getJSON = url => fetch(url, { cache: 'no-cache' }).then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            });
+            const settle = promise => promise.then(value => ({ value }), error => ({ error }));
+            const [mapR, linkR, extraR, termsR, metaR, tasksR] = await Promise.all([
+                'data/legacy-map.json', 'data/public-links.json', 'data/terms-extra.json',
+                'terms.json', 'data/content-meta.json', 'data/year-tasks-extra.json'
+            ].map(url => settle(getJSON(url))));
+            if (mapR.value) LEGACY_TERM_MAP = mapR.value.termIdMap || {}; // 예전 캐시는 묶지 않은 검색을 그대로 표시
+            if (linkR.value) PUBLIC_LINKS = linkR.value; // 없으면 숫자 링크만 사용
+            // 덧붙이는 용어(data/terms-extra.json, 번호 3001~): 기준 용어(terms.json)는 즐겨찾기 번호 보존을 위해 고정
+            let extraTerms = [];
+            try {
+                if (extraR.error) throw extraR.error;
+                const extra = extraR.value;
+                if (typeof extra?.updatedAt === 'string') EXTRA_TERMS_UPDATED = extra.updatedAt;
+                if (Number.isInteger(extra?.version)) EXTRA_TERMS_VERSION = extra.version;
+                extraTerms = (Array.isArray(extra?.terms) ? extra.terms : []).filter(t => t && Number.isInteger(t.id) && t.id >= 3001 && t.keyword && t.description && t.simple);
+                extraTerms.forEach(t => { if (t.enrich && typeof t.enrich === 'object' && !TERM_ENRICH_MAP[t.id]) TERM_ENRICH_MAP[t.id] = t.enrich; });
+                extraTerms = extraTerms.map(({ enrich, ...t }) => t);
+            } catch (_) { /* 기준 용어만 표시 */ }
+            const withExtra = data => {
+                const ids = new Set(data.terms.map(t => t.id)), kws = new Set(data.terms.map(t => t.keyword));
+                return { ...data, terms: [...data.terms, ...extraTerms.filter(t => !ids.has(t.id) && !kws.has(t.keyword))] };
+            };
+            try {
+                if (termsR.error) throw termsR.error;
+                const json = termsR.value;
+                if (!json || !Array.isArray(json.terms) || json.terms.length === 0) throw new Error('terms 항목이 없습니다');
+                buildData(withExtra(json));
+                DATA_META.source = 'terms.json';
+            } catch (e) {
+                console.warn('[교직백서] terms.json을 불러오지 못해 내장 데이터를 사용합니다:', e && e.message);
+                buildData(withExtra(DEFAULT_DATA));
+                DATA_META.source = '내장 데이터';
+            }
+            const metadata = metaR.value;
+            const expected = `${DATA_META.version}-${DATA_META.updatedAt}`;
+            CONTENT_META = metadata && metadata.metadataSchemaVersion === 1 && metadata.contentVersion === expected ? metadata : null;
+            // 일반 학교 업무 예시: 기준 연간 업무 뒤에만 이어 붙여 기존 체크 위치(checklist_월의 순번)를 유지
+            try {
+                if (tasksR.error) throw tasksR.error;
+                const extra = tasksR.value;
+                for (let m = 1; m <= 12; m++) {
+                    const list = Array.isArray(extra?.tasks?.[m]) ? extra.tasks[m] : [];
+                    const seen = new Set((YEAR_TASKS[m] || []).map(t => t.title));
+                    list.filter(t => t && typeof t.title === 'string' && !seen.has(t.title)).forEach(t => YEAR_TASKS[m].push({ role: ['homeroom', 'manager'].includes(t.role) ? t.role : 'all', title: t.title, common: true }));
+                }
+            } catch (_) { /* 예시 업무 없이 기준 업무만 표시 */ }
+        }
+
+        function curatedTerms() {
+            const list = DB.filter(item => !item._generated);
+            return list.length ? list : DB;
+        }
+        function currentOffice() {
+            const code = (typeof getSettings === 'function' ? getSettings().office : '') || '';
+            return EDUCATION_OFFICES.find(o => o.code === code || o.name === code) || null;
+        }
+        // 우리 교육청 지침 찾기: 문서 주소가 교육청마다 달라 홈페이지 + 그 사이트 안 검색 링크로 안내
+        const OFFICE_GUIDE_QUERIES = {
+            '복무·휴가': '교원 복무 지침', '인사·발령': '교원 인사관리 기준', '승진·전직': '승진 평정 가산점', '급여·수당·연금': '보수 업무 지침 수당',
+            '학교폭력': '학교폭력 사안처리 가이드북', '교육활동보호': '교육활동 보호 매뉴얼', '학적·출결': '학업성적관리 출결', '평가': '학업성적관리 시행지침',
+            '현장체험학습': '현장체험학습 운영 매뉴얼', '보건·안전': '학교 안전 매뉴얼', '급식': '학교급식 위생 관리', '늘봄·방과후': '늘봄학교 운영 계획',
+            '특수교육': '특수교육 운영 계획', '기초학력': '기초학력 지원 계획', '학교회계·예산': '학교회계 예산 편성 지침', '교육과정': '교육과정 편성 운영 지침',
+            '학생생활': '학생생활지도 매뉴얼', '학부모': '학부모 상담 민원 대응', '상담': '학생 상담 Wee', '연구·연수': '교원 연수 계획', '체육': '학교체육 운영 계획',
+            'AI·에듀테크': '디지털 교육 운영', '시설·물품': '학교 시설 관리', '학교조직·행정': '학교 업무 매뉴얼'
+        };
+        function officeGuideHTML(query, withHome = true) {
+            const office = currentOffice();
+            if (!office) return `<p class="text-[11px] text-slate-500 dark:text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>교육청마다 세부 기준이 달라요. <button type="button" onclick="if (isModalOpen()) closeModal(); router.navigate('mybox')" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">나의 교직함에서 소속 교육청</button>을 고르면 우리 교육청 자료를 바로 찾아 드려요.</p>`;
+            const host = new URL(office.url).hostname.replace(/^www\./, '');
+            const search = `https://www.google.com/search?q=${encodeURIComponent(`site:${host} ${query}`)}`;
+            return `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="font-bold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-location-dot mr-1 text-blue-600 dark:text-blue-400"></i>${escapeHTML(office.name)}</span><a href="${escapeHTML(search)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold hover:underline">'${escapeHTML(query)}' 찾기 ↗</a>${withHome ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold hover:underline">홈페이지 ↗</a>` : ''}</div>`;
+        }
+        function encodeSharePayload(obj) {
+            try { return btoa( Array.from(new TextEncoder().encode(JSON.stringify(obj)), b => String.fromCharCode(b)).join('') ); }
+            catch (_) { return ''; }
+        }
+        function decodeSharePayload(str) {
+            try {
+                let raw = String(str || '').trim();
+                if (raw.includes('#')) {
+                    const hashPart = raw.slice(raw.indexOf('#') + 1);
+                    const p = new URLSearchParams(hashPart).get('param');
+                    if (p) raw = p;
+                }
+                try { if (raw.includes('%')) raw = decodeURIComponent(raw); } catch (_) {}
+                const clean = raw.replace(/^.*#view=[^&]+&param=(share|bundle):/, '').replace(/^(share|bundle):/, '').trim();
+                const bin = atob(clean);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return JSON.parse(new TextDecoder().decode(bytes));
+            } catch (_) { return null; }
+        }
+
+        const REVIEW_STATUS = {
+            reviewed: { icon: '✅', label: '공식 근거와 대조 완료', tone: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800/60' },
+            stale: { icon: '🔁', label: '공식 근거와 대조 완료 · 6개월 지나 재확인 필요', tone: 'text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700/60' },
+            'needs-update': { icon: '⚠️', label: '지침 변경 확인 중', tone: 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800/60' },
+            'needs-review': { icon: '📝', label: '검수 전 · 실무 경험 기반 정리', tone: 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/50' }
+        };
+        // 검수 기록: data/content-meta.json (콘텐츠 버전이 맞을 때만 사용). 'reviewed'는 근거와 확인일이 모두 있어야 인정
+        const REVIEW_STALE_DAYS = 183;
+        function reviewInfo(publicId) {
+            const record = CONTENT_META?.items?.[publicId] || null;
+            const sources = (record?.sourceIds || []).map(id => (CONTENT_META.sources || []).find(src => src.id === id)).filter(Boolean);
+            let status = record?.reviewStatus || 'needs-review';
+            const extraTerm = /^term:3\d{3}$/.test(String(publicId));
+            const matchingExtraData = !extraTerm || (EXTRA_TERMS_UPDATED === CONTENT_META?.extraTermsUpdatedAt &&
+                EXTRA_TERMS_VERSION === (CONTENT_META?.extraTermsVersion ?? 1));
+            if (!REVIEW_STATUS[status] || (status === 'reviewed' && !(record.checkedAt && sources.length && matchingExtraData))) status = 'needs-review';
+            // 확인한 지 6개월(183일)이 넘으면 '재확인 필요'로 표시 (법령·지침 개정 반영 누락 방지)
+            if (status === 'reviewed' && (Date.now() - Date.parse(record.checkedAt)) / 86400000 > REVIEW_STALE_DAYS) status = 'stale';
+            return { status, checkedAt: status === 'needs-review' ? null : (record?.checkedAt || null), scope: record?.scope || null, sources, dataDate: (extraTerm && EXTRA_TERMS_UPDATED) || DATA_META.updatedAt || '' };
+        }
+        function reviewLabel(publicId) {
+            const info = reviewInfo(publicId); const st = REVIEW_STATUS[info.status];
+            const office = currentOffice();
+            const when = info.checkedAt ? `최종 확인 ${info.checkedAt}` : (info.dataDate ? `내용 기준일 ${info.dataDate}` : '확인일 없음');
+            return `${st.icon} ${st.label} · ${when} · ${office ? `${office.name} 지침 대조 권장` : '시도교육청별 지침 확인 권장'}`;
+        }
+        function reviewDetailsHTML(publicId, title = reviewLabel(publicId)) {
+            return `<details class="mb-3 text-xs">
+                <summary class="font-bold cursor-pointer text-slate-600 dark:text-slate-300">${escapeHTML(title)}</summary>
+                <div class="mt-2">${reviewPanelHTML(publicId)}</div>
+            </details>`;
+        }
+        // 용어 창: 설명을 먼저 읽도록 근거·검수 정보는 설명 뒤에, 대조 완료 항목은 한 줄로 접어 둠 (누르면 근거 링크)
+        function termReviewBlockHTML(item) {
+            const id = `term:${item.id}`; const info = reviewInfo(id);
+            if (info.status === 'needs-review') return reviewPanelHTML(id);
+            const st = REVIEW_STATUS[info.status];
+            return `<details class="term-review group rounded-2xl">
+                        <summary class="min-h-[44px] flex items-center gap-2 px-3 rounded-2xl border ${st.tone} text-xs font-bold cursor-pointer list-none"><span>${st.icon} ${st.label}</span>${info.checkedAt ? `<span class="font-normal">· 최종 확인 ${escapeHTML(info.checkedAt)}</span>` : ''}<span class="ml-auto font-normal">근거 보기 ▾</span></summary>
+                        <div class="mt-2">${reviewPanelHTML(id)}</div>
+                    </details>`;
+        }
+        function reviewPanelHTML(publicId) {
+            const info = reviewInfo(publicId); const st = REVIEW_STATUS[info.status];
+            const office = currentOffice();
+            // 검수 전 항목은 한 줄 안내만 (모든 용어에 큰 경고 상자가 뜨지 않게)
+            if (info.status === 'needs-review') return `
+                    <p role="note" aria-label="내용 확인 정보" class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400"><span class="font-bold text-amber-700 dark:text-amber-300">${st.icon} ${st.label}</span>${info.dataDate ? ` · 내용 기준일 ${escapeHTML(info.dataDate)}` : ''} · 실제 처리 전 아래 근거 법령과 ${office ? `${escapeHTML(office.name)} 지침` : '소속 교육청 지침'}을 확인하세요.</p>`;
+            return `
+                    <section aria-label="내용 확인 정보" class="p-3.5 rounded-2xl border ${st.tone} text-xs space-y-2">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span class="font-extrabold whitespace-nowrap">${st.icon} ${st.label}</span>
+                            <span class="whitespace-nowrap">최종 확인일 <b>${escapeHTML(info.checkedAt || '아직 없음')}</b></span>
+                            ${info.dataDate ? `<span class="whitespace-nowrap">내용 기준일 <b>${escapeHTML(info.dataDate)}</b></span>` : ''}
+                            ${info.scope ? `<span class="whitespace-nowrap">적용 범위 <b>${escapeHTML(info.scope)}</b></span>` : ''}
+                        </div>
+                        ${info.sources.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="font-bold">대조한 근거</span>${info.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-800 border border-current/20 font-semibold hover:underline">${escapeHTML(src.title)} ↗</a>`).join('')}</div>` : ''}
+                        <p class="leading-relaxed opacity-90">${['reviewed', 'stale'].includes(info.status) ? '위 근거와 대조한 날짜 기준입니다. 이후 개정 여부는 근거 링크에서 확인하세요.' : '아직 공식 근거와 한 줄씩 대조하지 않은 내용입니다. 실제 처리 전 아래 근거 법령과 소속 교육청 지침을 확인하세요.'} ${office ? `${escapeHTML(office.name)} 기준 확인 권장.` : '시도교육청별로 다를 수 있습니다.'}</p>
+                    </section>`;
+        }
+        // 검수 우선 목록(data/content-meta.json reviewPriority): 많이 찾고 틀리면 곤란한 용어부터 공식 근거와 대조
+        function reviewQueue() {
+            return (CONTENT_META?.reviewPriority || []).map(entry => {
+                const id = Number(String(entry.id).split(':')[1]);
+                const item = DB.find(d => d.id === id && !d._generated); if (!item) return null;
+                applyTermEnrichment(item);
+                const info = reviewInfo(entry.id);
+                const sources = ['reviewed', 'stale'].includes(info.status) ? info.sources : (entry.suggestedSourceIds || []).map(sid => (CONTENT_META.sources || []).find(src => src.id === sid)).filter(Boolean);
+                return { publicId: entry.id, item, info, sources };
+            }).filter(Boolean).sort((a, b) => (b.info.status === 'stale') - (a.info.status === 'stale'));
+        }
+        function reviewQueueHTML() {
+            const q = reviewQueue(); if (!q.length) return '';
+            const done = q.filter(x => x.info.status === 'reviewed').length;
+            return `
+                        <details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+                            <summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">검수 우선 ${q.length}개 (${done}개 완료) · 대조표 받기</summary>
+                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어를 열어 확인일, 적용 범위와 대조한 근거를 볼 수 있어요. 수정이 필요한 내용은 &lsquo;틀린 내용 신고&rsquo;로 알려 주세요.</p>
+                            <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><span aria-hidden="true">${x.info.status === 'reviewed' ? '✅' : '📝'}</span><button type="button" data-id="${x.item.id}" onclick="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
+                            <div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="exportReviewSheet" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-file-csv"></i> 대조표 엑셀(CSV)</button><button type="button" data-act="printReviewSheet" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 대조표 인쇄</button></div>
+                        </details>`;
+        }
+        function reviewSheetRows() {
+            return reviewQueue().map((x, n) => ({ n: n + 1, keyword: x.item.keyword, category: x.item.category, desc: x.item.description, metrics: (x.item.metrics || []).join(' / '), sources: x.sources.map(src => src.title).join(', '), links: x.sources.map(src => src.url).join(' '), status: x.info.status === 'reviewed' ? `대조 완료 ${x.info.checkedAt}` : '검수 전' }));
+        }
+        function exportReviewSheet() {
+            const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
+            const head = ['번호', '용어', '분류', '지금 설명', '핵심 수치', '대조할 근거', '근거 링크', '현재 상태', '맞음/틀림', '고칠 내용', '확인일'];
+            const body = reviewSheetRows().map(r => [r.n, r.keyword, r.category, r.desc, r.metrics, r.sources, r.links, r.status, '', '', ''].map(csvCell).join(','));
+            downloadFile(`교직백서_검수대조표_${ymd(new Date())}.csv`, '\ufeff' + [head.map(csvCell).join(','), ...body].join('\r\n'), 'text/csv;charset=utf-8');
+            showToast('검수 대조표를 내려받았어요.');
+        }
+        function printReviewSheet() {
+            const rows = reviewSheetRows();
+            printHTML(`<h1>교직백서 1000 · 검수 대조표</h1><p style="font-size:10pt;margin:0 0 4mm">각 설명을 근거 법령·지침과 대조해 맞으면 ○, 틀리면 고칠 내용을 적어 주세요. (${ymd(new Date())})</p>
+                <table style="width:100%;border-collapse:collapse;font-size:9pt" border="1" cellpadding="4"><thead><tr><th>번호</th><th>용어</th><th>지금 설명</th><th>대조할 근거</th><th>맞음</th><th>고칠 내용</th></tr></thead>
+                <tbody>${rows.map(r => `<tr><td>${r.n}</td><td><b>${escapeHTML(r.keyword)}</b><br>${escapeHTML(r.category)}</td><td>${escapeHTML(r.desc)}${r.metrics ? `<br><i>${escapeHTML(r.metrics)}</i>` : ''}</td><td>${escapeHTML(r.sources)}</td><td style="width:12mm"></td><td style="width:45mm"></td></tr>`).join('')}</tbody></table>`);
+        }
+        function reviewSummary() {
+            const items = Object.keys(CONTENT_META?.items || {});
+            const counts = { reviewed: 0, stale: 0, 'needs-update': 0, 'needs-review': 0 };
+            items.forEach(id => { counts[reviewInfo(id).status]++; });
+            return { total: items.length, ...counts };
+        }
+
+        function findItemByKeyword(kw) {
+            if (!kw) return null;
+            const q = String(kw).toLowerCase();
+            return DB.find(d => d._keywordLower === q)
+                || DB.find(d => (d.aliases || []).some(a => a.toLowerCase() === q))
+                || DB.find(d => d._keywordLower.includes(q))
+                || null;
+        }
+
+
+        // 3. 라우터
