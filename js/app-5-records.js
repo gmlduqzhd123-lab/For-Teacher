@@ -439,6 +439,7 @@
             document.querySelectorAll('.now-status-sub').forEach(el => el.textContent = st.sub);
             document.querySelectorAll('.now-status-bar').forEach(el => { el.style.width = st.kind === 'class' ? `${Math.round(st.progress * 100)}%` : '0%'; });
             const d = new Date(); document.querySelectorAll('.now-clock').forEach(el => el.textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`);
+            if (typeof refreshTodayPeriods === 'function') refreshTodayPeriods(d);
         }
         function startClock() {
             if (clockInterval) clearInterval(clockInterval);
@@ -583,6 +584,7 @@
             presentKind = kind; unlockAudio(); requestPresentWakeLock();
             const bigBtn = 'px-6 py-3 rounded-2xl text-lg font-bold transition';
             const tabs = [
+                ['today', 'fa-table-columns', '오늘 우리 반'],
                 ['timer', 'fa-stopwatch', '타이머'],
                 ['pick', 'fa-wand-magic-sparkles', '발표자 뽑기'],
                 ['seats', 'fa-chair', '자리 배치표'],
@@ -623,6 +625,8 @@
                     <p class="now-status-title font-extrabold mt-6" style="font-size:min(8vw,10vh)">-</p>
                     <p class="now-status-sub text-slate-300 mt-2" style="font-size:min(4vw,5vh)">-</p>
                     <div class="w-[min(70vw,720px)] bg-white/15 h-3 rounded-full overflow-hidden mt-8"><div class="now-status-bar bg-blue-400 h-full transition-all" style="width:0%"></div></div>`;
+            } else if (kind === 'today') {
+                body = presentTodayHTML();
             } else if (kind === 'memo') {
                 const note = getSettings().presentNote || '1. 교과서와 필기도구 준비하기\n2. 모둠별로 오늘의 탐구 주제 이야기 나누기\n3. 다 마친 모둠은 조용히 손들기 ✋';
                 body = `<div class="w-[min(92vw,960px)] text-left space-y-4">
@@ -641,9 +645,9 @@
             if (ov.requestFullscreen && document.fullscreenElement !== ov) ov.requestFullscreen().catch(() => {});
             document.removeEventListener('keydown', presentKeyHandler);
             document.addEventListener('keydown', presentKeyHandler);
-            if (kind === 'timer' || kind === 'memo') updateTimerDisplay();
+            if (kind === 'timer' || kind === 'memo' || kind === 'today') updateTimerDisplay();
             if (kind === 'pick') updatePickRemain();
-            if (kind === 'clock' || kind === 'memo') startClock();
+            if (kind === 'clock' || kind === 'memo' || kind === 'today') startClock();
         }
         function closePresent() {
             if (!presentKind) return;
@@ -657,7 +661,7 @@
             if (e.isComposing) return;
             if (e.key === 'Escape') { closePresent(); return; }
             if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) return;
-            if (presentKind === 'timer') {
+            if (presentKind === 'timer' || presentKind === 'today') {
                 if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
                 else if (e.key === 'ArrowUp') { e.preventDefault(); addTimer(60); }
                 else if (e.key === 'ArrowDown') { e.preventDefault(); addTimer(-60); }

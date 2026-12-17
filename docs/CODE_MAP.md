@@ -1,6 +1,6 @@
 # R0a code map
 
-> 2026-12-17: `js/app.js`를 기능별 6개 파일(`js/app-1-core.js` ~ `js/app-6-shell.js`)로 나눴습니다. 아래 위치 설명의 `js/app.js`는 이 6개 파일을 이어 붙인 것으로 보면 됩니다.
+> 2026-12-17: `js/app.js`를 기능별 6개 파일(`js/app-1-core.js` ~ `js/app-6-shell.js`)로 나눴고, 3단계 기능은 `js/app-7-school.js`에 있습니다. 아래 위치 설명의 `js/app.js`는 이 6개 파일을 이어 붙인 것으로 보면 됩니다.
 
 > 2026-10-25: the inline style and script moved out of `index.html` unchanged — styles to `css/app.css`, the four embedded data constants (`DEFAULT_DATA`, `CATEGORY_PLAYBOOKS`, `TERM_VS_GROUPS`, `TERM_ENRICH_MAP`) to `js/data.js`, and the rest of the app code to `js/app.js` (loaded in that order). `index.html:<line>` references below point at the pre-split layout; search `js/app.js` by name.
 
