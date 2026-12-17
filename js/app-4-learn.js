@@ -287,6 +287,7 @@
 
 
         function renderMyBox(container) {
+            handleSchoolPackParam(); // #view=mybox&param=pack:… 링크로 받은 우리 학교 팩
             const bookmarks = Storage.get('bookmarks', []);
             const canonicalBookmarks = new Set(bookmarks.map(canonicalTermId));
             const bookmarkedItems = DB.filter(d => canonicalBookmarks.has(d.id) && canonicalTermId(d.id) === d.id);
@@ -346,6 +347,7 @@
                         </div>
                     </div>
 
+${schoolPackCardHTML(card)}${askNotesCardHTML(card)}${recentChangesCardHTML(card)}
 ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-settings-card" class="${card}">
                         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-violet-500"></i> AI 문장 도우미 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">선택 기능 · 기본 꺼짐</span></h3>
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">본인의 Anthropic API 키를 넣으면 생기부 문장 도우미와 문서 양식에 <b>AI로 다듬기</b> 버튼이 생깁니다. 학급 명단의 이름, 학교·교사 이름, 전화번호·이메일·주민번호는 가린 뒤 보내고, 보내기 전에 보낼 내용을 보여 줍니다. 키는 이 기기에만 저장되고 백업 파일에는 들어가지 않습니다.</p>
@@ -431,22 +433,23 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             updateOfflineStatus();
             applyMyboxTabs(container);
             updatePersistStatus();
-            if (router.param === 'calendar') requestAnimationFrame(() => document.getElementById('school-calendar-card')?.scrollIntoView({ block: 'center' }));
+            const myboxTarget = { calendar: 'school-calendar-card', pack: 'school-pack-card', ask: 'ask-notes-card', changes: 'recent-changes-card' }[router.param];
+            if (myboxTarget) requestAnimationFrame(() => document.getElementById(myboxTarget)?.scrollIntoView({ block: router.param === 'calendar' ? 'center' : 'start' }));
             if (router.param === 'ai') requestAnimationFrame(() => document.getElementById('ai-settings-card')?.scrollIntoView({ block: 'center' }));
             if (router.param === 'vault') requestAnimationFrame(() => document.getElementById('vault-card')?.scrollIntoView({ block: 'center' }));
         }
 
         // 나의 교직함을 4개 탭으로: 카드 제목으로 탭을 정함 (새 카드는 '학급·화면 설정'에 들어감)
         const MYBOX_TABS = [
-            { id: 'mine', label: '내 자료', match: /즐겨찾기|메모한|최근 본/ },
-            { id: 'settings', label: '학급·화면 설정', match: /기본 정보|학사일정|화면 테마|AI 문장/ },
+            { id: 'mine', label: '내 자료', match: /즐겨찾기|메모한|최근 본|물어볼 것/ },
+            { id: 'settings', label: '학급·화면 설정', match: /기본 정보|학사일정|우리 학교 팩|화면 테마|AI 문장/ },
             { id: 'backup', label: '백업·보안', match: /개인 기록 잠금|저장과 백업|앱 설치|전체 초기화/ },
-            { id: 'info', label: '정보', match: /내용 검수|사용 통계/ }
+            { id: 'info', label: '정보', match: /내용 검수|사용 통계|근거를 확인/ }
         ];
         let myboxTab = (() => { try { return sessionStorage.getItem('gb1000_mybox_tab') || 'mine'; } catch (_) { return 'mine'; } })();
         function applyMyboxTabs(container) {
             const wrap = container.firstElementChild; if (!wrap) return;
-            const byParam = { calendar: 'settings', ai: 'settings', vault: 'backup' }[router.param] || (MYBOX_TABS.some(t => t.id === router.param) ? router.param : null);
+            const byParam = { calendar: 'settings', pack: 'settings', ask: 'mine', changes: 'info', ai: 'settings', vault: 'backup' }[router.param] || (MYBOX_TABS.some(t => t.id === router.param) ? router.param : null);
             if (byParam) myboxTab = byParam;
             const cards = [...wrap.children].slice(1);
             cards.forEach(c => {
@@ -456,7 +459,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 if (c.dataset.myboxTab === 'mine' && /없습니다|여기에 모입니다/.test(c.textContent) && !c.querySelector('[onclick^="openDetail"]')) c.classList.add('mybox-empty');
             });
             // 내 자료 카드가 모두 비었으면 카드 3개 대신 한 줄 안내와 자주 찾는 용어
-            const mine = cards.filter(c => c.dataset.myboxTab === 'mine');
+            const mine = cards.filter(c => c.dataset.myboxTab === 'mine' && c.id !== 'ask-notes-card'); // 물어볼 것 노트는 비어 있어도 입력 칸이라 그대로 보임
             if (mine.length && mine.every(c => c.classList.contains('mybox-empty'))) {
                 const guide = document.createElement('div');
                 guide.className = 'mybox-mine-guide bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4';
@@ -525,7 +528,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 }
                 const cacheName = keys.sort((a, b) => (parseInt(b.slice(8), 10) || 0) - (parseInt(a.slice(8), 10) || 0))[0];
                 const cache = await caches.open(cacheName);
-                const required = ['./index.html', './css/app.css', './js/data.js', './js/app-1-core.js', './js/app-2-home.js', './js/app-3-tools.js', './js/app-4-learn.js', './js/app-5-records.js', './js/app-6-shell.js', './terms.json', './data/legacy-map.json', './data/public-links.json', './data/content-meta.json'];
+                const required = ['./index.html', './css/app.css', './js/data.js', './js/app-1-core.js', './js/app-2-home.js', './js/app-3-tools.js', './js/app-4-learn.js', './js/app-5-records.js', './js/app-6-shell.js', './js/app-7-school.js', './terms.json', './data/legacy-map.json', './data/public-links.json', './data/content-meta.json'];
                 const found = await Promise.all(required.map(path => cache.match(new URL(path, location.href))));
                 label.textContent = found.every(Boolean) ? '이 기기에 핵심 자료가 저장되어 오프라인 열람을 준비했습니다.' : '오프라인 열람 자료를 아직 모두 저장하지 못했습니다. 온라인에서 다시 열어 주세요.';
             } catch (_) { label.textContent = '오프라인 상태를 확인하지 못했습니다.'; }
@@ -561,7 +564,8 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             year_task_dates:'object', board_title:'string', board_tasks:'object', custom_templates:'array', settings:'object',
             class_names:'string', seat_opts:'object', seat_result:'object', pick_norepeat:'boolean', timetable:'object',
             record_drafts:'object', record_limits:'object', record_my_phrases:'array', counsel_schedule_opts:'object',
-            theme_mode:'string', ics_year:'number', situation_runs:'object', start_courses:'object', reply_deadlines:'array', attendance_evidence:'array'
+            theme_mode:'string', ics_year:'number', situation_runs:'object', start_courses:'object', reply_deadlines:'array', attendance_evidence:'array',
+            school_pack:'object', ask_notes:'array'
         };
         for (let month = 1; month <= 12; month++) BACKUP_TYPES[`checklist_${month}`] = 'object';
         BACKUP_TYPES.checklist_archive = 'object';
@@ -588,6 +592,8 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             const type = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
             if (type !== BACKUP_TYPES[key]) return false;
             if (key === 'theme_mode' && !['light','dark','system'].includes(value)) return false;
+            if (key === 'school_pack') return !!sanitizeSchoolPack(value);
+            if (key === 'ask_notes') return value.length <= 100 && value.every(n => n && typeof n === 'object' && !Array.isArray(n) && ['id', 'text', 'who'].every(f => typeof n[f] === 'string') && typeof n.done === 'boolean' && (n.at === undefined || validBackupDate(n.at)));
             if (key === 'ics_year' && (!Number.isInteger(value) || value < 1900 || value > 2200)) return false;
             if (['bookmarks','recent_views','quiz_wrongs','learned_cards'].includes(key) && !value.every(id => Number.isInteger(id) && id > 0 && id <= 1000000)) return false;
             if (key === 'checklist_archive') return Object.entries(value).length <= 5 && Object.entries(value).every(([y, months]) => /^\d{4}$/.test(y) && months && typeof months === 'object' && !Array.isArray(months) && Object.entries(months).every(([m, st]) => /^(?:[1-9]|1[0-2])$/.test(m) && st && typeof st === 'object' && !Array.isArray(st) && Object.entries(st).every(([i, d]) => /^\d+$/.test(i) && typeof d === 'boolean')));

@@ -1362,6 +1362,8 @@
                         <span class="ui-label text-emerald-800 dark:text-emerald-300 mb-1"><i class="fa-solid fa-comments" aria-hidden="true"></i>누구에게 물어볼까요? <span class="font-normal text-slate-600 dark:text-slate-400">(보통 이렇게 나뉘어요 · 학교마다 업무분장이 달라요)</span></span>
                         <p class="text-slate-800 dark:text-slate-100"><b>교내</b> ${escapeHTML(item.partner.school)}</p>
                         <p class="text-slate-700 dark:text-slate-300"><b>교육청·외부</b> ${escapeHTML(item.partner.external)}</p>
+                        ${schoolContactHTML(`${item.keyword} ${item.category} ${item.partner.school}`)}
+                        ${askNoteButtonHTML(item.keyword, item.partner.school)}
                     </div>` : ''}
 
                     <div>
@@ -2374,7 +2376,7 @@
                 </div>
                 <div class="space-y-3 text-sm">
                     <p class="leading-relaxed text-slate-800 dark:text-slate-100">${escapeHTML(h.t || '학교마다 시기와 방법이 달라요. 학년부장이나 업무 담당자에게 먼저 확인해 보세요.')}</p>
-                    ${h.ask ? `<p class="px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700"><b class="text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-comments mr-1" aria-hidden="true"></i>보통 묻는 곳</b> ${escapeHTML(h.ask)}</p>` : ''}
+                    ${h.ask ? `<p class="px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700"><b class="text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-comments mr-1" aria-hidden="true"></i>보통 묻는 곳</b> ${escapeHTML(h.ask)}${schoolContactHTML(`${task.title} ${h.ask}`)}<br>${askNoteButtonHTML(task.title, h.ask)}</p>` : `<div>${schoolContactHTML(task.title)}${askNoteButtonHTML(task.title)}</div>`}
                     <p class="text-xs text-slate-600 dark:text-slate-400">일반적인 안내예요. 시기·담당은 학교 업무분장과 학사일정에 따라 달라요.</p>
                     ${go ? `<button type="button" onclick="closeModal(false); ${go}" class="ui-btn-primary w-full">${escapeHTML(goLabel)} →</button>` : ''}
                 </div>`;
@@ -2499,6 +2501,9 @@
                 const days = Math.round((date - today) / 86400000);
                 if (days >= 0 && days <= 13) items.push({ type: 'event', title: ev.label, days, when: days === 0 ? '오늘' : `D-${days}` });
             });
+            schoolPackAgendaItems(today).forEach(it => { if (!items.some(x => x.type === 'event' && x.title === it.title && x.days === it.days)) items.push(it); }); // 우리 학교 팩 일정
+            const asks = getAskNotes().filter(n => !n.done).length;
+            if (asks) items.push({ type: 'ask', title: `물어볼 것 ${asks}개`, days: 29, when: '교직함에서 보기' });
             const runs = situationRuns();
             SITUATIONS.forEach(sit => {
                 const pr = runs[sit.publicId] && situationProgress(sit);
@@ -2534,7 +2539,12 @@
                                     <input type="checkbox" id="wa-${it.m}-${it.idx}" onchange="toggleAgendaTask(${it.m}, ${it.idx})" class="w-5 h-5 shrink-0 accent-blue-600 cursor-pointer">
                                     <label for="wa-${it.m}-${it.idx}" class="flex-1 min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer truncate">${escapeHTML(it.title)}</label>
                                     <span class="shrink-0 text-xs font-bold ${tone(it)}">${it.when}</span>${taskHelpBtn(it.m, it.idx, it.title)}
-                                </div>` : it.type === 'run' ? `
+                                </div>` : it.type === 'ask' ? `
+                                <button type="button" data-nav="mybox" data-nav-param="ask" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-blue-200/80 dark:border-blue-800/60 text-left">
+                                    <i class="fa-regular fa-circle-question text-blue-700 dark:text-blue-300 w-5 text-center"></i>
+                                    <span class="flex-1 min-w-0 truncate text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHTML(it.title)}</span>
+                                    <span class="shrink-0 text-xs font-bold text-blue-700 dark:text-blue-300">${it.when}</span>
+                                </button>` : it.type === 'run' ? `
                                 <button type="button" data-public-id="${escapeHTML(it.publicId)}" data-act="openSituationRun" data-arg-key="publicId" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/70 dark:border-emerald-800/50 text-left">
                                     <i class="fa-solid fa-list-check text-emerald-600 dark:text-emerald-300 w-5 text-center"></i>
                                     <span class="flex-1 min-w-0 truncate text-sm font-bold text-emerald-900 dark:text-emerald-100">${escapeHTML(it.title)}</span>

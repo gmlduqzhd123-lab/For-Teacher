@@ -11,6 +11,7 @@
 | `js/app-4-learn.js` | 달력 내보내기, 교직력 테스트·카드·지식맵, 나의 교직함, 백업·QR |
 | `js/app-5-records.js` | 시간표, 생기부 도우미, 상담 기록장, 출결 증빙, 개인 기록 잠금 |
 | `js/app-6-shell.js` | 새 버전 알림, 빠른 이동, 공용 창, 의견 보내기, 시작(`boot`) |
+| `js/app-7-school.js` | 우리 학교 팩, 학사일정(.ics) 가져오기, 오늘 우리 반 화면, 물어볼 것 노트, 최근 확인한 내용 |
 | `vendor/fontawesome/` | 아이콘(Font Awesome 6.4.0 무료판) — CDN 대신 저장소에 둠 |
 | `terms.json`, `data/*.json` | 용어·상황·업무 순서·연간 업무, 공개 ID, 검수 기록 |
 | `sw.js` | 오프라인 저장. 파일을 새로 만들면 `CORE` 목록에 넣고, 파일을 고친 뒤에는 `node scripts/stamp-sw.mjs`로 `VERSION` 해시를 갱신합니다 |
