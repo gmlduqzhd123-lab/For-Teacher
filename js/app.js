@@ -1323,7 +1323,7 @@
             if (hit) openDetail(hit.id); else router.navigate('search', word);
         }
         function abbrChipsHTML(extra = '') {
-            return `<div class="flex flex-wrap gap-1.5 ${extra}" aria-label="자주 듣는 줄임말">${ABBR_CHIPS.map(w => `<button type="button" data-w="${escapeHTML(w)}" onclick="openAbbr(this.dataset.w)" class="min-h-[40px] px-3 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100 hover:border-blue-500">${escapeHTML(w)}</button>`).join('')}</div>`;
+            return `<div class="flex flex-wrap gap-1.5 ${extra}" aria-label="자주 듣는 줄임말">${ABBR_CHIPS.map(w => `<button type="button" data-w="${escapeHTML(w)}" onclick="openAbbr(this.dataset.w)" class="ui-chip hover:border-blue-500">${escapeHTML(w)}</button>`).join('')}</div>`;
         }
         // 신규 교사 카드: 첫 출근일 → 매일 '오늘 할 것 1개', 진행률, 줄임말 풀이 (역할을 신규 교사로 고르면 '그만 보기' 전까지 홈 위쪽에)
         function newbieCardHTML(s) {
@@ -2527,10 +2527,10 @@ ${weeklyAgendaHTML()}
 
                         <!-- 일상 대화형 검색어 예시 칩 (1줄 스크롤) -->
                         <div id="quick-search-examples" class="scroll-fade flex flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar text-xs">
-                            <span class="shrink-0 font-extrabold text-slate-400 dark:text-slate-500 mr-1">🗣️ 일상어 바로찾기:</span>
+                            <span class="shrink-0 font-extrabold text-slate-400 dark:text-slate-500 mr-1"><i class="fa-solid fa-comment-dots mr-1" aria-hidden="true"></i>일상어 바로찾기:</span>
                             ${QUICK_CONVERSATIONAL_CHIPS.map(chip => `<button type="button" data-q="${escapeHTML(chip.query)}" onclick="applyQuickSearchChip(this.dataset.q)" class="shrink-0 min-h-[40px] px-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold transition">${escapeHTML(chip.label)}</button>`).join('')}
                         </div>
-                        <div id="abbr-examples" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar scroll-fade text-xs mt-2"><span class="shrink-0 font-extrabold text-slate-500 dark:text-slate-400 mr-1">🔤 자주 듣는 줄임말:</span>${ABBR_CHIPS.map(w => `<button type="button" data-w="${escapeHTML(w)}" onclick="openAbbr(this.dataset.w)" class="shrink-0 min-h-[40px] px-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold">${escapeHTML(w)}</button>`).join('')}</div>
+                        <div id="abbr-examples" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar scroll-fade text-xs mt-2"><span class="shrink-0 font-extrabold text-slate-500 dark:text-slate-400 mr-1"><i class="fa-solid fa-font mr-1" aria-hidden="true"></i>자주 듣는 줄임말:</span>${ABBR_CHIPS.map(w => `<button type="button" data-w="${escapeHTML(w)}" onclick="openAbbr(this.dataset.w)" class="shrink-0 min-h-[40px] px-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold">${escapeHTML(w)}</button>`).join('')}</div>
 
                     </div>
                     <div id="search-smart-answer" class="hidden"></div>
@@ -2851,7 +2851,7 @@ ${weeklyAgendaHTML()}
                         <div class="flex items-center justify-between gap-1.5 mb-2">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-xs font-semibold px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300">${escapeHTML(item.category)}</span>
-                                ${hasNote ? '<span class="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-md">📝 내 메모</span>' : ''}
+                                ${hasNote ? '<span class="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-md"><i class="fa-regular fa-note-sticky mr-1" aria-hidden="true"></i>내 메모</span>' : ''}
                             </div>
                             <button onclick="event.stopPropagation(); toggleBookmark(${item.id})" class="min-w-[40px] min-h-[40px] -mr-2.5 -mt-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 shrink-0" aria-label="즐겨찾기"><i class="fa-${bookmarks.includes(item.id) ? 'solid text-amber-500 dark:text-amber-400' : 'regular'} fa-bookmark"></i></button>
                         </div>
@@ -2923,7 +2923,7 @@ ${weeklyAgendaHTML()}
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span class="whitespace-nowrap text-xs font-bold px-3 py-1 bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400 rounded-lg">${escapeHTML(item.category)}</span>
                             <span class="whitespace-nowrap text-[11px] font-bold px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg" title="실무 난이도">난이도 ${stars}</span>
-                            ${customNote ? '<span class="whitespace-nowrap text-[11px] font-bold px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-lg">📝 내 메모</span>' : ''}
+                            ${customNote ? '<span class="whitespace-nowrap text-[11px] font-bold px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-lg"><i class="fa-regular fa-note-sticky mr-1" aria-hidden="true"></i>내 메모</span>' : ''}
                         </div>
                         <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 shrink-0">
                             <button type="button" id="tts-detail-btn" onclick="speakTermDetail(${item.id})" class="whitespace-nowrap shrink-0 px-2.5 py-2 bg-slate-100 dark:bg-slate-700 rounded-xl hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center" title="설명 음성으로 듣기" aria-label="설명 음성으로 듣기"><i class="fa-solid fa-volume-high text-sm"></i><span class="text-xs font-bold ml-1 hidden sm:inline">듣기</span></button>
@@ -2950,18 +2950,18 @@ ${weeklyAgendaHTML()}
                     </div>` : ''}
 
                     <div class="p-4 bg-blue-50/60 dark:bg-slate-900/60 rounded-2xl border border-blue-100 dark:border-slate-800">
-                        <span class="text-xs font-bold text-blue-600 dark:text-blue-400 block mb-1">💡 쉽게 말하면</span>
+                        <span class="ui-label text-blue-700 dark:text-blue-300 mb-1"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>쉽게 말하면</span>
                         <p class="font-semibold text-slate-900 dark:text-slate-100">${escapeHTML(item.simple)}</p>
                     </div>
                     ${item.partner ? `
                     <div class="px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700 text-sm">
-                        <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 block mb-1">🙋 누구에게 물어볼까요? <span class="font-normal text-slate-600 dark:text-slate-400">(보통 이렇게 나뉘어요 · 학교마다 업무분장이 달라요)</span></span>
+                        <span class="ui-label text-emerald-800 dark:text-emerald-300 mb-1"><i class="fa-solid fa-comments" aria-hidden="true"></i>누구에게 물어볼까요? <span class="font-normal text-slate-600 dark:text-slate-400">(보통 이렇게 나뉘어요 · 학교마다 업무분장이 달라요)</span></span>
                         <p class="text-slate-800 dark:text-slate-100"><b>교내</b> ${escapeHTML(item.partner.school)}</p>
                         <p class="text-slate-700 dark:text-slate-300"><b>교육청·외부</b> ${escapeHTML(item.partner.external)}</p>
                     </div>` : ''}
 
                     <div>
-                        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block mb-1.5">📖 상세 실무 설명</span>
+                        <span class="ui-label text-slate-600 dark:text-slate-300 mb-1.5"><i class="fa-solid fa-book-open" aria-hidden="true"></i>상세 실무 설명</span>
                         <p class="leading-relaxed text-slate-800 dark:text-slate-200">${escapeHTML(item.description)}</p>
                     </div>
 
@@ -3009,7 +3009,7 @@ ${weeklyAgendaHTML()}
 
                     ${(item.toolLinks && item.toolLinks.length) ? `
                     <div>
-                        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block mb-2">🔗 관련 실무 도구 · 양식 바로가기</span>
+                        <span class="ui-label text-slate-600 dark:text-slate-300 mb-2"><i class="fa-solid fa-link" aria-hidden="true"></i>관련 실무 도구 · 양식 바로가기</span>
                         <div class="flex flex-wrap gap-2">
                             ${item.toolLinks.map(tl => `
                                 <button type="button" data-view="${escapeHTML(tl.view)}" data-param="${escapeHTML(tl.param || '')}" onclick="const v=this.dataset.view, p=this.dataset.param||null; closeModal(false); router.navigate(v, p);" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
@@ -3970,9 +3970,9 @@ ${weeklyAgendaHTML()}
                 </div>
                 <div class="space-y-3 text-sm">
                     <p class="leading-relaxed text-slate-800 dark:text-slate-100">${escapeHTML(h.t || '학교마다 시기와 방법이 달라요. 학년부장이나 업무 담당자에게 먼저 확인해 보세요.')}</p>
-                    ${h.ask ? `<p class="px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700"><b class="text-emerald-800 dark:text-emerald-300">🙋 보통 묻는 곳</b> ${escapeHTML(h.ask)}</p>` : ''}
+                    ${h.ask ? `<p class="px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700"><b class="text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-comments mr-1" aria-hidden="true"></i>보통 묻는 곳</b> ${escapeHTML(h.ask)}</p>` : ''}
                     <p class="text-xs text-slate-600 dark:text-slate-400">일반적인 안내예요. 시기·담당은 학교 업무분장과 학사일정에 따라 달라요.</p>
-                    ${go ? `<button type="button" onclick="closeModal(false); ${go}" class="w-full min-h-[48px] rounded-xl bg-blue-700 text-white font-bold">${escapeHTML(goLabel)} →</button>` : ''}
+                    ${go ? `<button type="button" onclick="closeModal(false); ${go}" class="ui-btn-primary w-full">${escapeHTML(goLabel)} →</button>` : ''}
                 </div>`;
             modal.classList.remove('hidden'); document.body.style.overflow = 'hidden';
             window.addEventListener('keydown', handleModalKeyDown); focusModalStart(content);

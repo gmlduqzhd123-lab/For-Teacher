@@ -348,3 +348,19 @@ button[onclick^="pickRandom"].bg-rose-600:hover, button[onclick^="startQuiz(10"]
 }
 .dark :is(button, a, label).text-white:is(.bg-blue-600, .bg-blue-700, .bg-blue-800, .bg-indigo-600, .bg-indigo-700, .bg-emerald-600, .bg-emerald-700, .bg-emerald-800, .bg-purple-600, .bg-purple-700, .bg-violet-700, .bg-teal-600):not([class*="dark:text-slate-9"]):hover { background-color: #3b5c4e !important; }
 .privacy-note > summary::-webkit-details-marker { display: none; } .privacy-note[open] > summary span:last-child { visibility: hidden; }
+/* 공용 디자인 클래스 (새 화면·수정하는 화면부터 이걸 씀)
+   - 카드: .ui-card / 칩: .ui-chip / 주 버튼: .ui-btn-primary / 보조 버튼: .ui-btn / 구역 이름: .ui-label
+   - 규칙: 구역 이름에는 이모지 대신 아이콘, 주 버튼은 진녹(--paper-deep), 빨강은 삭제·긴급(SOS)에만 */
+.ui-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: -.01em; }
+.ui-card { background: var(--paper-card); border: 1px solid var(--paper-line); border-radius: 20px; padding: 20px; }
+.ui-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--paper-control-line); background: var(--paper-card); color: var(--paper-ink); font-size: 14px; font-weight: 700; }
+.ui-btn, .ui-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 800; }
+.ui-btn { background: var(--paper-card); color: var(--paper-ink); border: 1px solid var(--paper-control-line); }
+.ui-btn-primary { background: var(--paper-deep); color: #fff; border: 1px solid var(--paper-deep); }
+.ui-btn-primary:hover { background: #1f2a24; }
+/* PC·태블릿 가로(1024px 이상): 용어 창을 오른쪽 패널로 열어 뒤의 목록이 보이게 */
+@media (min-width: 1024px) {
+    #detail-modal { justify-content: flex-end !important; align-items: stretch !important; padding: 0 !important; background: rgba(15, 23, 42, .28) !important; backdrop-filter: none !important; }
+    #detail-modal #modal-content { max-width: 560px; height: 100dvh; max-height: none; border-radius: 24px 0 0 24px; }
+}
+.ui-label { flex-wrap: wrap; row-gap: 2px; } .ui-label > span { flex: 1 1 100%; }
