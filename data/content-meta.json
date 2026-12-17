@@ -1016,7 +1016,7 @@
     },
     "term:8": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "초·중등교육법 적용 학교",
       "sourceIds": [
         "review-role"
@@ -1077,7 +1077,7 @@
     },
     "term:15": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "교육공무원임용령 적용 파견",
       "sourceIds": [
         "review-dispatch"
@@ -1157,7 +1157,7 @@
     },
     "term:25": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "교육공무원법 적용 학교의 교장 공모",
       "sourceIds": [
         "review-principal"
@@ -1337,7 +1337,7 @@
     },
     "term:47": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "초등학교 스포츠강사",
       "sourceIds": [
         "review-sport"
@@ -1345,7 +1345,7 @@
     },
     "term:48": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "학교도서관의 사서교사",
       "sourceIds": [
         "review-library"
@@ -1369,7 +1369,7 @@
     },
     "term:51": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "초·중등학교 전문상담교사의 배치와 자격",
       "sourceIds": [
         "review-counsel"
@@ -1426,7 +1426,7 @@
     },
     "term:58": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "정보공개법 적용 기관",
       "sourceIds": [
         "review-disclose"
@@ -1442,7 +1442,7 @@
     },
     "term:60": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
@@ -1450,7 +1450,7 @@
     },
     "term:61": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
@@ -1458,7 +1458,7 @@
     },
     "term:62": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
@@ -1770,7 +1770,7 @@
     },
     "term:98": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 지원 범위·신청 절차는 해당 교육청 확인",
       "sourceIds": [
         "review-teacher-protection",
@@ -1779,7 +1779,7 @@
     },
     "term:99": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 지원 범위·신청 절차는 해당 교육청 확인",
       "sourceIds": [
         "review-teacher-protection",
@@ -1832,7 +1832,7 @@
     },
     "term:105": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 사업명과 지원 절차는 지역·학교별 확인",
       "sourceIds": [
         "review-academic-support"
@@ -1840,7 +1840,7 @@
     },
     "term:106": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 사업명과 지원 절차는 지역·학교별 확인",
       "sourceIds": [
         "review-academic-support"
@@ -1857,7 +1857,7 @@
     },
     "term:108": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 지역별 신청·지원 절차 확인",
       "sourceIds": [
         "review-special-education"
@@ -1865,7 +1865,7 @@
     },
     "term:109": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 지역별 신청·지원 절차 확인",
       "sourceIds": [
         "review-special-education"
@@ -1873,7 +1873,7 @@
     },
     "term:110": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 지역별 신청·지원 절차 확인",
       "sourceIds": [
         "review-special-education",
@@ -1882,7 +1882,7 @@
     },
     "term:111": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 지역별 신청·지원 절차 확인",
       "sourceIds": [
         "review-special-education"
@@ -1890,7 +1890,7 @@
     },
     "term:112": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 연수 과정별 선정·이수 공고 적용",
       "sourceIds": [
         "review-teacher-training"
@@ -1898,7 +1898,7 @@
     },
     "term:113": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 연수 과정별 선정·이수 공고 적용",
       "sourceIds": [
         "review-teacher-training",
@@ -1985,7 +1985,7 @@
     },
     "term:123": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 참가 제한은 법령이 정한 경기대회 등",
       "sourceIds": [
         "review-student-athlete",
@@ -2002,7 +2002,7 @@
     },
     "term:125": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통, 교육 대상별 내용·실시 기준 확인",
       "sourceIds": [
         "review-health-education"
@@ -2272,7 +2272,7 @@
     },
     "term:1003": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-17",
       "scope": "전국 공통",
       "sourceIds": [
         "review-principal-role",
