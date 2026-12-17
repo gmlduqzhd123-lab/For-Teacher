@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash, pbkdf2Sync, createCipheriv, createDecipheriv } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { APP_PARTS } from './app-parts.mjs';
 
 const baselineCommit = '1aae4b714acd73fd6c6a6da4fb38f6e1d2fdb03f';
 const app = 'gyojik-baekseo-1000';
@@ -147,7 +148,7 @@ function verify(map, fixture) {
   assert.equal(current.courses.length, 10);
   const storage = json('data/storage-map.json');
   assert.deepEqual(storage.prefixes, prefixes);
-  const source = ['index.html', 'js/data.js', 'js/app.js'].map(text).join('\n');
+  const source = ['index.html', 'js/data.js', ...APP_PARTS].map(text).join('\n');
   const literalKeys = [...source.matchAll(/Storage\.(?:get|set)\('([^']+)'/g)].map(m => m[1]);
   for (const key of literalKeys) assert(Object.hasOwn(storage.keys, key), `storage key lacks contract: ${key}`);
   for (let month = 1; month <= 12; month++) assert(Object.hasOwn(storage.keys, `checklist_${month}`));

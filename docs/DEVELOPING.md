@@ -5,11 +5,19 @@
 | `index.html` | 화면 뼈대(머리글, 메뉴, 빈 화면 틀, 공통 창)와 QR 접속 버튼 |
 | `css/app.css` | 앱 전용 스타일 (Tailwind 외 직접 쓴 CSS) |
 | `js/data.js` | 내장 콘텐츠 데이터: `DEFAULT_DATA`(terms.json을 못 불러올 때 쓰는 기본값), `CATEGORY_PLAYBOOKS`, `TERM_VS_GROUPS`, `TERM_ENRICH_MAP` |
-| `js/app.js` | 앱 동작 코드 전체 (화면 그리기, 저장, 도구 기능) — `js/data.js` 다음에 불러옴 |
+| `js/app-1-core.js` | 공용 함수, 저장소(Storage), 데이터 불러오기, 라우터, 검수 표시 |
+| `js/app-2-home.js` | 홈, 첫 방문·신규 교사 안내 |
+| `js/app-3-tools.js` | 문서 양식, 학급 도구, 업무 체크리스트, 검색, 상황 가이드, 업무 순서, 교사의 1년 |
+| `js/app-4-learn.js` | 달력 내보내기, 교직력 테스트·카드·지식맵, 나의 교직함, 백업·QR |
+| `js/app-5-records.js` | 시간표, 생기부 도우미, 상담 기록장, 출결 증빙, 개인 기록 잠금 |
+| `js/app-6-shell.js` | 새 버전 알림, 빠른 이동, 공용 창, 의견 보내기, 시작(`boot`) |
+| `vendor/fontawesome/` | 아이콘(Font Awesome 6.4.0 무료판) — CDN 대신 저장소에 둠 |
 | `terms.json`, `data/*.json` | 용어·상황·업무 순서·연간 업무, 공개 ID, 검수 기록 |
-| `sw.js` | 오프라인 저장. 파일을 새로 만들거나 이름을 바꾸면 `CORE` 목록에 넣고 `VERSION` 숫자를 올립니다 |
+| `sw.js` | 오프라인 저장. 파일을 새로 만들면 `CORE` 목록에 넣고, 파일을 고친 뒤에는 `node scripts/stamp-sw.mjs`로 `VERSION` 해시를 갱신합니다 |
 
-- 화면 문구나 기능을 고칠 때는 대부분 `js/app.js`를 고칩니다. 깃허브 웹에서 파일을 열고 연필 버튼으로 편집하면 됩니다.
+- 화면 문구나 기능을 고칠 때는 위 표에서 해당 화면의 `js/app-*.js`를 고칩니다. 6개 파일은 `index.html`이 순서대로 불러오는 고전 스크립트라 함수·변수를 서로 그대로 씁니다(빌드 없음). 새 파일을 추가하면 `index.html`, `sw.js`의 `CORE`, `scripts/app-parts.mjs`의 개수를 함께 고칩니다.
+- 파일 맨 위(바로 실행되는 줄)에서는 뒤 파일의 함수를 부르지 마세요. 함수 안에서 부르는 것은 괜찮습니다.
+- 새 화면은 `css/app.css`의 공용 클래스(`.ui-card`, `.ui-chip`, `.ui-btn-primary`, `.ui-label`)와 `data-action` 버튼 방식을 씁니다.
 - 용어 내용은 `terms.json`, 검수 기록은 `scripts/content-review.mjs`(→ `docs/CONTENT_REVIEW.md`)로 고칩니다.
 
 ## 자동 점검
@@ -21,4 +29,6 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 | JSON 형식, 자바스크립트 문법(인라인 포함), 파일 참조, 오프라인 저장 목록 | `node scripts/static-check.mjs` |
 | 저장·백업·검색·공개 ID 규칙 | `node scripts/usability-check.mjs` |
 | 저장 키 계약과 옛 ID 대응표 | `node scripts/r0a-contract.mjs verify` |
+| 버튼 동작 연결(data-act)·보안 정책(CSP)·내장 라이브러리 | `node scripts/action-check.mjs` |
+| 오프라인 저장본 버전 해시 | `node scripts/stamp-sw.mjs --check` (갱신: `node scripts/stamp-sw.mjs`) |
 | 모든 화면을 PC·휴대폰 크기로 열어 오류 확인 | `npm i --no-save playwright && npx playwright install chromium && node scripts/smoke-test.mjs` |
