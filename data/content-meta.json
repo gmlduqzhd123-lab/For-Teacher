@@ -951,6 +951,12 @@
       "title": "감염병예방법 제2조 (정의)",
       "kind": "법률",
       "url": "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1024110819"
+    },
+    {
+      "id": "review-curriculum-cca-2022",
+      "title": "2022 개정 교육과정 [별책 40] 창의적 체험활동 교육과정",
+      "kind": "교육부 자료",
+      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458&lev=0&m=0404"
     }
   ],
   "items": {
@@ -1189,7 +1195,7 @@
     },
     "term:29": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "초·중등교육법 및 시행령 제42조 적용 학교",
       "sourceIds": [
         "review-lecturer",
@@ -1328,10 +1334,9 @@
     },
     "term:46": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "초·중등교육법 및 시행령 제42조 적용 학교",
       "sourceIds": [
-        "review-lecturer",
         "review-lecturer"
       ]
     },
@@ -1377,10 +1382,11 @@
     },
     "term:52": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "특수교육법 적용 학교",
       "sourceIds": [
-        "review-iep"
+        "review-iep",
+        "law-special-edu"
       ]
     },
     "term:53": {
@@ -1466,7 +1472,7 @@
     },
     "term:63": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
@@ -1474,7 +1480,7 @@
     },
     "term:64": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
@@ -1482,10 +1488,11 @@
     },
     "term:65": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "행정업무 규정 적용 문서. 사업별 별도 서식 확인",
       "sourceIds": [
-        "review-template"
+        "review-template",
+        "review-document"
       ]
     },
     "term:66": {
@@ -1506,44 +1513,49 @@
     },
     "term:68": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "2026학년도 초등 전 학년 (2022 개정 교육과정)",
       "sourceIds": [
+        "review-curriculum-cca-2022",
         "review-curriculum-2022",
         "student-record-guide-2026"
       ]
     },
     "term:69": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "2026학년도 초등 전 학년 (2022 개정 교육과정)",
       "sourceIds": [
+        "review-curriculum-cca-2022",
         "review-curriculum-2022"
       ]
     },
     "term:70": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "2026학년도 초등 전 학년 (2022 개정 교육과정)",
       "sourceIds": [
+        "review-curriculum-cca-2022",
         "review-curriculum-2022",
         "student-record-guide-2026"
       ]
     },
     "term:71": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "2022 개정 교육과정 적용 학년",
       "sourceIds": [
+        "review-curriculum-cca-2022",
         "review-curriculum-service",
         "student-record-guide-2026"
       ]
     },
     "term:72": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "2026학년도 초등 전 학년 (2022 개정 교육과정)",
       "sourceIds": [
+        "review-curriculum-cca-2022",
         "review-curriculum-2022",
         "student-record-guide-2026"
       ]
@@ -1621,7 +1633,7 @@
     },
     "term:81": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 공통, 학교가 정한 시각 기준 적용",
       "sourceIds": [
         "rule-attendance"
@@ -1629,7 +1641,7 @@
     },
     "term:82": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 공통, 학교가 정한 시각 기준 적용",
       "sourceIds": [
         "rule-attendance"
@@ -1637,7 +1649,7 @@
     },
     "term:83": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 공통, 학교가 정한 시각 기준 적용",
       "sourceIds": [
         "rule-attendance",
@@ -1666,10 +1678,11 @@
     },
     "term:86": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 의무교육 대상 (학교·교육청별 안내 확인)",
       "sourceIds": [
         "review-enrolment",
+        "law-elem-sec-edu-decree",
         "student-record-guide-2026"
       ]
     },
@@ -1823,11 +1836,11 @@
     },
     "term:104": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "경기도교육청 사례 (다른 지역은 소속 교육청 확인)",
       "sourceIds": [
-        "review-gyeonggi-academic-support",
-        "review-academic-support"
+        "review-academic-support",
+        "review-gyeonggi-academic-support"
       ]
     },
     "term:105": {
@@ -1848,11 +1861,11 @@
     },
     "term:107": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "경기도교육청 사례 (다른 지역은 소속 교육청 확인)",
       "sourceIds": [
-        "review-gyeonggi-academic-support",
-        "review-academic-support"
+        "review-academic-support",
+        "review-gyeonggi-academic-support"
       ]
     },
     "term:108": {
@@ -2052,12 +2065,12 @@
     },
     "term:131": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 공통, 감염병별 방역·출결 지침 확인",
       "sourceIds": [
         "review-infection",
-        "review-infection-management",
         "rule-attendance",
+        "review-infection-management",
         "review-infection-definition"
       ]
     },
@@ -2222,10 +2235,11 @@
     },
     "term:150": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 초·중등학교, 상위 법령 및 학칙 함께 적용",
       "sourceIds": [
         "review-guidance-2026",
+        "law-elem-sec-edu-decree",
         "review-individual-support",
         "review-individual-decree"
       ]
@@ -2242,7 +2256,7 @@
     },
     "term:152": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 공통",
       "sourceIds": [
         "review-principal-role",
@@ -2301,12 +2315,12 @@
     },
     "term:2002": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 공통, 관할 교육지원청 및 법령상 예외 확인",
       "sourceIds": [
         "review-violence-committee",
-        "school-violence-guide-2026",
-        "law-school-self"
+        "law-school-violence",
+        "school-violence-guide-2026"
       ]
     },
     "term:2003": {
