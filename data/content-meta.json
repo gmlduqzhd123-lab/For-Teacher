@@ -957,6 +957,24 @@
       "title": "2022 개정 교육과정 [별책 40] 창의적 체험활동 교육과정",
       "kind": "교육부 자료",
       "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458&lev=0&m=0404"
+    },
+    {
+      "id": "law-meal-rule",
+      "title": "학교급식법 시행규칙 제5·7·8조 (영양관리·준수사항·출입검사)",
+      "kind": "교육부령",
+      "url": "https://www.law.go.kr/법령/학교급식법시행규칙"
+    },
+    {
+      "id": "law-meal-cost",
+      "title": "학교급식법 제8·9조 (경비부담·경비지원)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/학교급식법"
+    },
+    {
+      "id": "law-research-school",
+      "title": "연구학교에 관한 규칙 제3~5조",
+      "kind": "교육부령",
+      "url": "https://www.law.go.kr/법령/연구학교에관한규칙"
     }
   ],
   "items": {
@@ -1131,7 +1149,7 @@
     },
     "term:21": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "교육공무원 승진규정의 적용 대상",
       "sourceIds": [
         "review-promotion"
@@ -1139,7 +1157,7 @@
     },
     "term:22": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "교육공무원 승진규정의 적용 대상",
       "sourceIds": [
         "review-promotion"
@@ -1147,7 +1165,7 @@
     },
     "term:23": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "교육공무원 승진규정의 적용 대상",
       "sourceIds": [
         "review-promotion"
@@ -1155,7 +1173,7 @@
     },
     "term:24": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "모범공무원 규정 적용 공무원",
       "sourceIds": [
         "review-merit"
@@ -1252,7 +1270,7 @@
     },
     "term:36": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "공무원연금법 적용 공무원",
       "sourceIds": [
         "review-pension"
@@ -1260,7 +1278,7 @@
     },
     "term:37": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "공무원연금법 적용 공무원",
       "sourceIds": [
         "review-pension"
@@ -1268,7 +1286,7 @@
     },
     "term:38": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "공무원 재해보상법 적용 대상",
       "sourceIds": [
         "review-injury",
@@ -1408,7 +1426,7 @@
     },
     "term:55": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "지방계약법 적용 기관",
       "sourceIds": [
         "review-contract"
@@ -1416,7 +1434,7 @@
     },
     "term:56": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "지방계약법 적용 기관",
       "sourceIds": [
         "review-contract"
@@ -1945,10 +1963,11 @@
     },
     "term:117": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 공통, 지정·운영은 교육청별 공고 확인",
       "sourceIds": [
-        "review-demonstration-school"
+        "review-demonstration-school",
+        "law-research-school"
       ]
     },
     "term:118": {
@@ -2041,7 +2060,7 @@
     },
     "term:128": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "규정 적용 대상 학교, 시행 시점·예외 확인",
       "sourceIds": [
         "review-fire-drill"
@@ -2076,45 +2095,50 @@
     },
     "term:132": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 학교급식, 교육청 운영 기준 함께 적용",
       "sourceIds": [
+        "review-meal-law",
         "review-meal-hygiene",
         "review-meal-gyeonggi"
       ]
     },
     "term:133": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 학교급식, 교육청 운영 기준 함께 적용",
       "sourceIds": [
+        "law-meal-rule",
         "review-meal-hygiene",
         "review-meal-gyeonggi"
       ]
     },
     "term:134": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 학교급식, 시행일 기준 적용",
       "sourceIds": [
         "review-meal-law",
+        "law-meal-rule",
         "review-meal-gyeonggi"
       ]
     },
     "term:135": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 학교급식, 시행일 기준 적용",
       "sourceIds": [
         "review-meal-law",
+        "law-meal-rule",
         "review-meal-gyeonggi"
       ]
     },
     "term:136": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "2026학년도 경기도 사례 (지역별 지원 범위 확인)",
       "sourceIds": [
+        "law-meal-cost",
         "review-meal-gyeonggi",
         "review-meal-law"
       ]
