@@ -975,6 +975,36 @@
       "title": "연구학교에 관한 규칙 제3~5조",
       "kind": "교육부령",
       "url": "https://www.law.go.kr/법령/연구학교에관한규칙"
+    },
+    {
+      "id": "law-school-account",
+      "title": "초·중등교육법 제30조의3 (학교회계의 운영)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/초·중등교육법/제30조의3"
+    },
+    {
+      "id": "law-edu-facility-decree",
+      "title": "교육시설 등의 안전 및 유지관리 등에 관한 법률 제13조, 같은 법 시행령",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/교육시설등의안전및유지관리등에관한법률"
+    },
+    {
+      "id": "law-smart-device",
+      "title": "초·중등교육법 제20조의5 (교내 스마트기기의 사용 제한 등)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/초·중등교육법/제20조의5"
+    },
+    {
+      "id": "law-emergency-goodwill",
+      "title": "응급의료에 관한 법률 제5조·제5조의2 (신고 의무·선의의 응급의료 면책)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/응급의료에관한법률"
+    },
+    {
+      "id": "law-school-health-air",
+      "title": "학교보건법 제4조의3 (공기정화설비 등 설치)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/학교보건법/제4조의3"
     }
   ],
   "items": {
@@ -1133,7 +1163,7 @@
     },
     "term:19": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "공무원 비위사건 처리규정 적용 공무원",
       "sourceIds": [
         "review-resign"
@@ -1312,7 +1342,7 @@
     },
     "term:41": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "지방공무원법 적용 공무원",
       "sourceIds": [
         "review-local"
@@ -1409,17 +1439,20 @@
     },
     "term:53": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "서울 공립학교의 운영 사례. 관할 교육청 규칙과 학교 일정 적용",
       "sourceIds": [
-        "review-budget"
+        "law-school-account",
+        "review-budget",
+        "review-council"
       ]
     },
     "term:54": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "서울 공립학교의 운영 사례. 관할 교육청 규칙과 학교 일정 적용",
       "sourceIds": [
+        "law-school-account",
         "review-budget",
         "review-council"
       ]
@@ -1442,10 +1475,11 @@
     },
     "term:57": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "교육시설법 적용 시설",
       "sourceIds": [
-        "review-facilities"
+        "review-facilities",
+        "law-edu-facility-decree"
       ]
     },
     "term:58": {
@@ -1458,10 +1492,11 @@
     },
     "term:59": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "개인정보 보호법 적용 학교 업무",
       "sourceIds": [
-        "review-privacy"
+        "review-privacy",
+        "law-privacy"
       ]
     },
     "term:60": {
@@ -2042,20 +2077,23 @@
     },
     "term:126": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "일반인 기본소생술, 연령별 적용 및 119 안내 우선",
       "sourceIds": [
         "review-cpr",
-        "review-health-education"
+        "review-health-education",
+        "law-emergency-goodwill"
       ]
     },
     "term:127": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "일반인 기본소생술, 연령별 적용 및 119 안내 우선",
       "sourceIds": [
         "review-cpr",
-        "review-health-education"
+        "review-health-education",
+        "law-emergency-goodwill",
+        "review-emergency"
       ]
     },
     "term:128": {
@@ -2068,10 +2106,12 @@
     },
     "term:129": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "경기도교육청 안내 (소속 시도교육청 지침 적용)",
       "sourceIds": [
-        "review-weather-safety"
+        "review-weather-safety",
+        "law-school-health-air",
+        "rule-attendance"
       ]
     },
     "term:130": {
@@ -2224,10 +2264,11 @@
     },
     "term:146": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "경기도교육청 사례, 초·중등교육법 및 소속 학교 규칙 확인",
       "sourceIds": [
-        "review-device-management"
+        "review-device-management",
+        "law-smart-device"
       ]
     },
     "term:147": {
@@ -2299,10 +2340,11 @@
     },
     "term:1002": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-19",
       "scope": "전국 공통, 긴급 시 119",
       "sourceIds": [
         "review-emergency",
+        "law-emergency-goodwill",
         "review-cpr",
         "review-health-education",
         "safety-notice"
