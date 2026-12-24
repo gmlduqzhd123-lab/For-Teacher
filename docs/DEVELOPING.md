@@ -18,7 +18,7 @@
 
 - 화면 문구나 기능을 고칠 때는 위 표에서 해당 화면의 `js/app-*.js`를 고칩니다. 6개 파일은 `index.html`이 순서대로 불러오는 고전 스크립트라 함수·변수를 서로 그대로 씁니다(빌드 없음). 새 파일을 추가하면 `index.html`, `sw.js`의 `CORE`, `scripts/app-parts.mjs`의 개수를 함께 고칩니다.
 - 파일 맨 위(바로 실행되는 줄)에서는 뒤 파일의 함수를 부르지 마세요. 함수 안에서 부르는 것은 괜찮습니다.
-- 새 화면은 `css/app.css`의 공용 클래스(`.ui-card`, `.ui-chip`, `.ui-btn-primary`, `.ui-label`)와 `data-action` 버튼 방식을 씁니다.
+- 새 화면은 `css/app.css`의 공용 클래스(`.ui-card`, `.ui-chip`, `.ui-btn-primary`, `.ui-label`)를 쓰고, 버튼은 아래 '버튼 연결' 방식으로 적습니다.
 - 용어 내용은 `terms.json`, 검수 기록은 `scripts/content-review.mjs`(→ `docs/CONTENT_REVIEW.md`)로 고칩니다.
 
 ## 자동 점검
@@ -34,3 +34,21 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 | 우리 학교 팩·학사일정 파일·담당자 연결·물어볼 것 노트 | `node scripts/school-check.mjs` |
 | 오프라인 저장본 버전 해시 | `node scripts/stamp-sw.mjs --check` (갱신: `node scripts/stamp-sw.mjs`) |
 | 모든 화면을 PC·휴대폰 크기로 열어 오류 확인 | `npm i --no-save playwright && npx playwright install chromium && node scripts/smoke-test.mjs` |
+
+스모크 테스트는 `SMOKE_WIDTH=390 node scripts/smoke-test.mjs`처럼 화면 크기(1366·390·320)를 하나만 골라 돌릴 수 있습니다.
+
+## 버튼 연결 (onclick을 쓰지 않음)
+
+보안 정책(CSP)이 화면에 직접 적은 코드(`onclick="..."`, `<script>` 안 글)를 막습니다. 버튼과 입력 칸은 이렇게 적습니다.
+
+- `data-on-click="closeModal(false); router.navigate('year')"` — 함수 호출만 적을 수 있습니다. `click`, `change`, `input`, `submit`, `keydown`, `mousedown`, `compositionend`, `toggle`, `mouseenter`를 지원합니다.
+- 인자: `'글자'`, 숫자, `true`/`false`/`null`, `event`, `this`, `this.value`, `this.value.trim()`, `this.checked`, `this.open`, `this.dataset.이름`, `Number(this.value)`
+- 조건·대입·계산이 필요하면 함수를 하나 만들어 그 이름을 적습니다.
+- 짧은 표기: `data-act="함수이름"`(+`data-arg` / `data-arg-num` / `data-arg-key`), `data-nav="화면"`(+`data-nav-param`)
+- 빠뜨린 함수나 잘못 적은 문장은 `node scripts/action-check.mjs`와 스모크 테스트가 잡아냅니다.
+
+## 바뀐 내용 알리기
+
+용어 내용을 고쳤거나 보탰으면 기록합니다. 교직함과 홈의 '최근 바뀐 내용'에 30일 동안 보입니다.
+
+`node scripts/content-review.mjs change term:36 --type fix --note "연금 개시 나이 추가"`

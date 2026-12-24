@@ -57,7 +57,7 @@
         // '물어볼 것에 담기' 버튼: 글과 (찾은) 담당자를 데이터 속성에 실어 보냄
         function askNoteButtonHTML(text, whoHint = '') {
             const who = (schoolContactsFor(`${text} ${whoHint}`)[0] || {}).who || whoHint;
-            return `<button type="button" data-act="addAskNoteFromBtn" data-text="${escapeHTML(String(text).slice(0, 200))}" data-who="${escapeHTML(String(who).slice(0, 40))}" class="mt-2 min-h-[40px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-xs font-bold text-emerald-800 dark:text-emerald-200"><i class="fa-regular fa-circle-question mr-1" aria-hidden="true"></i>물어볼 것에 담기</button>`;
+            return `<button type="button" data-act="openAskNoteInput" data-text="${escapeHTML(String(text).slice(0, 200))}" data-who="${escapeHTML(String(who).slice(0, 40))}" class="mt-2 min-h-[40px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-xs font-bold text-emerald-800 dark:text-emerald-200"><i class="fa-regular fa-circle-question mr-1" aria-hidden="true"></i>물어볼 것에 담기</button>`;
         }
 
         // 홈 '이번 주 할 일'에 들어갈 학교 일정 (오늘부터 13일 안)
@@ -343,10 +343,10 @@
                         ${later.length ? `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">다음 일정 ${later.length}개 더 보기</summary><ul class="mt-2 space-y-1 text-xs max-h-72 overflow-y-auto" tabindex="0" aria-label="다음 학교 일정">${later.map(row).join('')}</ul></details>` : ''}
                         <div class="flex flex-wrap gap-2">
                             <button type="button" data-act="openSchoolPackEditor" class="${btn} !bg-emerald-700 !text-white hover:!bg-emerald-800"><i class="fa-solid fa-pen" aria-hidden="true"></i>${schoolPackEmpty(p) ? '만들기' : '고치기'}</button>
-                            <label class="${btn}"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>학사일정 파일(.ics) 가져오기<input type="file" accept=".ics,text/calendar" class="sr-only" onchange="importSchoolICS(this)"></label>
+                            <label class="${btn}"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>학사일정 파일(.ics) 가져오기<input type="file" accept=".ics,text/calendar" class="sr-only" data-on-change="importSchoolICS(this)"></label>
                             <button type="button" data-act="copySchoolPackLink" class="${btn}"><i class="fa-solid fa-link" aria-hidden="true"></i>링크 복사</button>
                             <button type="button" data-act="exportSchoolPackFile" class="${btn}"><i class="fa-solid fa-download" aria-hidden="true"></i>파일로 저장</button>
-                            <label class="${btn}"><i class="fa-solid fa-upload" aria-hidden="true"></i>받은 파일 열기<input type="file" accept=".json,application/json" class="sr-only" onchange="importSchoolPackFile(this)"></label>
+                            <label class="${btn}"><i class="fa-solid fa-upload" aria-hidden="true"></i>받은 파일 열기<input type="file" accept=".json,application/json" class="sr-only" data-on-change="importSchoolPackFile(this)"></label>
                             ${schoolPackEmpty(p) ? '' : `<button type="button" data-act="clearSchoolPack" class="${btn} !text-rose-700 dark:!text-rose-300">지우기</button>`}
                         </div>
                     </div>`;
@@ -371,8 +371,24 @@
             showToast('물어볼 것에 담았어요. 나의 교직함에서 모아 볼 수 있어요.', 'success');
             return true;
         }
-        function addAskNoteFromBtn() {
-            if (addAskNote(this.dataset.text, this.dataset.who)) { this.disabled = true; this.innerHTML = '<i class="fa-solid fa-check mr-1" aria-hidden="true"></i>담았어요'; }
+        // 누르면 질문 칸이 열림: 용어 이름만 남지 않도록 궁금한 점을 한 줄 적게 함 (비워 두면 이름만 저장)
+        function openAskNoteInput() {
+            const topic = this.dataset.text, who = this.dataset.who;
+            const form = document.createElement('form');
+            form.className = 'mt-2 flex flex-wrap gap-2';
+            form.dataset.onSubmit = 'event.preventDefault(); saveAskNoteInput(this)';
+            form.dataset.text = topic; form.dataset.who = who;
+            form.innerHTML = `<label class="w-full text-xs font-bold text-emerald-900 dark:text-emerald-100">${escapeHTML(topic)}에서 무엇이 궁금한가요?<input maxlength="120" enterkeyhint="done" placeholder="예: 신청은 언제까지 하나요?" class="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-sm font-normal text-slate-800 dark:text-slate-100"></label><button type="submit" class="ui-btn-primary min-h-[44px]">담기</button>`;
+            this.replaceWith(form);
+            form.querySelector('input').focus();
+        }
+        function saveAskNoteInput(form) {
+            const q = form.querySelector('input').value.trim();
+            if (!addAskNote(q ? `${form.dataset.text}: ${q}` : form.dataset.text, form.dataset.who)) return;
+            const done = document.createElement('p');
+            done.className = 'mt-2 text-xs font-bold text-emerald-800 dark:text-emerald-200'; done.tabIndex = -1;
+            done.innerHTML = '<i class="fa-solid fa-check mr-1" aria-hidden="true"></i>물어볼 것에 담았어요';
+            form.replaceWith(done); done.focus();
         }
         function addAskNoteFromForm() {
             const t = document.getElementById('ask-note-text'), w = document.getElementById('ask-note-who');
@@ -415,7 +431,7 @@
                             </div>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300">처음 하는 일에서 생긴 질문을 모아 두었다가 한 번에 물어보세요. 업무 풀이·용어 창의 <b>물어볼 것에 담기</b>로도 넣을 수 있어요.</p>
-                        <form class="grid grid-cols-1 sm:grid-cols-[1fr_12rem_auto] gap-2" onsubmit="event.preventDefault(); addAskNoteFromForm()">
+                        <form class="grid grid-cols-1 sm:grid-cols-[1fr_12rem_auto] gap-2" data-on-submit="event.preventDefault(); addAskNoteFromForm()">
                             <label class="sr-only" for="ask-note-text">물어볼 내용</label><input id="ask-note-text" maxlength="200" placeholder="예: 현장체험학습 보고서는 언제까지 내나요?" class="${f}">
                             <label class="sr-only" for="ask-note-who">누구에게</label><input id="ask-note-who" maxlength="40" list="ask-note-who-list" placeholder="누구에게 (선택)" class="${f}">
                             <datalist id="ask-note-who-list">${whoOptions.map(w => `<option value="${escapeHTML(w)}"></option>`).join('')}</datalist>
@@ -466,7 +482,7 @@
                         </div>
                         <div class="p-5 rounded-3xl bg-white/10">
                             <label for="present-memo-input" class="block text-sm font-bold text-amber-300 mb-2"><i class="fa-solid fa-chalkboard mr-1" aria-hidden="true"></i>오늘의 안내 (눌러서 고치기)</label>
-                            <textarea id="present-memo-input" oninput="saveSetting('presentNote', this.value)" rows="7" class="w-full p-4 rounded-2xl bg-white/10 border-2 border-white/20 text-white font-extrabold leading-relaxed outline-none focus:border-amber-300 resize-none" style="font-size:min(4.4vw,3.6vh)">${escapeHTML(note)}</textarea>
+                            <textarea id="present-memo-input" data-on-input="saveSetting('presentNote', this.value)" rows="7" class="w-full p-4 rounded-2xl bg-white/10 border-2 border-white/20 text-white font-extrabold leading-relaxed outline-none focus:border-amber-300 resize-none" style="font-size:min(4.4vw,3.6vh)">${escapeHTML(note)}</textarea>
                         </div>
                     </div>
                 </div>`;

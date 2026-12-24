@@ -1,4 +1,4 @@
-// 교직백서 1000 — 앱 동작 코드 2/6: 홈·온보딩·첫 화면
+// 교직백서 1000 — 앱 동작 코드 2/7: 홈·온보딩·첫 화면
 // 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         // ----------------------------------------------------
         let globalTimerInterval = null; let timerSeconds = 300; let currentDocTemplate = null; let randomLeaveInterval = null; let pickRandomInterval = null;
@@ -123,7 +123,7 @@
             },
             renderError(error) {
                 const viewContainer = document.getElementById('app-view');
-                if (viewContainer) viewContainer.innerHTML = `<div class="flex flex-col items-center justify-center h-full py-20 text-center animate-fade-in"><div class="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-900/40 text-rose-500 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div><h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">화면 로딩 오류</h2><p class="text-sm text-slate-500 mb-6 font-mono">${escapeHTML(error && error.message)}</p><button onclick="window.location.hash=''; window.location.reload();" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm shadow">다시 시도</button></div>`;
+                if (viewContainer) viewContainer.innerHTML = `<div class="flex flex-col items-center justify-center h-full py-20 text-center animate-fade-in"><div class="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-900/40 text-rose-500 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div><h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">화면 로딩 오류</h2><p class="text-sm text-slate-500 mb-6 font-mono">${escapeHTML(error && error.message)}</p><button data-on-click="reloadToHome()" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm shadow">다시 시도</button></div>`;
             }
         };
 
@@ -194,7 +194,7 @@
             return `
                     <section id="home-backup-nudge" class="mt-5 p-4 rounded-2xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 flex flex-wrap items-center justify-between gap-3" aria-label="백업 알림">
                         <p class="text-sm font-bold text-amber-900 dark:text-amber-100"><i class="fa-solid fa-shield-halved mr-1" aria-hidden="true"></i>${since === Infinity ? '아직 백업한 적이 없어요.' : `백업한 지 ${since}일 지났어요.`} <span class="font-semibold">기록은 이 기기에만 있어요.</span></p>
-                        <div class="flex gap-2"><button type="button" data-nav="mybox" data-nav-param="backup" class="min-h-[40px] px-4 rounded-xl bg-amber-800 text-white text-xs font-bold">백업하러 가기</button><button type="button" onclick="saveSetting('backupNudgeAt', ymd(new Date())); renderHome(document.getElementById('app-view'))" class="min-h-[40px] px-3 rounded-xl text-xs font-bold text-amber-900 dark:text-amber-100 underline">다음에</button></div>
+                        <div class="flex gap-2"><button type="button" data-nav="mybox" data-nav-param="backup" class="min-h-[40px] px-4 rounded-xl bg-amber-800 text-white text-xs font-bold">백업하러 가기</button><button type="button" data-on-click="dismissBackupNudge()" class="min-h-[40px] px-3 rounded-xl text-xs font-bold text-amber-900 dark:text-amber-100 underline">다음에</button></div>
                     </section>`;
         }
         // 신규 교사가 교무실에서 자주 듣는 줄임말 → 누르면 바로 풀이(용어 창)
@@ -220,11 +220,11 @@
                         <div class="flex items-center gap-3"><div class="flex-1 h-2 rounded-full bg-white dark:bg-slate-900 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-label="30일 코스 진행"><div class="h-full bg-blue-600" style="width:${pct}%"></div></div><span class="text-sm font-bold text-slate-700 dark:text-slate-200">${doneN}/${total}</span></div>
                         ${plan.dayNo < 1 ? `<p class="text-sm font-bold text-slate-800 dark:text-slate-100">첫 출근까지 ${1 - plan.dayNo}일 남았어요. 미리 보고 싶으면 시작 코스를 열어 보세요.</p>`
                         : plan.finished ? '<p class="text-sm font-bold text-slate-800 dark:text-slate-100">🎉 30일 코스를 모두 마쳤어요!</p>'
-                        : today ? `<button type="button" onclick="openNewbieItem(${today.idx})" class="w-full min-h-[52px] text-left px-4 py-3 rounded-xl bg-white dark:bg-slate-800 border-2 border-blue-500 flex items-center gap-3"><span class="text-xs font-bold text-blue-700 dark:text-blue-300 shrink-0">${plan.dayNo}일째 · 오늘 할 것</span><span class="min-w-0 flex-1"><b class="block text-base text-slate-900 dark:text-white">${escapeHTML(today.info.title)}</b><span class="block text-xs text-slate-600 dark:text-slate-300">${escapeHTML(today.why || '')}</span></span><span aria-hidden="true">→</span></button>`
+                        : today ? `<button type="button" data-on-click="openNewbieItem(${today.idx})" class="w-full min-h-[52px] text-left px-4 py-3 rounded-xl bg-white dark:bg-slate-800 border-2 border-blue-500 flex items-center gap-3"><span class="text-xs font-bold text-blue-700 dark:text-blue-300 shrink-0">${plan.dayNo}일째 · 오늘 할 것</span><span class="min-w-0 flex-1"><b class="block text-base text-slate-900 dark:text-white">${escapeHTML(today.info.title)}</b><span class="block text-xs text-slate-600 dark:text-slate-300">${escapeHTML(today.why || '')}</span></span><span aria-hidden="true">→</span></button>`
                         : `<p class="text-sm text-slate-700 dark:text-slate-200">오늘 할 것은 다 했어요.${plan.next ? ` 다음: <b>${escapeHTML(plan.next.info.title)}</b> (${plan.next.day}일째)` : ''}</p>`}`;
             return `
                     <section id="home-newbie" class="mt-5 p-4 rounded-2xl border border-blue-200 dark:border-slate-600 bg-blue-50/70 dark:bg-slate-800 space-y-3" aria-label="신규 교사 안내">
-                        <div class="flex items-start justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900 dark:text-white">🌱 신규 선생님 첫 30일</h3><button type="button" onclick="saveSetting('newbieCardOff', '1'); saveSetting('onboarded', '1'); renderHome(document.getElementById('app-view'))" class="min-h-[40px] -mt-2 px-1 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">그만 보기</button></div>
+                        <div class="flex items-start justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900 dark:text-white">🌱 신규 선생님 첫 30일</h3><button type="button" data-on-click="saveSetting('newbieCardOff', '1'); saveSetting('onboarded', '1'); router.render()" class="min-h-[40px] -mt-2 px-1 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">그만 보기</button></div>
                         ${body}
                         <div class="flex flex-wrap gap-2"><button type="button" data-nav="start" data-nav-param="newbie" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">전체 코스 보기</button>${getSettings().schoolName ? '' : '<button type="button" data-act="openSetupWizard" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">우리 반 정보 넣기</button>'}</div>
                         <div><p class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1.5">교무실에서 자주 듣는 줄임말 <span class="font-normal text-xs text-slate-600 dark:text-slate-300">누르면 바로 풀이</span></p>${abbrChipsHTML()}</div>
@@ -244,9 +244,9 @@
                             <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">② 이번 주 할 일 체크</b>이 달 업무와 마감이 홈에 모여요.</li>
                             <li class="p-3 rounded-xl bg-white dark:bg-slate-800"><b class="block text-slate-900 dark:text-white mb-0.5">③ 시작 코스 따라가기</b>${course ? `'${escapeHTML(course.label)}' 코스를 골라 두었어요.` : '역할별 코스를 순서대로 열어 보세요.'}</li>
                         </ol>
-                        <div class="flex flex-wrap gap-2"><button type="button" onclick="router.navigate('start', '${role.id}')" class="min-h-[40px] px-4 rounded-xl bg-blue-700 text-white text-xs font-bold">시작 코스 열기</button><button type="button" data-act="openSetupWizard" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold">우리 반 정보 넣기</button></div>` : `
+                        <div class="flex flex-wrap gap-2"><button type="button" data-on-click="router.navigate('start', '${role.id}')" class="min-h-[40px] px-4 rounded-xl bg-blue-700 text-white text-xs font-bold">시작 코스 열기</button><button type="button" data-act="openSetupWizard" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold">우리 반 정보 넣기</button></div>` : `
                         <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-900 dark:text-white">처음 오셨나요? 지금 상황을 골라 주세요</h3><button type="button" data-act="dismissOnboard" class="min-h-[40px] -mt-2 px-1 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">괜찮아요</button></div>
-                        <div class="flex flex-wrap gap-2">${ONBOARD_ROLES.map(r => `<button type="button" onclick="chooseOnboardRole('${r.id}')" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-sm font-bold text-blue-800 dark:text-blue-200">${r.label}</button>`).join('')}</div>
+                        <div class="flex flex-wrap gap-2">${ONBOARD_ROLES.map(r => `<button type="button" data-on-click="chooseOnboardRole('${r.id}')" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-sm font-bold text-blue-800 dark:text-blue-200">${r.label}</button>`).join('')}</div>
                         <p class="text-[11px] text-slate-600 dark:text-slate-300">고르면 홈 도구와 시작 코스를 맞춰 드려요. 나중에 역할별 시작 코스에서 바꿀 수 있어요.</p>`}
                     </section>`;
         }
@@ -271,6 +271,8 @@
             button.querySelector('[data-situation-progress]').textContent = `${active.pr.done}/${active.pr.total}`;
         }
 
+        function reloadToHome() { window.location.hash = ''; window.location.reload(); }
+        function dismissBackupNudge() { saveSetting('backupNudgeAt', ymd(new Date())); router.render(); }
         function renderHome(container) {
             const month = new Date().getMonth() + 1;
             const monthlyTasks = YEAR_TASKS[month] || [];
@@ -344,7 +346,7 @@ ${weeklyAgendaHTML()}
                             <h2>필요한 근거는 빠르게,<br><em>오늘 할 일은 분명하게</em></h2>
                         </div>
                         <div class="editorial-home-find">
-                            <form class="editorial-search" onsubmit="event.preventDefault(); triggerHomeSearch()">
+                            <form class="editorial-search" data-on-submit="event.preventDefault(); triggerHomeSearch()">
                                 <label for="home-search-input" class="sr-only">교직 업무 검색</label>
                                 <input type="search" id="home-search-input" enterkeyhint="search" placeholder="예: 학생이 다쳤어요" autocomplete="off">
                                 <button type="submit">검색</button>
@@ -398,7 +400,7 @@ ${weeklyAgendaHTML()}
                         ${dockItems.length ? `
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                             ${dockItems.map((item, idx) => `
-                                <button type="button" onclick="${item.action}" class="${idx === 4 ? 'col-span-2 sm:col-span-1 ' : ''}p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-blue-50/70 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 text-left transition group">
+                                <button type="button" data-on-click="${item.action}" class="${idx === 4 ? 'col-span-2 sm:col-span-1 ' : ''}p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-blue-50/70 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 text-left transition group">
                                     <div class="text-base mb-1.5"><i class="fa-solid ${item.icon}"></i></div>
                                     <strong class="block text-xs font-extrabold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate">${escapeHTML(item.title)}</strong>
                                     <small class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${escapeHTML(item.sub)}</small>
@@ -416,13 +418,13 @@ ${weeklyAgendaHTML()}
                                 <span>${escapeHTML(feature?.summary || '기존 가이드에서 처리 단계와 확인할 사항을 살펴보세요.')} &nbsp; 읽어보기 →</span>
                             </button>
                             <div class="editorial-shortcuts">
-                                ${shortcuts.map(([route, title, desc]) => `<button type="button" class="editorial-shortcut" onclick="router.navigate('${route}')"><strong>${title}</strong><small>${desc}</small></button>`).join('')}
+                                ${shortcuts.map(([route, title, desc]) => `<button type="button" class="editorial-shortcut" data-on-click="router.navigate('${route}')"><strong>${title}</strong><small>${desc}</small></button>`).join('')}
                             </div>
                         </section>
                         ${agendaFirst ? '' : agendaSection}
                     </div>
                     ${recentChangesHomeHTML()}
-                    <div class="editorial-recent"><span>자주 찾는 주제</span>${['관외 전보', '학교폭력', '품의', '안전사고', '출석인정결석', '생기부'].map(kw => `<button type="button" data-kw="${escapeHTML(kw)}" onclick="router.navigate('search', this.dataset.kw)">${escapeHTML(kw)}</button>`).join('')}</div>
+                    <div class="editorial-recent"><span>자주 찾는 주제</span>${['관외 전보', '학교폭력', '품의', '안전사고', '출석인정결석', '생기부'].map(kw => `<button type="button" data-kw="${escapeHTML(kw)}" data-on-click="router.navigate('search', this.dataset.kw)">${escapeHTML(kw)}</button>`).join('')}</div>
                 </div>
             ` + FOOTER_HTML;
             updateHomeSituationResume();
@@ -462,7 +464,7 @@ ${weeklyAgendaHTML()}
             const checkedState = getChecklist(month);
             container.innerHTML = tasks.slice(0, 4).map((task, idx) => `
                 <li><label class="flex items-center gap-3 min-h-[44px] text-base cursor-pointer text-slate-800 dark:text-slate-200">
-                    <input type="checkbox" ${checkedState[idx] ? 'checked' : ''} onchange="toggleHomeChecklist(${month}, ${idx})" class="w-5 h-5 shrink-0 rounded accent-blue-700 cursor-pointer">
+                    <input type="checkbox" ${checkedState[idx] ? 'checked' : ''} data-on-change="toggleHomeChecklist(${month}, ${idx})" class="w-5 h-5 shrink-0 rounded accent-blue-700 cursor-pointer">
                     <span class="truncate ${checkedState[idx] ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${escapeHTML(task.title)}</span>
                 </label></li>
             `).join('');

@@ -1,4 +1,4 @@
-// 교직백서 1000 — 앱 동작 코드 6/6: 빠른 이동·공용 창·의견 보내기·시작(boot)
+// 교직백서 1000 — 앱 동작 코드 6/7: 빠른 이동·공용 창·의견 보내기·시작(boot)
 // 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         // ====================================================
         // 2. 앱 설치(PWA) · 오프라인
@@ -204,7 +204,7 @@
                         <button type="button" data-act="closeSetupWizard" class="shrink-0 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <div class="flex flex-wrap gap-2" role="tablist" aria-label="의견 종류">
-                        ${Object.entries(FEEDBACK_KINDS).map(([key, v]) => `<button type="button" role="tab" aria-selected="${key === feedbackCtx.kind}" onclick="openFeedback('${key}', document.getElementById('fb-subject')?.value || '', feedbackCtx.ref)" class="px-3 py-2 rounded-xl text-xs font-bold ${key === feedbackCtx.kind ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${v.title}</button>`).join('')}
+                        ${Object.entries(FEEDBACK_KINDS).map(([key, v]) => `<button type="button" role="tab" aria-selected="${key === feedbackCtx.kind}" data-on-click="switchFeedbackType('${key}')" class="px-3 py-2 rounded-xl text-xs font-bold ${key === feedbackCtx.kind ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${v.title}</button>`).join('')}
                     </div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">${feedbackCtx.kind === 'error' ? '어느 항목인가요?' : '어떤 용어·상황인가요?'}<input id="fb-subject" type="text" maxlength="80" value="${escapeHTML(feedbackCtx.subject)}" placeholder="${feedbackCtx.kind === 'error' ? '예: 관외 전보' : '예: 교원능력개발평가'}" class="${field}"></label>
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">종류<select id="fb-reason" class="${field}">${k.reasons.map(r => `<option>${r}</option>`).join('')}</select></label>
@@ -321,7 +321,7 @@
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <div class="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
-                        ${SOS_CASES.map((sc, i) => `<button type="button" onclick="openSosModal(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${i === currentSosIdx ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${escapeHTML(sc.badge)}</button>`).join('')}
+                        ${SOS_CASES.map((sc, i) => `<button type="button" data-on-click="openSosModal(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${i === currentSosIdx ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${escapeHTML(sc.badge)}</button>`).join('')}
                     </div>
                     <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-slate-900 border border-rose-200 dark:border-slate-700 space-y-3">
                         <div>
@@ -339,14 +339,14 @@
                         <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-rose-200/70 dark:border-slate-700 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-phone-volume text-rose-500 mr-1"></i>학부모 · 관리자 첫 연락 대본</span>
-                                <button type="button" onclick="copyText(SOS_CASES[${currentSosIdx}].script, '긴급 연락 대본을 복사했습니다.')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">대본 복사</button>
+                                <button type="button" data-on-click="copySosScript(${currentSosIdx})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">대본 복사</button>
                             </div>
                             <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHTML(cur.script)}</p>
                         </div>
                         <div class="flex flex-wrap gap-2 pt-1">
-                            <button type="button" onclick="closeSetupWizard(); router.navigate('situations', '${escapeHTML(cur.situationId)}')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">상세 상황 가이드 →</button>
-                            <button type="button" onclick="closeSetupWizard(); router.navigate('tools-doc', '${escapeHTML(cur.docId)}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">관련 안내문·양식 열기 →</button>
-                            <button type="button" onclick="closeSetupWizard(); openDetail(${cur.termId})" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">관련 법령·용어 상세 →</button>
+                            <button type="button" data-on-click="closeSetupWizard(); router.navigate('situations', '${escapeHTML(cur.situationId)}')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">상세 상황 가이드 →</button>
+                            <button type="button" data-on-click="closeSetupWizard(); router.navigate('tools-doc', '${escapeHTML(cur.docId)}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">관련 안내문·양식 열기 →</button>
+                            <button type="button" data-on-click="closeSetupWizard(); openDetail(${cur.termId})" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">관련 법령·용어 상세 →</button>
                         </div>
                     </div>
                 </div>`;
@@ -380,10 +380,10 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">초·중등교육법 시행령에 따라 각 학년 과정의 <b>수업일수의 3분의 2 이상</b> 출석해야 수료·졸업이 인정됩니다(소수점 올림).</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <label class="text-xs font-bold text-slate-700 dark:text-slate-200">우리 학교 연간 수업일수 (일)
-                                    <input id="calc-att-total" type="number" min="1" max="365" value="190" oninput="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                    <input id="calc-att-total" type="number" min="1" max="365" value="190" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
                                 </label>
                                 <label class="text-xs font-bold text-slate-700 dark:text-slate-200">현재까지 누적 결석일수 (일)
-                                    <input id="calc-att-absent" type="number" min="0" max="365" value="0" oninput="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                    <input id="calc-att-absent" type="number" min="0" max="365" value="0" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
                                 </label>
                             </div>
                             <div id="calc-modal-result" class="p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1"></div>
@@ -393,13 +393,13 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">연간 일반병가(지각·조퇴·외출 누계 포함, 8시간=1일)가 <b>6일(48시간)을 초과</b>하면 의료법상 진단서 첨부가 필수입니다.</p>
                             <div class="grid grid-cols-3 gap-2.5">
                                 <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사용한 일수
-                                    <input id="calc-sick-d" type="number" min="0" max="60" value="4" oninput="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                    <input id="calc-sick-d" type="number" min="0" max="60" value="4" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
                                 </label>
                                 <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사용한 시간
-                                    <input id="calc-sick-h" type="number" min="0" max="200" value="5" oninput="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                    <input id="calc-sick-h" type="number" min="0" max="200" value="5" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
                                 </label>
                                 <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사용한 분
-                                    <input id="calc-sick-m" type="number" min="0" max="59" value="30" oninput="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                    <input id="calc-sick-m" type="number" min="0" max="59" value="30" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
                                 </label>
                             </div>
                             <div id="calc-modal-result" class="p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1"></div>
@@ -409,10 +409,10 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">시작일과 종료일 사이의 <b>주말(토·일)을 제외한 평일 일수</b>를 계산합니다(법정공휴일·재량휴업일은 별도 제외).</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <label class="text-xs font-bold text-slate-700 dark:text-slate-200">시작일
-                                    <input id="calc-trip-start" type="date" value="${todayStr}" onchange="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                    <input id="calc-trip-start" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
                                 </label>
                                 <label class="text-xs font-bold text-slate-700 dark:text-slate-200">종료일
-                                    <input id="calc-trip-end" type="date" value="${todayStr}" onchange="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                    <input id="calc-trip-end" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
                                 </label>
                             </div>
                             <div id="calc-modal-result" class="p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1"></div>
@@ -488,18 +488,18 @@
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
                             <p class="text-xs text-slate-600 dark:text-slate-300">종류와 날짜를 넣으면 겹치는 수업(내 시간표), 진단서 필요 여부, 나이스 입력 순서, 교감 선생님께 보낼 메시지를 만들어요. 입력 내용은 저장하지 않아요.</p>
                             <div class="grid grid-cols-2 gap-2.5">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">종류<select id="duty-type" onchange="refreshCalcModalResult()" class="${f}"><option value="leave">연가</option><option value="sick">병가</option><option value="trip">출장</option></select></label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">날짜<input id="duty-date" type="date" value="${todayStr}" onchange="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">종류<select id="duty-type" data-on-change="refreshCalcModalResult()" class="${f}"><option value="leave">연가</option><option value="sick">병가</option><option value="trip">출장</option></select></label>
+                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">날짜<input id="duty-date" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="${f}"></label>
                             </div>
-                            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200"><input id="duty-allday" type="checkbox" checked onchange="refreshCalcModalResult()" class="w-4 h-4"> 하루 종일</label>
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200"><input id="duty-allday" type="checkbox" checked data-on-change="refreshCalcModalResult()" class="w-4 h-4"> 하루 종일</label>
                             <div id="duty-times" class="grid grid-cols-2 gap-2.5 hidden">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">시작<input id="duty-start" type="time" value="13:00" onchange="refreshCalcModalResult()" class="${f}"></label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">끝<input id="duty-end" type="time" value="16:40" onchange="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">시작<input id="duty-start" type="time" value="13:00" data-on-change="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">끝<input id="duty-end" type="time" value="16:40" data-on-change="refreshCalcModalResult()" class="${f}"></label>
                             </div>
-                            <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사유 (선택, 짧게)<input id="duty-reason" type="text" maxlength="30" placeholder="예: 병원 진료, 가족 행사" oninput="refreshCalcModalResult()" class="${f}"></label>
+                            <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사유 (선택, 짧게)<input id="duty-reason" type="text" maxlength="30" placeholder="예: 병원 진료, 가족 행사" data-on-input="refreshCalcModalResult()" class="${f}"></label>
                             <div id="duty-sick" class="grid grid-cols-2 gap-2.5 hidden">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">올해 쓴 병가 (일)<input id="duty-sick-d" type="number" min="0" max="60" value="0" oninput="refreshCalcModalResult()" class="${f}"></label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">+ 시간<input id="duty-sick-h" type="number" min="0" max="200" value="0" oninput="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">올해 쓴 병가 (일)<input id="duty-sick-d" type="number" min="0" max="60" value="0" data-on-input="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">+ 시간<input id="duty-sick-h" type="number" min="0" max="200" value="0" data-on-input="refreshCalcModalResult()" class="${f}"></label>
                             </div>
                             <div id="calc-modal-result" class="p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-2"></div>
                         </div>`;
@@ -520,7 +520,7 @@
                         <div class="flex items-center justify-between gap-2 mb-1"><span class="font-bold text-slate-500 dark:text-slate-400">교감 선생님께 보낼 메시지</span><button type="button" id="duty-copy" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">복사</button></div>
                         <p class="text-slate-800 dark:text-slate-100">${escapeHTML(r.message)}</p>
                     </div>
-                    <button type="button" data-id="${r.term}" onclick="closeSetupWizard(); openDetail(Number(this.dataset.id))" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">'${escapeHTML(DUTY_TYPES[type]?.name || '연가')}' 규정 자세히 보기 →</button>`;
+                    <button type="button" data-id="${r.term}" data-on-click="closeSetupWizard(); openDetail(Number(this.dataset.id))" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">'${escapeHTML(DUTY_TYPES[type]?.name || '연가')}' 규정 자세히 보기 →</button>`;
             document.getElementById('duty-copy').onclick = () => copyText(r.message, '메시지를 복사했어요. 메신저에 붙여 넣으세요.');
         }
         function openGuideModal() {
@@ -752,6 +752,10 @@
             const m = document.getElementById('command-palette-modal');
             if (m) m.classList.add('hidden');
         }
+        function filterCommandPalette(value) { cmdPaletteIdx = 0; renderCommandPaletteList(value); }
+        function setCommandPaletteIndex(i) { cmdPaletteIdx = i; }
+        function switchFeedbackType(type) { openFeedback(type, document.getElementById('fb-subject')?.value || '', feedbackCtx.ref); }
+        function copySosScript(i) { copyText(SOS_CASES[i].script, '긴급 연락 대본을 복사했습니다.'); }
         function renderCommandPaletteList(q) {
             const box = document.getElementById('command-palette-list');
             if (!box) return;
@@ -762,7 +766,7 @@
                 return;
             }
             box.innerHTML = cmdPaletteItems.map((it, idx) => `
-                <button type="button" data-cmd-active="${idx === cmdPaletteIdx}" onclick="runCommandPaletteItem(${idx})" onmouseenter="cmdPaletteIdx=${idx}" class="w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors ${idx === cmdPaletteIdx ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-900 dark:text-white' : 'hover:bg-slate-50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200'}">
+                <button type="button" data-cmd-active="${idx === cmdPaletteIdx}" data-on-click="runCommandPaletteItem(${idx})" data-on-mouseenter="setCommandPaletteIndex(${idx})" class="w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors ${idx === cmdPaletteIdx ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-900 dark:text-white' : 'hover:bg-slate-50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200'}">
                     <div class="flex items-center gap-3 min-w-0">
                         <i class="fa-solid ${it.icon} ${it.color} w-5 text-center shrink-0"></i>
                         <div class="min-w-0">

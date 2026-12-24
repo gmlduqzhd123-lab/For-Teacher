@@ -1,24 +1,92 @@
-// 교직백서 1000 — 앱 동작 코드 1/6: 공용 함수·저장소·데이터 불러오기·라우터
-// 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
+// 교직백서 1000 — 앱 동작 코드 1/7: 공용 함수·저장소·데이터 불러오기·라우터
+// 고전 스크립트 7개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         function escapeHTML(str) { return String(str ?? '').replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
-        // 버튼 동작 연결 (인라인 onclick 대신): data-act="함수이름" [data-arg="문자열" | data-arg-num="숫자" | data-arg-key="데이터키"],
-        // data-nav="화면" [data-nav-param="값" | data-nav-key="데이터키"]. 바깥 요소까지 차례로 실행해 예전 onclick과 같은 순서·범위를 유지
-        document.addEventListener('click', e => {
-            for (let el = e.target instanceof Element ? e.target : null; el && el !== document.documentElement; el = el.parentElement) {
-                const d = el.dataset; if (!d) continue;
-                if (d.nav !== undefined || d.navKey !== undefined) {
-                    const view = d.nav !== undefined ? d.nav : d[d.navKey];
-                    if (d.nav !== undefined) router.navigate(view, d.navParam !== undefined ? d.navParam : null); else router.navigate(view);
-                } else if (d.act) {
-                    const fn = window[d.act];
-                    if (typeof fn !== 'function') { console.warn('[교직백서] 없는 동작:', d.act); continue; }
-                    if (d.arg !== undefined) fn.call(el, d.arg);
-                    else if (d.argNum !== undefined) fn.call(el, Number(d.argNum));
-                    else if (d.argKey !== undefined) fn.call(el, d[d.argKey]);
-                    else fn.call(el);
-                }
+        // 화면 동작 문장: data-on-click="closeModal(false); router.navigate('year')"처럼 '함수 호출만' 적을 수 있는 작은 문법.
+        // 브라우저가 코드를 실행하는 onclick과 달리 아래 규칙에 맞는 것만 읽으므로, 보안 정책에서 인라인 코드를 막을 수 있음.
+        // 인자로 쓸 수 있는 것: '글자' 숫자 true false null event this this.value(.trim()) this.checked this.open this.dataset.이름 Number(this.…)
+        // 조건·대입·계산이 필요하면 함수를 하나 만들어 그 이름을 적음
+        const UI_ARG = /^(?:'((?:[^'\\]|\\.)*)'|(-?\d+(?:\.\d+)?)|(true|false|null)|(event)|(Number\()?this(?:\.(value|checked|open)(\.trim\(\))?|\.dataset\.(\w+))?(\))?)$/;
+        const uiCallCache = new Map();
+        function parseUiCalls(code) {
+            if (uiCallCache.has(code)) return uiCallCache.get(code);
+            const calls = []; let ok = true, rest = code.trim();
+            while (rest && ok) {
+                const m = rest.match(/^([A-Za-z_]\w*(?:\.\w+)?)\(((?:'(?:[^'\\]|\\.)*'|Number\([\w.]*\)|\.trim\(\)|[^'()])*)\)\s*(?:;\s*|$)/);
+                if (!m) { ok = false; break; }
+                const args = m[2].trim() ? (m[2].match(/'(?:[^'\\]|\\.)*'|[^,']+/g) || []).map(a => a.trim()).filter(Boolean).map(a => a.match(UI_ARG)) : [];
+                if (args.some(a => !a || !!a[5] !== !!a[9])) { ok = false; break; }
+                calls.push({ name: m[1], args });
+                rest = rest.slice(m[0].length);
             }
-        });
+            const out = ok && calls.length ? calls : null;
+            uiCallCache.set(code, out);
+            return out;
+        }
+        // 동작 문장에서 쓸 수 있는 앱 객체. 그 밖의 이름은 앱에서 선언한 함수만 (eval·fetch 같은 브라우저 기본 함수는 거절)
+        const uiObject = name => ({ router: () => router, Storage: () => Storage, Vault: () => Vault, Usage: () => Usage, pickedNames: () => pickedNames }[name] || (() => null))();
+        function uiFunction(name) {
+            const [obj, method] = name.split('.');
+            if (method) { const o = uiObject(obj), own = o && o[method]; return typeof own === 'function' ? own.bind(o) : null; }
+            const fn = window[obj];
+            return typeof fn === 'function' && !/\{\s*\[native code\]\s*\}$/.test(Function.prototype.toString.call(fn)) ? fn : null;
+        }
+        function uiArg(a, el, event) {
+            if (a[1] !== undefined) return a[1].replace(/\\(.)/g, '$1');
+            if (a[2] !== undefined) return Number(a[2]);
+            if (a[3]) return { true: true, false: false, null: null }[a[3]];
+            if (a[4]) return event;
+            let v = a[6] ? el[a[6]] : a[8] ? el.dataset[a[8]] : el;
+            if (a[7]) v = v.trim();
+            return a[5] ? Number(v) : v;
+        }
+        function runUiCalls(code, el, event) {
+            if (!code) return;
+            const calls = parseUiCalls(code);
+            if (!calls) { console.warn('[교직백서] 읽을 수 없는 동작:', code); return; }
+            for (const { name, args } of calls) {
+                if (name === 'event.preventDefault') { event.preventDefault(); continue; }
+                if (name === 'event.stopPropagation') { event.stopPropagation(); continue; }
+                const fn = uiFunction(name);
+                if (!fn) { console.warn('[교직백서] 없는 동작:', name); return; }
+                fn.apply(el, args.map(a => uiArg(a, el, event)));
+            }
+        }
+        // 버튼 동작 연결: data-on-이벤트="함수 호출"
+        //   짧은 표기: data-act="함수이름" [data-arg="문자열" | data-arg-num="숫자" | data-arg-key="데이터키"], data-nav="화면" [data-nav-param="값" | data-nav-key="데이터키"]
+        // 누른 요소부터 바깥 요소까지 차례로 실행 (event.stopPropagation()을 부르면 거기서 멈춤)
+        function runShortAction(el) {
+            const d = el.dataset;
+            if (d.nav !== undefined || d.navKey !== undefined) {
+                if (d.nav !== undefined) router.navigate(d.nav, d.navParam !== undefined ? d.navParam : null); else router.navigate(d[d.navKey]);
+            } else if (d.act) {
+                const fn = uiFunction(d.act);
+                if (!fn) { console.warn('[교직백서] 없는 동작:', d.act); return; }
+                if (d.arg !== undefined) fn.call(el, d.arg);
+                else if (d.argNum !== undefined) fn.call(el, Number(d.argNum));
+                else if (d.argKey !== undefined) fn.call(el, d[d.argKey]);
+                else fn.call(el);
+            }
+        }
+        ['click', 'change', 'input', 'submit', 'keydown', 'mousedown', 'compositionend'].forEach(type => document.addEventListener(type, e => {
+            const attr = `data-on-${type}`;
+            for (const el of e.composedPath()) { // 화면이 다시 그려져도 처음 눌린 경로를 끝까지 따라감
+                if (!(el instanceof Element)) continue;
+                if (el.hasAttribute(attr)) runUiCalls(el.getAttribute(attr), el, e);
+                if (type === 'click') runShortAction(el);
+                if (e.cancelBubble) break;
+            }
+        }));
+        // 바깥으로 퍼지지 않는 이벤트는 해당 요소에서만
+        ['toggle', 'mouseenter'].forEach(type => document.addEventListener(type, e => {
+            if (e.target instanceof Element && e.target.hasAttribute(`data-on-${type}`)) runUiCalls(e.target.getAttribute(`data-on-${type}`), e.target, e);
+        }, true));
+        function closeOnBackdrop(event, el, closer) { if (event.target === el) window[closer](); }
+        function closeModalIfOpen() { if (isModalOpen()) closeModal(); }
+        function focusEl(selector) { document.querySelector(selector)?.focus(); }
+        function removeParent(el) { el.parentElement?.remove(); }
+        function reloadPage() { location.reload(); }
+        function copyFieldValue(id, message) { copyText(document.getElementById(id)?.value || '', message); }
+        function retryPersist() { persistAsked = false; requestPersistOnce(); }
         function debounce(func, wait) { let timeout; return function(...args) { clearTimeout(timeout); timeout = setTimeout(() => func.apply(this, args), wait); }; }
         function hashCode(str) { let hash = 0; for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; } return hash; }
         // 편향 없는 셔플 (Fisher-Yates)
@@ -42,7 +110,7 @@
             const el = document.getElementById('persist-status'); if (!el) return;
             if (!navigator.storage?.persisted) { el.innerHTML = '이 브라우저는 오래 보관 요청을 지원하지 않아요. 백업을 자주 받아 두세요.'; return; }
             let ok = false; try { ok = await navigator.storage.persisted(); } catch (_) {}
-            el.innerHTML = ok ? '✅ 이 브라우저가 자료를 지우지 않고 보관하도록 허용했어요.' : `⚠️ 저장 공간이 부족하거나 오래 열지 않으면 브라우저가 자료를 정리할 수 있어요. 홈 화면에 앱으로 설치하면 더 안전해요. <button type="button" onclick="persistAsked = false; requestPersistOnce()" class="font-bold underline">오래 보관 요청</button>`;
+            el.innerHTML = ok ? '✅ 이 브라우저가 자료를 지우지 않고 보관하도록 허용했어요.' : `⚠️ 저장 공간이 부족하거나 오래 열지 않으면 브라우저가 자료를 정리할 수 있어요. 홈 화면에 앱으로 설치하면 더 안전해요. <button type="button" data-on-click="retryPersist()" class="font-bold underline">오래 보관 요청</button>`;
         }
         function saveBadgeHTML(keys) { return `<span class="save-badge" data-save-badge="${keys.join(',')}" aria-live="polite"></span>`; }
         function refreshSaveBadges() {
@@ -719,7 +787,7 @@
                     <span class="font-extrabold text-slate-900 dark:text-white">${escapeHTML(res.title)}</span>
                     <span class="${res.warn ? 'text-rose-600 dark:text-rose-400 font-extrabold' : 'text-indigo-700 dark:text-indigo-300 font-semibold'}">· ${escapeHTML(res.sub)}</span>
                 </div>
-                <button type="button" onclick="openCalcModal('${res.tab}')" class="shrink-0 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100">계산기 열기 →</button>
+                <button type="button" data-on-click="openCalcModal('${res.tab}')" class="shrink-0 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100">계산기 열기 →</button>
             </div>`;
         }
 
@@ -996,7 +1064,7 @@
         };
         function officeGuideHTML(query, withHome = true) {
             const office = currentOffice();
-            if (!office) return `<p class="text-[11px] text-slate-500 dark:text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>교육청마다 세부 기준이 달라요. <button type="button" onclick="if (isModalOpen()) closeModal(); router.navigate('mybox')" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">나의 교직함에서 소속 교육청</button>을 고르면 우리 교육청 자료를 바로 찾아 드려요.</p>`;
+            if (!office) return `<p class="text-[11px] text-slate-500 dark:text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>교육청마다 세부 기준이 달라요. <button type="button" data-on-click="closeModalIfOpen(); router.navigate('mybox')" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">나의 교직함에서 소속 교육청</button>을 고르면 우리 교육청 자료를 바로 찾아 드려요.</p>`;
             const host = new URL(office.url).hostname.replace(/^www\./, '');
             const search = `https://www.google.com/search?q=${encodeURIComponent(`site:${host} ${query}`)}`;
             return `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="font-bold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-location-dot mr-1 text-blue-600 dark:text-blue-400"></i>${escapeHTML(office.name)}</span><a href="${escapeHTML(search)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold hover:underline">'${escapeHTML(query)}' 찾기 ↗</a>${withHome ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold hover:underline">홈페이지 ↗</a>` : ''}</div>`;
@@ -1100,7 +1168,7 @@
                         <details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
                             <summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">검수 우선 ${q.length}개 (${done}개 완료) · 대조표 받기</summary>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어를 열어 확인일, 적용 범위와 대조한 근거를 볼 수 있어요. 수정이 필요한 내용은 &lsquo;틀린 내용 신고&rsquo;로 알려 주세요.</p>
-                            <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><span aria-hidden="true">${x.info.status === 'reviewed' ? '✅' : '📝'}</span><button type="button" data-id="${x.item.id}" onclick="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
+                            <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><span aria-hidden="true">${x.info.status === 'reviewed' ? '✅' : '📝'}</span><button type="button" data-id="${x.item.id}" data-on-click="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
                             <div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="exportReviewSheet" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-file-csv"></i> 대조표 엑셀(CSV)</button><button type="button" data-act="printReviewSheet" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 대조표 인쇄</button></div>
                         </details>`;
         }
