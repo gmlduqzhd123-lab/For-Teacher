@@ -1122,6 +1122,127 @@
       "kind": "교육청 자료",
       "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/10/09c7c40a-450d-4e2f-9403-da4afc617848.pdf",
       "schoolYear": 2027
+    },
+    {
+      "id": "guide-child-abuse-4",
+      "title": "아동학대 예방 및 대처요령 교육부문 가이드북 4판(충청북도교육청 게시, 2026. 3.)",
+      "kind": "교육청 자료",
+      "url": "https://www.cbe.go.kr/upload/dept-21/na/bbs_1661/2026/03/AC1D0C24-4393-F719-8DFF-64E35865C917.pdf"
+    },
+    {
+      "id": "law-teacher-abuse-report",
+      "title": "교원의 지위 향상 및 교육활동 보호를 위한 특별법 제6·17·21·22조",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법"
+    },
+    {
+      "id": "decree-teacher-opinion",
+      "title": "교원지위법 시행령 제11조(교육감의 의견 제출)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법시행령"
+    },
+    {
+      "id": "law-teacher-abuse-special",
+      "title": "아동학대처벌법 제2·11조의2·17조의3(교원 특례)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/아동학대범죄의처벌등에관한특례법"
+    },
+    {
+      "id": "law-teacher-mind",
+      "title": "교원의 지위 향상 및 교육활동 보호를 위한 특별법 제20·29·29조의2(심리상담·정신건강)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법"
+    },
+    {
+      "id": "rule-conduct-code",
+      "title": "공무원 행동강령 제13조의3(부당 행위 금지)·제19조(신고)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/공무원행동강령"
+    },
+    {
+      "id": "law-duty-disease",
+      "title": "공무원 재해보상법 제4조(공무상 재해의 인정기준)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/공무원재해보상법"
+    },
+    {
+      "id": "law-leave-kinds",
+      "title": "교육공무원법 제44조(휴직)·제45조(휴직기간)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/교육공무원법"
+    },
+    {
+      "id": "reg-parttime-teacher",
+      "title": "교육공무원 임용령 제19조의5(시간선택제 전환교사)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/교육공무원임용령"
+    },
+    {
+      "id": "reg-candidate-list",
+      "title": "교육공무원 임용령 제10·12조(임용후보자명부)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/교육공무원임용령"
+    },
+    {
+      "id": "gbe-teacher-service",
+      "title": "경상북도교육청 학교지원종합자료실 교원의 복무 관리",
+      "kind": "교육청 자료",
+      "url": "https://www.gbe.kr/edupia/cm/cntnts/cntntsView.do?mi=14804&cntntsId=7227"
+    },
+    {
+      "id": "reg-night-duty",
+      "title": "국가공무원 복무규정 제5조(당직 및 비상근무)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/국가공무원복무규정"
+    },
+    {
+      "id": "law-custody",
+      "title": "민법 제909조(친권자)·제837조의2(면접교섭권)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/민법"
+    },
+    {
+      "id": "law-student-info",
+      "title": "교육기본법 제23조의3(학생정보의 보호원칙)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/교육기본법"
+    },
+    {
+      "id": "goe-enrol-guide-2025",
+      "title": "경기도교육청 2025학년도 중등 학적 길라잡이(이혼 가정 전입 서류)",
+      "kind": "교육청 자료",
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2025/08/305e59ac-304c-4479-aa0f-9093deb6a6d1.pdf",
+      "schoolYear": 2025
+    },
+    {
+      "id": "law-closure",
+      "title": "초·중등교육법 제64조(휴업명령 및 휴교처분)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/초·중등교육법"
+    },
+    {
+      "id": "decree-closure",
+      "title": "초·중등교육법 시행령 제45조(수업일수)·제47조(휴업일)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/초·중등교육법시행령"
+    },
+    {
+      "id": "guide-disaster-drill",
+      "title": "교육부 학교현장 재난유형별 교육·훈련 매뉴얼(지진)",
+      "kind": "교육부 자료",
+      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030103/BBS_202106090307537210.pdf"
+    },
+    {
+      "id": "rule-record-award",
+      "title": "학교생활기록 작성 및 관리지침 제9조(수상경력)",
+      "kind": "교육부훈령",
+      "url": "https://www.law.go.kr/행정규칙/학교생활기록작성및관리지침"
+    },
+    {
+      "id": "law-student-council",
+      "title": "초·중등교육법 제17조(학생자치활동)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/초·중등교육법"
     }
   ],
   "items": {
@@ -1134,8 +1255,8 @@
       ],
       "recheckBy": "2027-03-28",
       "changedAt": "2026-12-24",
-      "changeType": "fix",
-      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:2": {
       "reviewStatus": "reviewed",
@@ -1153,7 +1274,10 @@
       "sourceIds": [
         "seoul-school-account"
       ],
-      "recheckBy": "2027-05-16"
+      "recheckBy": "2027-05-16",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:4": {
       "reviewStatus": "reviewed",
@@ -1238,8 +1362,8 @@
       ],
       "recheckBy": "2027-04-04",
       "changedAt": "2026-12-24",
-      "changeType": "fix",
-      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:12": {
       "reviewStatus": "reviewed",
@@ -1250,8 +1374,8 @@
       ],
       "recheckBy": "2027-04-11",
       "changedAt": "2026-12-24",
-      "changeType": "fix",
-      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:13": {
       "reviewStatus": "reviewed",
@@ -1263,8 +1387,8 @@
       ],
       "recheckBy": "2027-04-18",
       "changedAt": "2026-12-24",
-      "changeType": "fix",
-      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:14": {
       "reviewStatus": "reviewed",
@@ -1275,8 +1399,8 @@
       ],
       "recheckBy": "2027-03-21",
       "changedAt": "2026-12-24",
-      "changeType": "fix",
-      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:15": {
       "reviewStatus": "reviewed",
@@ -1335,8 +1459,8 @@
       ],
       "recheckBy": "2027-03-28",
       "changedAt": "2026-12-24",
-      "changeType": "fix",
-      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:21": {
       "reviewStatus": "reviewed",
@@ -1674,7 +1798,10 @@
       "sourceIds": [
         "review-contract"
       ],
-      "recheckBy": "2027-08-09"
+      "recheckBy": "2027-08-09",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:56": {
       "reviewStatus": "reviewed",
@@ -1776,7 +1903,10 @@
         "review-template",
         "review-document"
       ],
-      "recheckBy": "2027-09-13"
+      "recheckBy": "2027-09-13",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:66": {
       "reviewStatus": "reviewed",
@@ -1785,7 +1915,10 @@
       "sourceIds": [
         "review-template"
       ],
-      "recheckBy": "2027-08-15"
+      "recheckBy": "2027-08-15",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:67": {
       "reviewStatus": "reviewed",
@@ -1933,7 +2066,10 @@
         "rule-attendance",
         "decree-offsite"
       ],
-      "recheckBy": "2027-05-02"
+      "recheckBy": "2027-05-02",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:81": {
       "reviewStatus": "reviewed",
@@ -1942,7 +2078,10 @@
       "sourceIds": [
         "rule-attendance"
       ],
-      "recheckBy": "2027-05-31"
+      "recheckBy": "2027-05-31",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:82": {
       "reviewStatus": "reviewed",
@@ -1951,7 +2090,10 @@
       "sourceIds": [
         "rule-attendance"
       ],
-      "recheckBy": "2027-06-07"
+      "recheckBy": "2027-06-07",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:83": {
       "reviewStatus": "reviewed",
@@ -1961,7 +2103,10 @@
         "rule-attendance",
         "student-record-guide-2026"
       ],
-      "recheckBy": "2027-03-14"
+      "recheckBy": "2027-03-14",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:84": {
       "reviewStatus": "reviewed",
@@ -2136,7 +2281,10 @@
         "review-family-contact",
         "law-privacy"
       ],
-      "recheckBy": "2027-05-30"
+      "recheckBy": "2027-05-30",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:101": {
       "reviewStatus": "reviewed",
@@ -2146,7 +2294,10 @@
         "review-family-contact",
         "law-privacy"
       ],
-      "recheckBy": "2027-06-06"
+      "recheckBy": "2027-06-06",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:102": {
       "reviewStatus": "reviewed",
@@ -2156,7 +2307,10 @@
         "review-open-class",
         "law-privacy"
       ],
-      "recheckBy": "2027-06-13"
+      "recheckBy": "2027-06-13",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:103": {
       "reviewStatus": "reviewed",
@@ -2425,7 +2579,10 @@
       "sourceIds": [
         "review-fire-drill"
       ],
-      "recheckBy": "2027-06-21"
+      "recheckBy": "2027-06-21",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:129": {
       "reviewStatus": "reviewed",
@@ -2436,7 +2593,10 @@
         "law-school-health-air",
         "rule-attendance"
       ],
-      "recheckBy": "2027-06-28"
+      "recheckBy": "2027-06-28",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:130": {
       "reviewStatus": "reviewed",
@@ -2445,7 +2605,10 @@
       "sourceIds": [
         "review-weather-safety"
       ],
-      "recheckBy": "2027-07-18"
+      "recheckBy": "2027-07-18",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:131": {
       "reviewStatus": "reviewed",
@@ -2482,7 +2645,10 @@
         "review-meal-hygiene",
         "review-meal-gyeonggi"
       ],
-      "recheckBy": "2027-03-14"
+      "recheckBy": "2027-03-14",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:134": {
       "reviewStatus": "reviewed",
@@ -2493,7 +2659,10 @@
         "law-meal-rule",
         "review-meal-gyeonggi"
       ],
-      "recheckBy": "2027-03-21"
+      "recheckBy": "2027-03-21",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:135": {
       "reviewStatus": "reviewed",
@@ -2616,7 +2785,10 @@
         "review-device-management",
         "law-smart-device"
       ],
-      "recheckBy": "2027-03-21"
+      "recheckBy": "2027-03-21",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:147": {
       "reviewStatus": "reviewed",
@@ -3075,7 +3247,10 @@
         "service-halfday",
         "rule-teacher-leave"
       ],
-      "recheckBy": "2027-04-25"
+      "recheckBy": "2027-04-25",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:3002": {
       "reviewStatus": "reviewed",
@@ -3085,7 +3260,10 @@
         "law-edu-officials",
         "allowance-parental"
       ],
-      "recheckBy": "2027-01-17"
+      "recheckBy": "2027-01-17",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:3003": {
       "reviewStatus": "reviewed",
@@ -3095,7 +3273,10 @@
         "review-official-travel",
         "reg-travel"
       ],
-      "recheckBy": "2027-05-30"
+      "recheckBy": "2027-05-30",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:3004": {
       "reviewStatus": "reviewed",
@@ -3132,9 +3313,13 @@
       "sourceIds": [
         "child-abuse-report",
         "child-abuse-fine",
-        "mohw-child-abuse-reporting"
+        "mohw-child-abuse-reporting",
+        "guide-child-abuse-4"
       ],
-      "recheckBy": "2027-05-23"
+      "recheckBy": "2027-05-23",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:3008": {
       "reviewStatus": "reviewed",
@@ -3143,7 +3328,10 @@
       "sourceIds": [
         "review-class-cover"
       ],
-      "recheckBy": "2027-06-06"
+      "recheckBy": "2027-06-06",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:3009": {
       "reviewStatus": "reviewed",
@@ -3152,7 +3340,10 @@
       "sourceIds": [
         "reg-service"
       ],
-      "recheckBy": "2027-05-07"
+      "recheckBy": "2027-05-07",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:3010": {
       "reviewStatus": "reviewed",
@@ -3161,7 +3352,10 @@
       "sourceIds": [
         "reg-service"
       ],
-      "recheckBy": "2027-05-07"
+      "recheckBy": "2027-05-07",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:3011": {
       "reviewStatus": "reviewed",
@@ -3188,7 +3382,10 @@
       "sourceIds": [
         "law-edu-officials"
       ],
-      "recheckBy": "2027-06-04"
+      "recheckBy": "2027-06-04",
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:3014": {
       "reviewStatus": "reviewed",
@@ -3355,6 +3552,266 @@
       "changeType": "add",
       "change": "새 용어",
       "recheckBy": "2027-04-04"
+    },
+    "term:3027": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법령. 상담과 비용 지원 방법은 소속 교육청 확인",
+      "sourceIds": [
+        "law-teacher-abuse-report",
+        "decree-teacher-opinion",
+        "law-teacher-abuse-special",
+        "guide-child-abuse-4"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-09-18"
+    },
+    "term:3028": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "공무원 공통. 신고 창구와 절차는 소속 교육청 확인",
+      "sourceIds": [
+        "rule-conduct-code",
+        "law-duty-disease"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-09-11"
+    },
+    "term:3029": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법률. 지원 내용과 횟수는 시·도별 확인",
+      "sourceIds": [
+        "law-teacher-mind",
+        "mohw-109"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-09-18"
+    },
+    "term:3030": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "국공립학교 교원. 신청 시기와 서류는 소속 교육청 확인",
+      "sourceIds": [
+        "law-leave-kinds"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-06-12"
+    },
+    "term:3031": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "고등학교 이하 학교 교사. 자격과 시기는 소속 교육청 공고 확인",
+      "sourceIds": [
+        "reg-parttime-teacher"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-06-19"
+    },
+    "term:3032": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "경상북도교육청 안내 기준. 소속 교육청 지침 확인",
+      "sourceIds": [
+        "gbe-teacher-service",
+        "rule-teacher-leave"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-06-26"
+    },
+    "term:3033": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "국공립학교. 당직 방법은 학교별로 다름",
+      "sourceIds": [
+        "reg-night-duty"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-07-03"
+    },
+    "term:3034": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "공립학교 교사 임용시험 합격자. 발령 시기는 시·도별 확인",
+      "sourceIds": [
+        "reg-candidate-list"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-07-10"
+    },
+    "term:3035": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법률. 서류 예시는 경기도교육청 2025 중등 학적 길라잡이",
+      "sourceIds": [
+        "law-custody",
+        "law-student-info",
+        "goe-enrol-guide-2025"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-04-11"
+    },
+    "term:3036": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통. 복무 처리와 안내 시기는 교육청 자료 기준",
+      "sourceIds": [
+        "law-closure",
+        "decree-closure",
+        "gbe-teacher-service",
+        "review-class-cover"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-07-17"
+    },
+    "term:3037": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 학교 공통 매뉴얼. 대피 장소는 학교 계획 적용",
+      "sourceIds": [
+        "guide-disaster-drill"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-07-24"
+    },
+    "term:3038": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "수상경력 입력은 전국 공통. 상장 발급 절차는 학교별 확인",
+      "sourceIds": [
+        "rule-record-award"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-07-31"
+    },
+    "term:3039": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "수업일수는 전국 공통. 시수 운영은 학교 교육과정 적용",
+      "sourceIds": [
+        "decree-closure",
+        "review-curriculum-2022"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-08-07"
+    },
+    "term:3040": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법률. 운영 예시는 충청북도교육청 자료",
+      "sourceIds": [
+        "law-student-council",
+        "review-class-cover"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-08-14"
+    },
+    "situation:16": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "경기도교육청 2023 자료 기준. 보고 기한과 절차는 소속 교육청 최신 지침 확인",
+      "sourceIds": [
+        "goe-life-respect-2023",
+        "goe-crisis-2023",
+        "mohw-109"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 상황 가이드",
+      "recheckBy": "2027-04-18"
+    },
+    "situation:17": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법정 신고의무",
+      "sourceIds": [
+        "child-abuse-report",
+        "guide-child-abuse-4"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 상황 가이드",
+      "recheckBy": "2027-08-21"
+    },
+    "situation:18": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법정 신고의무. 학생 사이의 일은 학교폭력 가이드북 적용",
+      "sourceIds": [
+        "law-youth-sex-protect",
+        "school-violence-guide-2026"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 상황 가이드",
+      "recheckBy": "2027-03-14"
+    },
+    "situation:19": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법령. 상담과 비용 지원 방법은 소속 교육청 확인",
+      "sourceIds": [
+        "law-teacher-abuse-report",
+        "decree-teacher-opinion",
+        "law-teacher-abuse-special"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 상황 가이드",
+      "recheckBy": "2027-08-28"
+    },
+    "situation:20": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "친권·면접교섭은 전국 공통 법률. 인계 절차는 학교 규정과 관리자 판단 적용",
+      "sourceIds": [
+        "law-custody",
+        "law-student-info"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 상황 가이드",
+      "recheckBy": "2027-09-04"
+    },
+    "situation:21": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 학교 공통 매뉴얼. 대피 장소는 학교 계획 적용",
+      "sourceIds": [
+        "guide-disaster-drill"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 상황 가이드",
+      "recheckBy": "2027-09-11"
     }
   },
   "reviewPriority": [
@@ -3501,5 +3958,5 @@
   ],
   "reviewPriorityNote": "많이 찾고 틀리면 곤란한 용어 20개. 앱의 나의 교직함 › 내용 검수 현황에서 대조표를 내려받아 확인한 뒤, node scripts/content-review.mjs mark 로 기록합니다.",
   "extraTermsUpdatedAt": "2026-12-24",
-  "extraTermsVersion": 3
+  "extraTermsVersion": 4
 }

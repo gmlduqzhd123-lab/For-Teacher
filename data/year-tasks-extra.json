@@ -4,7 +4,7 @@
   "tasks": {
     "3": [{ "title": "학부모 총회·학급 운영 안내", "role": "homeroom" }, { "title": "학생 기초 조사·비상 연락망 정리", "role": "homeroom" }],
     "4": [{ "title": "장애 이해 교육", "role": "all" }, { "title": "과학의 달 행사", "role": "all" }],
-    "5": [{ "title": "가정의 달 계기 교육", "role": "homeroom" }, { "title": "1학기 평가 계획 중간 점검", "role": "all" }],
+    "5": [{ "title": "가정의 달 계기 교육", "role": "homeroom" }, { "title": "1학기 평가 계획 중간 점검", "role": "all" }, { "title": "학교폭력예방의 날(5월 넷째 월요일)과 예방주간", "role": "all" }],
     "6": [{ "title": "현충일 계기 교육", "role": "homeroom" }, { "title": "1학기 평가 결과 정리", "role": "homeroom" }],
     "7": [{ "title": "여름방학 연수 신청 확인", "role": "all" }, { "title": "1학기 업무 인수인계 메모", "role": "all" }],
     "8": [{ "title": "2학기 학급 운영 계획 정비", "role": "homeroom" }, { "title": "2학기 첫 주 안전 교육", "role": "homeroom" }],

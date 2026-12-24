@@ -320,14 +320,15 @@
                         </div>
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <div class="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
-                        ${SOS_CASES.map((sc, i) => `<button type="button" data-on-click="openSosModal(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${i === currentSosIdx ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${escapeHTML(sc.badge)}</button>`).join('')}
+                    <div class="flex flex-wrap gap-1.5" role="group" aria-label="상황 고르기">
+                        ${SOS_CASES.map((sc, i) => `<button type="button" data-on-click="openSosModal(${i})" aria-pressed="${i === currentSosIdx}" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${i === currentSosIdx ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${escapeHTML(sc.badge)}</button>`).join('')}
                     </div>
                     <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-slate-900 border border-rose-200 dark:border-slate-700 space-y-3">
                         <div>
                             <h4 class="text-base font-extrabold text-slate-900 dark:text-white">${escapeHTML(cur.title)}</h4>
                             <p class="text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5">⏱️ 핵심 원칙: ${escapeHTML(cur.goldenTime)}</p>
                         </div>
+                        ${cur.calls ? `<div class="flex flex-wrap gap-2">${cur.calls.map(([tel, label]) => `<a href="tel:${tel}" class="min-h-[44px] inline-flex items-center gap-1.5 px-4 rounded-xl bg-rose-600 text-white text-sm font-extrabold"><i class="fa-solid fa-phone" aria-hidden="true"></i>${escapeHTML(label)}</a>`).join('')}</div>` : ''}
                         <div class="space-y-2">
                             ${cur.steps.map((st, si) => `
                                 <div class="flex items-start gap-2.5 text-xs">
@@ -338,14 +339,14 @@
                         </div>
                         <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-rose-200/70 dark:border-slate-700 space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-phone-volume text-rose-500 mr-1"></i>학부모 · 관리자 첫 연락 대본</span>
+                                <span class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-phone-volume text-rose-500 mr-1"></i>${escapeHTML(cur.scriptLabel || '학부모 · 관리자 첫 연락 대본')}</span>
                                 <button type="button" data-on-click="copySosScript(${currentSosIdx})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">대본 복사</button>
                             </div>
                             <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHTML(cur.script)}</p>
                         </div>
                         <div class="flex flex-wrap gap-2 pt-1">
                             <button type="button" data-on-click="closeSetupWizard(); router.navigate('situations', '${escapeHTML(cur.situationId)}')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">상세 상황 가이드 →</button>
-                            <button type="button" data-on-click="closeSetupWizard(); router.navigate('tools-doc', '${escapeHTML(cur.docId)}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">관련 안내문·양식 열기 →</button>
+                            ${cur.docId ? `<button type="button" data-on-click="closeSetupWizard(); router.navigate('tools-doc', '${escapeHTML(cur.docId)}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">관련 안내문·양식 열기 →</button>` : ''}
                             <button type="button" data-on-click="closeSetupWizard(); openDetail(${cur.termId})" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">관련 법령·용어 상세 →</button>
                         </div>
                     </div>
@@ -658,7 +659,7 @@
                 { badge: '1초 실행', icon: 'fa-chair', color: 'text-emerald-500', title: '자리 배치표 (전체화면 바로 열기)', sub: '칠판 기준 자리표 확대 · 즉시 다시 섞기', run: () => openPresent('seats') },
                 { badge: '1초 실행', icon: 'fa-chalkboard', color: 'text-amber-600', title: '칠판 알림 메모 (전체화면 바로 열기)', sub: '오늘의 준비물·과제·아침 자습 안내를 TV에 크게 표시', run: () => openPresent('memo') },
                 { badge: '1초 실행', icon: 'fa-clock', color: 'text-indigo-500', title: '현재 교시·시계 (전체화면 바로 열기)', sub: '시종 시간표 연동 현재 교시와 남은 시간 표시', run: () => openPresent('clock') },
-                { badge: '긴급 SOS', icon: 'fa-kit-medical', color: 'text-rose-600', title: '위급 상황 SOS 퀵 가이드 (부상·학폭·민원·미등교·병가)', sub: '골든타임 3단계 조치 및 학부모 첫 통화 대본 1초 복사', run: () => openSosModal() },
+                { badge: '긴급 SOS', icon: 'fa-kit-medical', color: 'text-rose-600', title: '위급 상황 SOS 퀵 가이드 (부상·자해·학대·성폭력·학폭·민원)', sub: '골든타임 3단계 조치 및 학부모 첫 통화 대본 1초 복사', run: () => openSosModal() },
                 { badge: '실무 계산기', icon: 'fa-calculator', color: 'text-indigo-600', title: '교무실 미니 계산기 3종 (출석일수 2/3 · 병가 6일 · 평일수)', sub: '수료 기준 출석일수와 진단서 기준 병가 누계를 즉시 계산', run: () => openCalcModal() },
                 { badge: '사용법 안내', icon: 'fa-circle-question', color: 'text-blue-600', title: '처음 오신 선생님을 위한 30초 사용법 가이드', sub: '일상어 검색, SOS 대본, 전자칠판 모드, 암호화 백업 핵심 요약', run: () => openGuideModal() },
                 { badge: '학급 설정', icon: 'fa-wand-magic-sparkles', color: 'text-indigo-600', title: '1분 학급 초기 세팅 마법사', sub: '학교·학반·교사명·교육청·학생 명렬표 한 번에 등록', run: () => openSetupWizard() },

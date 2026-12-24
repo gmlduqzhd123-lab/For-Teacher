@@ -109,7 +109,14 @@ assert.equal(metadata.contentVersion, `${terms.version}-${terms.updatedAt}`);
 const extraTerms = JSON.parse(fs.readFileSync(new URL('../data/terms-extra.json', import.meta.url), 'utf8'));
 assert.equal(metadata.extraTermsUpdatedAt, extraTerms.updatedAt);
 assert.equal(metadata.extraTermsVersion, extraTerms.version);
-assert.equal(Object.keys(metadata.items).length, terms.terms.length + extraTerms.terms.length + terms.situations.length + terms.courses.length);
+assert.equal(Object.keys(metadata.items).length, terms.terms.length + extraTerms.terms.length + terms.situations.length + extraTerms.situations.length + terms.courses.length);
+// 덧붙인 상황 가이드: 번호는 16부터 빈칸 없이, 공개 ID가 기준 상황과 겹치지 않음
+extraTerms.situations.forEach((s, i) => {
+  const n = terms.situations.length + 1 + i;
+  assert.equal(s.id, n); assert.equal(s.publicId, `situation:${String(n).padStart(2, '0')}`);
+  assert.ok(Object.hasOwn(metadata.items, s.publicId) && !links.situations.some(l => l.id === s.publicId || l.title === s.title));
+  assert.ok(s.firstCheck.length && s.steps.length >= 3 && s.caution.length && s.relatedKeywords.every(k => [...terms.terms, ...extraTerms.terms].some(t => t.keyword === k)), s.title);
+});
 // 검수 우선 목록: 있는 항목만, 대조할 근거는 등록된 근거만
 for (const entry of metadata.reviewPriority || []) {
   assert.ok(Object.hasOwn(metadata.items, entry.id), `reviewPriority: unknown item ${entry.id}`);
@@ -117,7 +124,7 @@ for (const entry of metadata.reviewPriority || []) {
 }
 const sourceIds = new Set(metadata.sources.map(src => src.id));
 assert.equal(sourceIds.size, metadata.sources.length);
-for (const src of metadata.sources) assert.match(src.url, /^https:\/\/(www\.law\.go\.kr|www\.moe\.go\.kr|gogo\.sen\.go\.kr|www\.mohw\.go\.kr|www\.goe\.go\.kr|www\.keris\.or\.kr|star\.moe\.go\.kr|www\.sports\.or\.kr|www\.kdca\.go\.kr|health\.kdca\.go\.kr|school\.cbe\.go\.kr|www\.cbe\.go\.kr|dbedu\.sen\.go\.kr)\//);
+for (const src of metadata.sources) assert.match(src.url, /^https:\/\/(www\.law\.go\.kr|www\.moe\.go\.kr|gogo\.sen\.go\.kr|www\.mohw\.go\.kr|www\.goe\.go\.kr|www\.keris\.or\.kr|star\.moe\.go\.kr|www\.sports\.or\.kr|www\.kdca\.go\.kr|health\.kdca\.go\.kr|school\.cbe\.go\.kr|www\.cbe\.go\.kr|www\.gbe\.kr|dbedu\.sen\.go\.kr)\//);
 for (const item of Object.values(metadata.items)) {
   assert.ok(['needs-review', 'reviewed', 'needs-update'].includes(item.reviewStatus));
   if (item.changedAt !== undefined) { assert.match(item.changedAt, /^\d{4}-\d{2}-\d{2}$/); assert.ok(['fix', 'add'].includes(item.changeType)); assert.ok(item.change && item.change.length <= 60); }
@@ -204,7 +211,7 @@ for (const query of ['학생이 다쳤어요', '다침']) assert(search.rankTerm
     assert(!baseKeywords.has(t.keyword), `terms-extra 용어 이름이 기준 용어와 겹침: ${t.keyword}`);
   }
   const links = JSON.parse(fs.readFileSync(new URL('../data/public-links.json', import.meta.url), 'utf8'));
-  const sitCount = links.situations.length, courseCount = links.courses.length;
+  const sitCount = links.situations.length + JSON.parse(fs.readFileSync(new URL('../data/terms-extra.json', import.meta.url), 'utf8')).situations.length, courseCount = links.courses.length;
   for (const link of SEARCH_LINKS) {
     for (const id of link.terms) assert(termIds.has(id), `검색 연결 '${link.words[0]}'의 용어 번호 ${id}가 terms.json·terms-extra.json에 없음`);
     for (const n of link.situations) assert(n >= 1 && n <= sitCount, `검색 연결 '${link.words[0]}'의 상황 번호 ${n}`);

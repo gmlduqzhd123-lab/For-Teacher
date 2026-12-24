@@ -1104,9 +1104,12 @@
         function rankTerms(query, category = '전체', sort = 'accuracy', links) {
             query = normalizeSearch(query);
             links = links || (query ? searchLinks(query) : undefined);
+            // 낱말 첫머리에 있고 뒤에 조사·접미사·띄어쓰기가 오는 경우만 '그 낱말'로 봄
+            const shortQuery = /^[가-힣]{2}$/.test(query) ? new RegExp(`(?:^|[^가-힣])${query}(?=$|[^가-힣]|[은는이가을를의에와과도만로나]|으로|부터|까지|에서|하|한|해|했|할|비|일|별|용|상|중|실|자|시|표|서|장|금|액|율|법|권)`) : null;
             let scoredResults = DB.map(item => {
                 if (!matchesCategoryOrRole(item, category)) return { item, score: -1 };
                 if (!query) return { item, score: 0 };
+                if (links?.except?.includes(canonicalTermId(item.id))) return { item, score: -1 }; // 글자만 겹치는 엉뚱한 용어 (예: 버스 → 메타버스)
                 let score = 0; const qLower = query; const kwLower = normalizeSearch(item.keyword);
                 if (kwLower === qLower) score += 200; if (kwLower.startsWith(qLower)) score += 100; if (kwLower.includes(qLower)) score += 70;
                 if (compactSearch(item.keyword) === compactSearch(query)) score += 180;
@@ -1115,6 +1118,8 @@
                 if ((item.tags||[]).some(t => t.toLowerCase().includes(qLower))) score += 40; if (item.simple.toLowerCase().includes(qLower)) score += 30;
                 if (item.description.toLowerCase().includes(qLower)) score += 15; if ((item.situations||[]).some(s => s.toLowerCase().includes(qLower))) score += 10;
                 if (compactSearch(item._searchText).includes(compactSearch(query))) score += 25;
+                // 두 글자 이하 검색어가 설명 글 속 다른 낱말의 일부일 뿐이면 제외 (예: 청소 → '청소년')
+                if (score > 0 && score <= 80 && shortQuery && !shortQuery.test(`${item.keyword} ${(item.aliases || []).join(' ')} ${(item.tags || []).join(' ')} ${item.simple} ${item.description} ${(item.situations || []).join(' ')} ${item.tip || ''}`.toLowerCase()) && !kwLower.includes(qLower)) score = 0;
                 // 여러 단어 검색(예: 학부모 민원): 붙여서 맞는 곳이 없어도 단어가 모두 들어 있으면 결과에 포함
                 if (!score && query.includes(' ')) {
                     const words = query.split(' ').filter(w => w.length >= 2);
@@ -1297,7 +1302,7 @@
                 const similar = hasAnswer ? [] : similarTerms(query, currentCategoryFilter);
                 const words = searchWords(query);
                 const similarHTML = similar.length ? `<div class="mt-5 text-left"><p class="text-sm font-bold text-slate-700 dark:text-slate-200">단어 일부가 맞는 용어</p><div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">${similar.map(item => `<button type="button" data-on-click="openDetail(${item.id})" class="min-h-[44px] text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500"><span class="block text-sm font-bold text-slate-900 dark:text-white">${escapeHTML(item.keyword)}</span><span class="block text-xs text-slate-600 dark:text-slate-300 line-clamp-1">${escapeHTML(item.simple || '')}</span></button>`).join('')}</div>${words.length >= 2 ? `<p class="mt-4 text-sm font-bold text-slate-700 dark:text-slate-200">한 단어로 다시 찾기</p><div class="mt-2 flex flex-wrap gap-2">${words.map(w => `<button type="button" data-q="${escapeHTML(w)}" data-on-click="router.navigate('search', this.dataset.q)" class="min-h-[44px] px-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-sm font-bold text-blue-800 dark:text-blue-200">${escapeHTML(w)}</button>`).join('')}</div>` : ''}</div>` : '';
-                grid.innerHTML = hasAnswer ? '' : `<div class="col-span-full py-8 px-4 text-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700"><h3 class="text-base font-bold text-slate-800 dark:text-slate-200">${similar.length ? '정확히 맞는 결과는 없어요' : '일치하는 검색 결과가 없어요'}</h3>${similarHTML}<div class="mt-4 flex justify-center gap-3"><button type="button" data-act="clearSearch" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-700">검색어 지우기</button><button type="button" data-nav="situations" class="px-3 py-2 rounded-lg bg-blue-600 text-white">상황 안내 보기</button></div><button type="button" data-on-click="requestSearchedTerm()" class="mt-4 text-sm font-bold text-blue-600 dark:text-blue-400 underline">이 용어 추가 요청하기</button></div>`;
+                grid.innerHTML = hasAnswer ? '' : `<div class="col-span-full py-8 px-4 text-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700"><h3 class="text-base font-bold text-slate-800 dark:text-slate-200">${similar.length ? '정확히 맞는 결과는 없어요' : '일치하는 검색 결과가 없어요'}</h3>${similarHTML}<div class="mt-4 flex justify-center gap-3"><button type="button" data-act="clearSearch" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-700">검색어 지우기</button><button type="button" data-nav="situations" class="px-3 py-2 rounded-lg bg-blue-600 text-white">상황 안내 보기</button></div><div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700 text-left max-w-xl mx-auto space-y-2"><p class="text-sm font-bold text-slate-700 dark:text-slate-200">아직 없는 내용이라면</p>${askNoteButtonHTML(rawQuery.trim())}${officeGuideHTML(rawQuery.trim(), false)}<button type="button" data-on-click="requestSearchedTerm()" class="min-h-[40px] text-sm font-bold text-blue-700 dark:text-blue-300 underline">이 용어 추가 요청하기</button></div></div>`;
                 grid.classList.toggle('hidden', !!hasAnswer);
                 loadMoreBtn.classList.add('hidden');
                 return;

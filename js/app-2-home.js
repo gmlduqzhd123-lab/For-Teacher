@@ -294,7 +294,7 @@
                 { icon: 'fa-file-signature text-blue-600', title: '문서 양식', sub: '실전 양식 20종 자동완성', action: "router.navigate('tools-doc')" },
                 { icon: 'fa-pen-nib text-purple-600', title: '생기부 문장 도우미', sub: '금지어 점검 · 엑셀 저장', action: "router.navigate('tools-record')" },
                 { icon: 'fa-comments text-emerald-600', title: '상담 기록장', sub: '상담주간 일정표 · 암호화', action: "router.navigate('counsel')" },
-                { icon: 'fa-triangle-exclamation text-amber-600', title: '상황 가이드', sub: '15대 돌발 상황별 대처', action: "router.navigate('situations')" },
+                { icon: 'fa-triangle-exclamation text-amber-600', title: '상황 가이드', sub: '돌발 상황별 대처 순서', action: "router.navigate('situations')" },
                 { icon: 'fa-list-check text-teal-600', title: '업무 체크리스트', sub: '동학년 체크리스트 공유', action: "router.navigate('tools-board')" }
             ];
             const firstDockItems = [
@@ -411,7 +411,7 @@ ${weeklyAgendaHTML()}
 
                     <div class="editorial-content-grid">
                         <section aria-label="오늘의 안내">
-                            <div class="editorial-section-head"><h3>오늘의 안내</h3><button type="button" data-nav="situations">상황 가이드 15선 전체 →</button></div>
+                            <div class="editorial-section-head"><h3>오늘의 안내</h3><button type="button" data-nav="situations">상황 가이드 전체 →</button></div>
                             <button type="button" class="editorial-story" data-act="openFeaturedSituation">
                                 <small>${feature?.steps?.length ? `처리 순서 ${feature.steps.length}단계 · 체크리스트로 따라 하기` : '상황별 처리 순서 · 관련 양식 연결'}</small>
                                 <strong>${escapeHTML(feature?.title || '상황별 안내')}</strong>
