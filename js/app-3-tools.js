@@ -1430,6 +1430,7 @@
                         ${askNoteButtonHTML(item.keyword, item.partner.school)}
                     </div>` : ''}
 
+                    ${reviewNoticeHTML(`term:${canonicalTermId(item.id)}`)}
                     <div>
                         <span class="ui-label text-slate-600 dark:text-slate-300 mb-1.5"><i class="fa-solid fa-book-open" aria-hidden="true"></i>상세 실무 설명</span>
                         <p class="leading-relaxed text-slate-800 dark:text-slate-200">${escapeHTML(item.description)}</p>

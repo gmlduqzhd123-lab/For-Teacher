@@ -1292,7 +1292,13 @@
             const oldYears = sources.map(src => src.schoolYear).filter(y => y && y < schoolYearNow());
             const oldYear = REVIEW_DONE.includes(status) && oldYears.length ? Math.max(...oldYears) : null;
             if (oldYear) status = 'old-guide';
-            return { status, oldYear, checkedAt: status === 'needs-review' ? null : (record?.checkedAt || null), scope: record?.scope || null, sources, dataDate: (extraTerm && EXTRA_TERMS_UPDATED) || DATA_META.updatedAt || '' };
+            // 곧 바뀔 내용 안내: 정해 둔 날(until)까지만 보임
+            const notice = record?.notice?.text && ymd(new Date()) <= record.notice.until ? record.notice.text : null;
+            return { status, oldYear, notice, checkedAt: status === 'needs-review' ? null : (record?.checkedAt || null), scope: record?.scope || null, sources, dataDate: (extraTerm && EXTRA_TERMS_UPDATED) || DATA_META.updatedAt || '' };
+        }
+        function reviewNoticeHTML(publicId) {
+            const { notice } = reviewInfo(publicId); if (!notice) return '';
+            return `<div role="note" class="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 text-xs sm:text-sm leading-relaxed text-blue-900 dark:text-blue-100"><b><i class="fa-regular fa-calendar mr-1.5" aria-hidden="true"></i>곧 바뀌어요</b> · ${escapeHTML(notice)}</div>`;
         }
         function reviewLabel(publicId) {
             const info = reviewInfo(publicId); const st = REVIEW_STATUS[info.status];
