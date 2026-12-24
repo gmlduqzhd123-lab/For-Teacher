@@ -1,4 +1,4 @@
-        // 교직백서 1000 — 앱 동작 코드 7/7: 우리 학교 팩 · 학사일정(.ics) 가져오기 · 오늘 우리 반 · 물어볼 것 노트 · 최근 확인한 내용
+        // 교직백서 1000 — 앱 동작 코드 7/7: 우리 학교 팩 · 학사일정(.ics) 가져오기 · 오늘 우리 반 · 물어볼 것 노트 · 최근 바뀐 내용
         // 앞 파일(1~6)의 함수(Storage, escapeHTML, parseYMD, ymd 등)를 그대로 씀. 파일 맨 위에서 바로 실행하는 코드는 두지 않음
 
         // ====================================================
@@ -484,36 +484,40 @@
         }
 
         // ====================================================
-        // 5. 최근 확인·보강한 내용: content-meta의 확인일(checkedAt)이 최근 3주(21일) 안인 항목
+        // 5. 최근 바뀐 내용: content-meta에 changedAt(바뀐 날)·changeType(fix 고침 / add 보탬)·change(무엇이 바뀌었는지)를 적은 항목만
+        //    단순 재확인(checkedAt)은 넣지 않음. 기록: node scripts/content-review.mjs change term:4 --type fix --note "무엇을 고쳤는지"
         // ====================================================
-        function recentReviewedItems(days = 21, now = new Date()) {
+        function recentChangedItems(days = 30, now = new Date()) {
             const items = CONTENT_META && CONTENT_META.items ? CONTENT_META.items : {};
             const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
             return Object.entries(items).map(([id, rec]) => {
-                if (!rec || rec.reviewStatus !== 'reviewed' || !validBackupDate(rec.checkedAt) || parseYMD(rec.checkedAt) < cutoff || parseYMD(rec.checkedAt) > now) return null;
+                if (!rec || !validBackupDate(rec.changedAt) || !rec.change) return null;
+                const d = parseYMD(rec.changedAt); if (d < cutoff || d > now) return null;
+                const base = { id, date: rec.changedAt, fix: rec.changeType === 'fix', note: rec.change };
                 const [kind, key] = id.split(':');
-                if (kind === 'term') { const t = DB.find(d => d.id === Number(key)); return t ? { id, kind, date: rec.checkedAt, title: t.keyword, act: 'openDetail', arg: String(t.id) } : null; }
-                if (kind === 'situation') { const s = SITUATIONS.find(x => x.publicId === id); return s ? { id, kind, date: rec.checkedAt, title: s.title, nav: 'situations', param: s.publicId } : null; }
-                if (kind === 'workflow') { const w = NAVIGATOR_COURSES.find(x => x.publicId === id); return w ? { id, kind, date: rec.checkedAt, title: w.title, nav: 'navigator', param: w.publicId } : null; }
-                return null;
+                if (kind === 'term') { const t = DB.find(x => x.id === Number(key)); return t ? { ...base, title: t.keyword, termId: t.id } : null; }
+                const list = kind === 'situation' ? SITUATIONS : NAVIGATOR_COURSES, hit = list.find(x => x.publicId === id);
+                return hit ? { ...base, title: hit.title, nav: kind === 'situation' ? 'situations' : 'navigator' } : null;
             }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ko'));
         }
         function recentChangesCardHTML(card) {
-            const list = recentReviewedItems();
+            const list = recentChangedItems();
             if (!list.length) return '';
-            const kindLabel = { term: '용어', situation: '상황', workflow: '업무 순서' };
-            const byDate = {};
-            list.forEach(x => (byDate[x.date] = byDate[x.date] || []).push(x));
-            const chip = x => x.act ? `<button type="button" data-act="openDetail" data-arg-num="${escapeHTML(x.arg)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-900/30">${escapeHTML(x.title)}</button>`
-                : `<button type="button" data-nav="${escapeHTML(x.nav)}"${x.param ? ` data-nav-param="${escapeHTML(x.param)}"` : ''} class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"><span class="text-slate-500 dark:text-slate-400">${kindLabel[x.kind]}</span> ${escapeHTML(x.title)}</button>`;
+            const fixes = list.filter(x => x.fix), adds = list.filter(x => !x.fix);
+            const target = x => x.termId ? `data-act="openDetail" data-arg-num="${x.termId}"` : `data-nav="${x.nav}" data-nav-param="${escapeHTML(x.id)}"`;
+            const fixRow = x => `<li><button type="button" ${target(x)} class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-left text-sm"><b class="text-slate-900 dark:text-white">${escapeHTML(x.title)}</b> <span class="text-slate-700 dark:text-slate-200">${escapeHTML(x.note)}</span> <span class="text-xs text-slate-600 dark:text-slate-300 tabular-nums">${escapeHTML(x.date)}</span></button></li>`;
+            const chip = x => `<button type="button" ${target(x)} class="min-h-[40px] px-3 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-900/30">${escapeHTML(x.title)}</button>`;
+            const groups = {};
+            adds.forEach(x => (groups[x.note] = groups[x.note] || []).push(x));
             return `
                     <div id="recent-changes-card" class="${card}">
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-emerald-600"></i> 최근 3주 동안 근거를 확인·보강한 내용 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${list.length}개</span></h3>
-                        <p class="text-xs text-slate-600 dark:text-slate-300">법령·지침과 다시 대조했거나 수치·근거를 보탠 항목이에요. 예전에 본 내용이라면 한 번 더 확인해 보세요.</p>
-                        ${Object.entries(byDate).map(([date, xs], i) => `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"${i === 0 ? ' open' : ''}><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">${escapeHTML(date)} · ${xs.length}개</summary><div class="mt-2 flex flex-wrap gap-1.5">${xs.map(chip).join('')}</div></details>`).join('')}
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-emerald-600"></i> 최근 바뀐 내용 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">30일 동안 ${list.length}개</span></h3>
+                        ${fixes.length ? `<p class="text-xs font-bold text-slate-700 dark:text-slate-200">고친 내용 — 예전에 본 적이 있다면 다시 확인해 주세요</p><ul class="space-y-1.5">${fixes.map(fixRow).join('')}</ul>` : ''}
+                        ${Object.entries(groups).map(([note, xs]) => `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">${escapeHTML(note)} ${xs.length}개</summary><div class="mt-2 flex flex-wrap gap-1.5">${xs.map(chip).join('')}</div></details>`).join('')}
                     </div>`;
         }
         function recentChangesHomeHTML() {
-            const n = recentReviewedItems().length;
-            return n ? `<button type="button" data-nav="mybox" data-nav-param="changes" class="editorial-recent-changes"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span>최근 3주 동안 근거를 확인·보강한 내용 <b>${n}개</b></span><span aria-hidden="true">→</span></button>` : '';
+            const list = recentChangedItems(); if (!list.length) return '';
+            const fixes = list.filter(x => x.fix).length;
+            return `<button type="button" data-nav="mybox" data-nav-param="changes" class="editorial-recent-changes"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span>최근 바뀐 내용 <b>${list.length}개</b>${fixes ? ` · 고친 내용 ${fixes}개` : ''}</span><span aria-hidden="true">→</span></button>`;
         }

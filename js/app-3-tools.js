@@ -1393,7 +1393,7 @@
 
                     ${(item.steps && item.steps.length) ? `
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 space-y-3">
-                        <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 block"><i class="fa-solid fa-list-ol text-blue-500 mr-1.5"></i>실무 처리 3단계 순서</span>
+                        <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 block"><i class="fa-solid fa-list-ol text-blue-500 mr-1.5"></i>처리 순서</span>
                         <div class="space-y-2.5">
                             ${item.steps.map((st, idx) => `
                                 <div class="flex items-start gap-2.5 text-xs">

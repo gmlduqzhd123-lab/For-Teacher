@@ -524,7 +524,7 @@
             if (item.metrics && item.metrics.length) lines.push(`📊 핵심 기준: ${item.metrics.join(' · ')}`);
             if (item.systemPath) lines.push(`🖥️ 시스템 경로: ${item.systemPath}`);
             if (item.steps && item.steps.length) {
-                lines.push('✅ 처리 3단계:');
+                lines.push('✅ 처리 순서:');
                 item.steps.forEach((st, idx) => lines.push(`  ${idx + 1}) ${st}`));
             }
             if (item.docs && item.docs.length) lines.push(`📂 필수 서류: ${item.docs.join(', ')}`);

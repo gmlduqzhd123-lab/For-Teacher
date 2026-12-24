@@ -1034,12 +1034,15 @@
     },
     "term:4": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통 초기 처리 기준",
       "sourceIds": [
         "law-school-violence",
         "school-violence-guide-2026"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:5": {
       "reviewStatus": "reviewed",
@@ -1139,11 +1142,14 @@
     },
     "term:16": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "국가공무원법 적용 교육공무원",
       "sourceIds": [
         "law-return-to-duty"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:17": {
       "reviewStatus": "reviewed",
@@ -1179,11 +1185,14 @@
     },
     "term:21": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "교육공무원 승진규정의 적용 대상",
       "sourceIds": [
         "review-promotion"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "학교폭력 가산점과 연수 가산점 상한 추가"
     },
     "term:22": {
       "reviewStatus": "reviewed",
@@ -1300,11 +1309,14 @@
     },
     "term:36": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "공무원연금법 적용 공무원",
       "sourceIds": [
         "review-pension"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "1996~2009년 임용자의 연금 개시 나이 추가"
     },
     "term:37": {
       "reviewStatus": "reviewed",
@@ -1342,11 +1354,14 @@
     },
     "term:41": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "지방공무원법 적용 공무원",
       "sourceIds": [
         "review-local"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "법에 없는 예시 삭제"
     },
     "term:42": {
       "reviewStatus": "reviewed",
@@ -1439,23 +1454,29 @@
     },
     "term:53": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "서울 공립학교의 운영 사례. 관할 교육청 규칙과 학교 일정 적용",
       "sourceIds": [
         "law-school-account",
         "review-budget",
         "review-council"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:54": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "서울 공립학교의 운영 사례. 관할 교육청 규칙과 학교 일정 적용",
       "sourceIds": [
         "law-school-account",
         "review-budget",
         "review-council"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:55": {
       "reviewStatus": "reviewed",
@@ -1467,11 +1488,14 @@
     },
     "term:56": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "지방계약법 적용 기관",
       "sourceIds": [
         "review-contract"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:57": {
       "reviewStatus": "reviewed",
@@ -1484,11 +1508,14 @@
     },
     "term:58": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-24",
       "scope": "정보공개법 적용 기관",
       "sourceIds": [
         "review-disclose"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:59": {
       "reviewStatus": "reviewed",
@@ -1501,11 +1528,14 @@
     },
     "term:60": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-24",
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:61": {
       "reviewStatus": "reviewed",
@@ -1660,20 +1690,26 @@
     },
     "term:78": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "2026학년도 초등학교 출결",
       "sourceIds": [
         "rule-attendance"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:79": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "2026학년도 초등학교 출결 및 의무교육",
       "sourceIds": [
         "rule-attendance",
         "decree-absence"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:80": {
       "reviewStatus": "reviewed",
@@ -1786,11 +1822,14 @@
     },
     "term:92": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통",
       "sourceIds": [
         "review-violence-protection"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:93": {
       "reviewStatus": "reviewed",
@@ -1827,12 +1866,15 @@
     },
     "term:97": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "고등학교 이하 각급학교 교원의 교육활동",
       "sourceIds": [
         "law-teacher-status",
         "rule-teacher-infringement"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:98": {
       "reviewStatus": "reviewed",
@@ -1881,11 +1923,14 @@
     },
     "term:103": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통, 사업명과 지원 절차는 지역·학교별 확인",
       "sourceIds": [
         "review-academic-support"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:104": {
       "reviewStatus": "reviewed",
@@ -1914,20 +1959,26 @@
     },
     "term:107": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "경기도교육청 사례 (다른 지역은 소속 교육청 확인)",
       "sourceIds": [
         "review-academic-support",
         "review-gyeonggi-academic-support"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "법에 없는 해석 삭제"
     },
     "term:108": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통, 지역별 신청·지원 절차 확인",
       "sourceIds": [
         "review-special-education"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:109": {
       "reviewStatus": "reviewed",
@@ -1939,12 +1990,15 @@
     },
     "term:110": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통, 지역별 신청·지원 절차 확인",
       "sourceIds": [
         "review-special-education",
         "review-iep"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:111": {
       "reviewStatus": "reviewed",
@@ -2083,7 +2137,10 @@
         "review-cpr",
         "review-health-education",
         "law-emergency-goodwill"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "응급처치 면책 범위를 현행법으로 정정"
     },
     "term:127": {
       "reviewStatus": "reviewed",
@@ -2094,7 +2151,10 @@
         "review-health-education",
         "law-emergency-goodwill",
         "review-emergency"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "응급처치 면책 범위를 현행법으로 정정"
     },
     "term:128": {
       "reviewStatus": "reviewed",
@@ -2124,14 +2184,17 @@
     },
     "term:131": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통, 감염병별 방역·출결 지침 확인",
       "sourceIds": [
         "review-infection",
         "rule-attendance",
         "review-infection-management",
         "review-infection-definition"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:132": {
       "reviewStatus": "reviewed",
@@ -2165,13 +2228,16 @@
     },
     "term:135": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "전국 학교급식, 시행일 기준 적용",
       "sourceIds": [
         "review-meal-law",
         "law-meal-rule",
         "review-meal-gyeonggi"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:136": {
       "reviewStatus": "reviewed",
@@ -2331,12 +2397,15 @@
     },
     "term:1001": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "국가공무원 복무규정 적용 교원",
       "sourceIds": [
         "service-sick",
         "rule-teacher-leave"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:1002": {
       "reviewStatus": "reviewed",
@@ -2348,7 +2417,10 @@
         "review-cpr",
         "review-health-education",
         "safety-notice"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "응급처치 면책 범위를 현행법으로 정정"
     },
     "term:1003": {
       "reviewStatus": "reviewed",
@@ -2399,21 +2471,27 @@
     },
     "term:2004": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통 법정 요건과 절차",
       "sourceIds": [
         "law-school-self"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "term:2005": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통 초기 분리 기준",
       "sourceIds": [
         "law-school-violence",
         "decree-school-separation",
         "school-violence-guide-2026"
-      ]
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "처리 순서 추가"
     },
     "situation:01": {
       "reviewStatus": "reviewed",
