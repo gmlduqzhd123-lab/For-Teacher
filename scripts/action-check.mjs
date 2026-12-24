@@ -5,7 +5,7 @@
 // 3) index.html에 보안 정책(CSP)이 있고, 허용 외부 주소가 늘어나지 않았는지
 // 4) 저장소에 내장한 외부 라이브러리 파일이 있는지
 import fs from 'node:fs';
-import { APP_PARTS } from './app-parts.mjs';
+import { APP_PARTS, usedIcons } from './app-parts.mjs';
 
 const read = f => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const app = APP_PARTS.map(read).join('\n');
@@ -50,8 +50,15 @@ else {
 }
 if (/cdnjs\.cloudflare\.com/.test(all)) problems.push('cdnjs 주소가 남아 있습니다 (아이콘은 vendor/fontawesome 사용)');
 
-for (const f of ['vendor/fontawesome/css/all.min.css', 'vendor/fontawesome/webfonts/fa-solid-900.woff2', 'vendor/fontawesome/webfonts/fa-regular-400.woff2', 'vendor/qr/qrcode.js', 'vendor/qr/jsQR.js'])
+for (const f of ['vendor/fontawesome/icons.css', 'vendor/fontawesome/webfonts/icons-solid.woff2', 'vendor/fontawesome/webfonts/icons-regular.woff2', 'vendor/qr/qrcode.js', 'vendor/qr/jsQR.js'])
   if (!fs.existsSync(new URL(`../${f}`, import.meta.url))) problems.push(`내장 파일이 없습니다: ${f}`);
+
+// 쓰는 아이콘이 축소한 아이콘 글꼴에 모두 들어 있는지 (모양·크기 이름은 제외)
+{
+  const css = fs.readFileSync(new URL('../vendor/fontawesome/icons.css', import.meta.url), 'utf8');
+  const missing = usedIcons().filter(n => !css.includes(`.fa-${n}`));
+  if (missing.length) problems.push(`아이콘 글꼴에 없는 아이콘: ${missing.map(n => `fa-${n}`).join(', ')} (scripts/subset-icons.mjs를 실행해 다시 만드세요)`);
+}
 
 if (problems.length) { problems.forEach(p => console.error(`✗ ${p}`)); process.exit(1); }
 console.log(`Action & CSP checks passed: data-act ${acts.size}종, 동작 문장 ${calls}개, 화면에 직접 적은 코드 0개`);

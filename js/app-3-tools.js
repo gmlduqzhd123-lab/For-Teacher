@@ -363,6 +363,7 @@
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">학급 도구</h2><p class="text-sm text-slate-500 dark:text-slate-400">타이머·랜덤 뽑기·자리 배치를 TV나 전자칠판에 <b>전체 화면</b>으로 띄울 수 있어요.</p></div>
+                    ${Vault.namesLocked() ? namesLockHTML('학급 명단과 자리 배치가') : ''}
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm text-center flex flex-col items-center justify-center relative">
                             <button data-act="openPresent" data-arg="timer" class="min-h-[40px] absolute top-4 right-4 ${btn2}" aria-label="타이머 전체 화면"><i class="fa-solid fa-expand"></i> 크게 보기</button>
@@ -386,8 +387,8 @@
                                     <button data-act="pickRandom" class="min-h-[40px] px-4 py-1.5 bg-rose-600 text-white text-xs font-bold rounded-lg shadow"><i class="fa-solid fa-wand-magic-sparkles"></i> 1명 뽑기</button>
                                 </div>
                             </div>
-                            ${!parseNameList(savedNames).length ? `<button type="button" data-act="openSetupWizard" class="min-h-[40px] ${btn2} self-start mb-2">학급 명단 등록하기</button>` : ''}
-                            <textarea id="class-names-input" data-on-input="Storage.set('class_names', this.value); pickedNames.clear(); updatePickRemain();" class="w-full h-24 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm mb-3 resize-none" placeholder="예: 김하늘, 이바다, 박구름 (쉼표나 줄바꿈으로 구분)">${escapeHTML(savedNames)}</textarea>
+                            ${!parseNameList(savedNames).length && !Vault.namesLocked() ? `<button type="button" data-act="openSetupWizard" class="min-h-[40px] ${btn2} self-start mb-2">학급 명단 등록하기</button>` : ''}
+                            <textarea id="class-names-input" ${Vault.namesLocked() ? 'disabled ' : ''}data-on-input="Storage.set('class_names', this.value); pickedNames.clear(); updatePickRemain();" class="w-full h-24 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm mb-3 resize-none" placeholder="예: 김하늘, 이바다, 박구름 (쉼표나 줄바꿈으로 구분)">${escapeHTML(savedNames)}</textarea>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
                                 <label class="flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"><input type="checkbox" ${noRepeat ? 'checked' : ''} data-on-change="Storage.set('pick_norepeat', this.checked); pickedNames.clear(); updatePickRemain();" class="w-4 h-4 rounded"> 한 번 뽑힌 학생은 제외</label>
                                 <span class="flex items-center gap-2"><span class="pick-remain text-slate-400"></span><button data-act="resetPicked" class="min-h-[40px] text-blue-600 dark:text-blue-400 font-bold hover:underline">뽑기 기록 초기화</button></span>
@@ -2089,6 +2090,8 @@
         function openAiAssist(targetId, mode = 'record') {
             const el = document.getElementById(targetId);
             const m = document.getElementById('setup-wizard-modal'); const c = document.getElementById('setup-wizard-content'); if (!m || !c) return;
+            // 학급 명단이 잠겨 있으면 이름을 가릴 수 없으므로 보내기를 막음
+            if (Vault.namesLocked()) { showToast('학급 명단이 잠겨 있어 학생 이름을 가릴 수 없어요. 잠금을 먼저 풀어 주세요.', 'error'); return; }
             const text = (el?.value || '').trim();
             aiCtx = { targetId, mode: AI_MODES[mode] ? mode : 'record', masked: '', map: [], result: '' };
             const { masked, map } = aiMask(text); aiCtx.masked = masked; aiCtx.map = map;
@@ -2211,6 +2214,7 @@
             noteZero(query) {
                 clearTimeout(this.zeroTimer);
                 const q = normalizeSearch(query);
+                if (Vault.namesLocked()) return; // 명단과 비교할 수 없으면 검색어를 기록하지 않음
                 if (!this.enabled() || q.length < 2 || q.length > 30 || /\d|@/.test(q)) return;
                 const names = parseNameList(Storage.get('class_names', '')).map(n => normalizeSearch(n)).filter(n => n.length >= 2);
                 if (names.some(n => q.includes(n))) return;

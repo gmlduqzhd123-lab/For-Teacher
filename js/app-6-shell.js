@@ -181,7 +181,9 @@
             showToast('체험용 예시 학급 정보와 20명 명렬표를 채웠습니다.', 'info');
         }
         // 내용 오류 신고 · 용어 추가 요청. 깃허브 이슈(공개)로 보내거나 내용을 복사해 다른 경로로 전달
-        const FEEDBACK_CONFIG = { repo: 'gmlduqzhd123-lab/For-Teacher', formUrl: '' };
+        // 구글 설문을 만들면 formUrl에 주소를 넣음 → '설문으로 보내기'가 첫 번째 버튼이 됨.
+        // formEntry에 긴 글 문항의 번호('entry.123456')를 넣으면 적은 내용이 설문 칸에 미리 채워짐
+        const FEEDBACK_CONFIG = { repo: 'gmlduqzhd123-lab/For-Teacher', formUrl: '', formEntry: '' };
         const FEEDBACK_KINDS = {
             error: { title: '내용 오류 신고', prefix: '[오류 신고]', reasons: ['내용이 틀렸어요', '지침·법령이 바뀌었어요', '우리 지역은 달라요', '설명이 어려워요', '기타'] },
             request: { title: '용어·가이드 추가 요청', prefix: '[추가 요청]', reasons: ['새 용어를 넣어 주세요', '상황 가이드가 필요해요', '서식이 필요해요', '기타'] }
@@ -210,11 +212,12 @@
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">종류<select id="fb-reason" class="${field}">${k.reasons.map(r => `<option>${r}</option>`).join('')}</select></label>
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">자세한 내용<textarea id="fb-body" rows="4" maxlength="1500" placeholder="${feedbackCtx.kind === 'error' ? '어떤 부분이 어떻게 다른지 적어 주세요.' : '언제 필요했는지, 어떤 내용이 있으면 좋을지 적어 주세요.'}" class="${field}"></textarea></label>
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">근거 링크 (선택)<input id="fb-source" type="url" maxlength="300" placeholder="법령·공문·교육청 안내 주소" class="${field}"></label>
-                    <p class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 leading-relaxed"><b>학생·학부모 이름, 연락처 등 개인정보는 적지 마세요.</b> 깃허브로 보내면 누구나 볼 수 있는 공개 글로 등록됩니다(깃허브 계정 필요). 계정이 없으면 <b>내용 복사</b> 후 원하는 곳에 붙여 넣어 전달해 주세요.</p>
-                    <div class="flex flex-wrap justify-end gap-2">
-                        <button type="button" data-act="copyFeedback" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold">내용 복사</button>
-                        ${FEEDBACK_CONFIG.formUrl ? `<button type="button" data-act="sendFeedback" data-arg="form" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">설문으로 보내기</button>` : ''}
-                        <button type="button" data-act="sendFeedback" data-arg="github" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">깃허브로 보내기 ↗</button>
+                    <p class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 leading-relaxed"><b>학생·학부모 이름, 연락처 등 개인정보는 적지 마세요.</b> ${FEEDBACK_CONFIG.formUrl ? '설문은 계정 없이 보낼 수 있어요.' : `${typeof navigator.share === 'function' ? '메신저나 메일로 바로 보내거나, ' : ''}내용을 복사해 이 앱을 소개해 준 분이나 만든 사람에게 전해 주세요.`} 깃허브로 보내면 누구나 볼 수 있는 공개 글이 되고, 깃허브 계정이 필요해요.</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${FEEDBACK_CONFIG.formUrl ? `<button type="button" data-act="sendFeedback" data-arg="form" class="min-h-[44px] px-4 rounded-xl bg-emerald-700 text-white text-sm font-bold">설문으로 보내기</button>` : ''}
+                        ${typeof navigator.share === 'function' ? `<button type="button" data-act="shareFeedback" class="min-h-[44px] px-4 rounded-xl ${FEEDBACK_CONFIG.formUrl ? 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-blue-600 text-white'} text-sm font-bold">메신저·메일로 보내기</button>` : ''}
+                        <button type="button" data-act="copyFeedback" class="min-h-[44px] px-4 rounded-xl ${FEEDBACK_CONFIG.formUrl || typeof navigator.share === 'function' ? 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-blue-600 text-white'} text-sm font-bold">내용 복사</button>
+                        <button type="button" data-act="sendFeedback" data-arg="github" class="min-h-[44px] px-3 rounded-xl text-slate-600 dark:text-slate-300 text-sm font-bold underline">깃허브로 보내기 ↗</button>
                     </div>
                 </div>`;
             m.classList.remove('hidden');
@@ -239,17 +242,24 @@
             if (!d.ok) { showToast('항목이나 내용을 적어 주세요.', 'error'); return; }
             copyText(`${d.title}\n\n${d.body}`, '의견 내용을 복사했습니다.');
         }
+        // 휴대폰의 공유 창(카카오톡·메일 등)으로 보내기. 받는 사람은 선생님이 고름
+        async function shareFeedback() {
+            const d = feedbackDraft();
+            if (!d.ok) { showToast('항목이나 내용을 적어 주세요.', 'error'); return; }
+            try { await navigator.share({ title: `교직백서 ${d.title}`, text: `[교직백서] ${d.title}\n\n${d.body}` }); Usage.event('feedback_send'); closeSetupWizard(); }
+            catch (err) { if (err?.name !== 'AbortError') copyFeedback(); } // 공유 창을 닫은 것은 그대로 두고, 안 되면 복사
+        }
         function sendFeedback(target = 'github') {
             const d = feedbackDraft();
             if (!d.ok) { showToast('항목이나 내용을 적어 주세요.', 'error'); return; }
             let url = target === 'form' && FEEDBACK_CONFIG.formUrl
-                ? FEEDBACK_CONFIG.formUrl
+                ? FEEDBACK_CONFIG.formUrl + (FEEDBACK_CONFIG.formEntry ? `${FEEDBACK_CONFIG.formUrl.includes('?') ? '&' : '?'}usp=pp_url&${FEEDBACK_CONFIG.formEntry}=${encodeURIComponent(`${d.title}\n\n${d.body}`.slice(0, 1500))}` : '')
                 : `https://github.com/${FEEDBACK_CONFIG.repo}/issues/new?title=${encodeURIComponent(d.title)}&body=${encodeURIComponent(d.body)}`;
             if (target !== 'form' && url.length > 7000) { // 주소가 너무 길면 열리지 않으므로 본문은 복사해 붙여 넣게 함
                 copyText(`${d.title}\n\n${d.body}`, '내용이 길어 복사해 두었어요. 열리는 창의 본문에 붙여 넣어 주세요.');
                 url = `https://github.com/${FEEDBACK_CONFIG.repo}/issues/new?title=${encodeURIComponent(d.title)}`;
             }
-            if (target === 'form') copyText(`${d.title}\n\n${d.body}`, '내용을 복사했어요. 설문에 붙여 넣어 주세요.');
+            if (target === 'form' && !FEEDBACK_CONFIG.formEntry) copyText(`${d.title}\n\n${d.body}`, '내용을 복사했어요. 설문에 붙여 넣어 주세요.');
             window.open(url, '_blank', 'noopener');
             Usage.event('feedback_send');
             closeSetupWizard();
@@ -843,7 +853,9 @@
             router.init();
             if (typeof rolled === 'number') setTimeout(() => showToast(`${currentAcademicYear()}학년도를 시작했어요. ${rolled}학년도 체크는 보관했어요.`, 'info'), 600);
             startBellWatcher();
-            registerSW();
+            window.dispatchEvent(new Event('gb:ready')); // 첫 화면이 뜸 → 글꼴을 받기 시작(js/font-load.js)
+            // 처음 온 방문이면 오프라인용 파일 저장(약 500KB)을 글꼴 뒤로 미룸
+            setTimeout(registerSW, navigator.serviceWorker?.controller ? 0 : 3000);
             setTimeout(remindWeeklyAgenda, 1500);
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

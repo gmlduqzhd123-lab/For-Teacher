@@ -360,7 +360,7 @@
             const list = Storage.get('ask_notes', []);
             return (Array.isArray(list) ? list : []).filter(n => n && typeof n.text === 'string' && n.text.trim()).slice(0, 100);
         }
-        // 이 노트는 개인 기록 잠금 대상이 아니므로 명단에 있는 학생 이름(3글자 이상)은 가려서 저장. 2글자 이름은 다른 낱말과 겹칠 수 있어 가리지 않음
+        // 이 노트는 기본 잠금 대상이 아니므로(넓게 잠그기를 켜야 잠김) 명단에 있는 학생 이름(3글자 이상)은 가려서 저장. 2글자 이름은 다른 낱말과 겹칠 수 있어 가리지 않음
         function maskStudentNames(text) {
             return getClassNames().filter(n => n.length >= 3).sort((a, b) => b.length - a.length).reduce((t, n) => t.split(n).join('○○'), text);
         }
@@ -435,8 +435,9 @@
                                 ${list.length > open.length ? `<button type="button" data-act="clearDoneAskNotes" class="min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">다 물어본 것 지우기</button>` : ''}
                             </div>
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300">처음 하는 일에서 생긴 질문을 모아 두었다가 한 번에 물어보세요. 업무 풀이·용어 창의 <b>물어볼 것에 담기</b>로도 넣을 수 있어요. <b>학생 이름이나 개인정보는 적지 마세요.</b> 이 노트는 개인 기록 잠금으로 보호되지 않습니다.</p>
-                        <form class="grid grid-cols-1 sm:grid-cols-[1fr_12rem_auto] gap-2" data-on-submit="event.preventDefault(); addAskNoteFromForm()">
+                        <p class="text-xs text-slate-600 dark:text-slate-300">처음 하는 일에서 생긴 질문을 모아 두었다가 한 번에 물어보세요. 업무 풀이·용어 창의 <b>물어볼 것에 담기</b>로도 넣을 수 있어요. <b>학생 이름이나 개인정보는 적지 마세요.</b> ${Vault.wide ? '이 노트는 개인 기록 잠금으로 보호돼요.' : '이 노트는 잠기지 않아요. 백업·보안의 개인 기록 잠금에서 함께 잠글 수 있어요.'}</p>
+                        ${Vault.namesLocked() ? namesLockHTML('물어볼 것 노트가') : ''}
+                        <form class="${Vault.namesLocked() ? 'hidden' : 'grid'} grid-cols-1 sm:grid-cols-[1fr_12rem_auto] gap-2" data-on-submit="event.preventDefault(); addAskNoteFromForm()">
                             <label class="sr-only" for="ask-note-text">물어볼 내용</label><input id="ask-note-text" maxlength="200" placeholder="예: 현장체험학습 보고서는 언제까지 내나요?" class="${f}">
                             <label class="sr-only" for="ask-note-who">누구에게</label><input id="ask-note-who" maxlength="40" list="ask-note-who-list" placeholder="누구에게 (선택)" class="${f}">
                             <datalist id="ask-note-who-list">${whoOptions.map(w => `<option value="${escapeHTML(w)}"></option>`).join('')}</datalist>

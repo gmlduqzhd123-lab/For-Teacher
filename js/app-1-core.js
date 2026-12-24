@@ -1175,7 +1175,8 @@
             const [mapR, linkR, extraR, termsR, metaR, tasksR] = await Promise.all([
                 'data/legacy-map.json', 'data/public-links.json', 'data/terms-extra.json',
                 'terms.json', 'data/content-meta.json', 'data/year-tasks-extra.json'
-            ].map(url => settle(getJSON(url))));
+            ].map(url => settle(window.earlyData?.[url] || getJSON(url)))); // 먼저 요청해 둔 것(js/font-load.js)이 있으면 이어받음
+            window.earlyData = null;
             if (mapR.value) LEGACY_TERM_MAP = mapR.value.termIdMap || {}; // 예전 캐시는 묶지 않은 검색을 그대로 표시
             if (linkR.value) PUBLIC_LINKS = linkR.value; // 없으면 숫자 링크만 사용
             // 덧붙이는 용어(data/terms-extra.json, 번호 3001~): 기준 용어(terms.json)는 즐겨찾기 번호 보존을 위해 고정

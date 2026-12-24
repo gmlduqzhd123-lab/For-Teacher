@@ -4,10 +4,10 @@
  * - CDN 파일(마루부리 글꼴): 저장본 우선 → 없으면 네트워크 (미리 받지 않고, 화면이 실제로 요청할 때 저장 → 데이터 절약 모드 존중)
  * VERSION 끝의 해시는 CORE 파일 내용으로 만든 값입니다. 파일을 고치면 'node scripts/stamp-sw.mjs'로 갱신하세요. (CI가 안 맞으면 알려 줍니다)
  */
-const VERSION = 'gb1000-v38-345bf14945';
+const VERSION = 'gb1000-v38-8d43a1dadb';
 // 같은 주소(gmlduqzhd123-lab.github.io)의 다른 앱들과 저장소를 함께 쓰므로, 이 앱의 이전 캐시만 지운다.
 const CACHE_PREFIX = 'gb1000-v';
-const CORE = ['./', './index.html', './css/app.css', './css/tailwind.css', './js/data.js', './js/app-1-core.js', './js/app-2-home.js', './js/app-3-tools.js', './js/app-4-learn.js', './js/app-5-records.js', './js/app-6-shell.js', './js/app-7-school.js', './js/app-8-season.js', './js/font-load.js', './js/qr-share.js', './terms.json', './data/legacy-map.json', './data/public-links.json', './data/content-meta.json', './data/year-tasks-extra.json', './data/terms-extra.json', './manifest.webmanifest', './ys-install.js', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './vendor/fontawesome/css/all.min.css', './vendor/fontawesome/webfonts/fa-solid-900.woff2', './vendor/fontawesome/webfonts/fa-regular-400.woff2'];
+const CORE = ['./', './index.html', './css/app.css', './css/tailwind.css', './js/data.js', './js/app-1-core.js', './js/app-2-home.js', './js/app-3-tools.js', './js/app-4-learn.js', './js/app-5-records.js', './js/app-6-shell.js', './js/app-7-school.js', './js/app-8-season.js', './js/font-load.js', './js/qr-share.js', './terms.json', './data/legacy-map.json', './data/public-links.json', './data/content-meta.json', './data/year-tasks-extra.json', './data/terms-extra.json', './manifest.webmanifest', './ys-install.js', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './vendor/fontawesome/icons.css', './vendor/fontawesome/webfonts/icons-solid.woff2', './vendor/fontawesome/webfonts/icons-regular.woff2'];
 const CDN = [];
 
 self.addEventListener('install', event => {
