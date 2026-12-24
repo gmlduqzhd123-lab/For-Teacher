@@ -1159,12 +1159,16 @@
 
         const REVIEW_STATUS = {
             reviewed: { icon: '✅', label: '공식 근거와 대조 완료', tone: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800/60' },
-            stale: { icon: '🔁', label: '공식 근거와 대조 완료 · 6개월 지나 재확인 필요', tone: 'text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700/60' },
+            stale: { icon: '🔁', label: '공식 근거와 대조 완료 · 다시 확인할 때가 됨', tone: 'text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700/60' },
+            'old-guide': { icon: '📅', label: '지난 학년도 지침 기준 · 새 지침 확인 필요', tone: 'text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700/60' },
             'needs-update': { icon: '⚠️', label: '지침 변경 확인 중', tone: 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800/60' },
             'needs-review': { icon: '📝', label: '검수 전 · 실무 경험 기반 정리', tone: 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/50' }
         };
         // 검수 기록: data/content-meta.json (콘텐츠 버전이 맞을 때만 사용). 'reviewed'는 근거와 확인일이 모두 있어야 인정
         const REVIEW_STALE_DAYS = 183;
+        const REVIEW_DONE = ['reviewed', 'stale', 'old-guide']; // 근거와 대조를 마친 상태
+        function schoolYearNow(d = new Date()) { return d.getFullYear() - (d.getMonth() < 2 ? 1 : 0); } // 3월에 새 학년도 시작
+        function reviewStatusText(info) { return info.oldYear ? `${info.oldYear}학년도 지침 기준 · 새 지침 확인 필요` : REVIEW_STATUS[info.status].label; }
         function reviewInfo(publicId) {
             const record = CONTENT_META?.items?.[publicId] || null;
             const sources = (record?.sourceIds || []).map(id => (CONTENT_META.sources || []).find(src => src.id === id)).filter(Boolean);
@@ -1173,15 +1177,20 @@
             const matchingExtraData = !extraTerm || (EXTRA_TERMS_UPDATED === CONTENT_META?.extraTermsUpdatedAt &&
                 EXTRA_TERMS_VERSION === (CONTENT_META?.extraTermsVersion ?? 1));
             if (!REVIEW_STATUS[status] || (status === 'reviewed' && !(record.checkedAt && sources.length && matchingExtraData))) status = 'needs-review';
-            // 확인한 지 6개월(183일)이 넘으면 '재확인 필요'로 표시 (법령·지침 개정 반영 누락 방지)
-            if (status === 'reviewed' && (Date.now() - Date.parse(record.checkedAt)) / 86400000 > REVIEW_STALE_DAYS) status = 'stale';
-            return { status, checkedAt: status === 'needs-review' ? null : (record?.checkedAt || null), scope: record?.scope || null, sources, dataDate: (extraTerm && EXTRA_TERMS_UPDATED) || DATA_META.updatedAt || '' };
+            // 다시 확인할 날(recheckBy, scripts/review-plan.mjs가 항목마다 나눠 정함)이 지나면 표시. 날짜가 없으면 확인일부터 183일
+            const due = record?.recheckBy ? Date.parse(`${record.recheckBy}T23:59:59+09:00`) : Date.parse(record?.checkedAt) + REVIEW_STALE_DAYS * 86400000;
+            if (status === 'reviewed' && Date.now() > due) status = 'stale';
+            // 해마다 새로 나오는 지침(schoolYear)이 지난 학년도 것이면 그 학년도를 알림
+            const oldYears = sources.map(src => src.schoolYear).filter(y => y && y < schoolYearNow());
+            const oldYear = REVIEW_DONE.includes(status) && oldYears.length ? Math.max(...oldYears) : null;
+            if (oldYear) status = 'old-guide';
+            return { status, oldYear, checkedAt: status === 'needs-review' ? null : (record?.checkedAt || null), scope: record?.scope || null, sources, dataDate: (extraTerm && EXTRA_TERMS_UPDATED) || DATA_META.updatedAt || '' };
         }
         function reviewLabel(publicId) {
             const info = reviewInfo(publicId); const st = REVIEW_STATUS[info.status];
             const office = currentOffice();
             const when = info.checkedAt ? `최종 확인 ${info.checkedAt}` : (info.dataDate ? `내용 기준일 ${info.dataDate}` : '확인일 없음');
-            return `${st.icon} ${st.label} · ${when} · ${office ? `${office.name} 지침 대조 권장` : '시도교육청별 지침 확인 권장'}`;
+            return `${st.icon} ${reviewStatusText(info)} · ${when} · ${office ? `${office.name} 지침 대조 권장` : '시도교육청별 지침 확인 권장'}`;
         }
         function reviewDetailsHTML(publicId, title = reviewLabel(publicId)) {
             return `<details class="mb-3 text-xs">
@@ -1195,7 +1204,7 @@
             if (info.status === 'needs-review') return reviewPanelHTML(id);
             const st = REVIEW_STATUS[info.status];
             return `<details class="term-review group rounded-2xl">
-                        <summary class="min-h-[44px] flex items-center gap-2 px-3 rounded-2xl border ${st.tone} text-xs font-bold cursor-pointer list-none"><span>${st.icon} ${st.label}</span>${info.checkedAt ? `<span class="font-normal">· 최종 확인 ${escapeHTML(info.checkedAt)}</span>` : ''}<span class="ml-auto font-normal">근거 보기 ▾</span></summary>
+                        <summary class="min-h-[44px] flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-2 rounded-2xl border ${st.tone} text-xs font-bold cursor-pointer list-none"><span>${st.icon} ${reviewStatusText(info)}</span>${info.checkedAt ? `<span class="font-normal whitespace-nowrap">· 최종 확인 ${escapeHTML(info.checkedAt)}</span>` : ''}<span class="ml-auto font-normal whitespace-nowrap">근거 보기 ▾</span></summary>
                         <div class="mt-2">${reviewPanelHTML(id)}</div>
                     </details>`;
         }
@@ -1208,13 +1217,13 @@
             return `
                     <section aria-label="내용 확인 정보" class="p-3.5 rounded-2xl border ${st.tone} text-xs space-y-2">
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span class="font-extrabold whitespace-nowrap">${st.icon} ${st.label}</span>
+                            <span class="font-extrabold">${st.icon} ${reviewStatusText(info)}</span>
                             <span class="whitespace-nowrap">최종 확인일 <b>${escapeHTML(info.checkedAt || '아직 없음')}</b></span>
                             ${info.dataDate ? `<span class="whitespace-nowrap">내용 기준일 <b>${escapeHTML(info.dataDate)}</b></span>` : ''}
-                            ${info.scope ? `<span class="whitespace-nowrap">적용 범위 <b>${escapeHTML(info.scope)}</b></span>` : ''}
+                            ${info.scope ? `<span class="break-keep">적용 범위 <b>${escapeHTML(info.scope)}</b></span>` : ''}
                         </div>
                         ${info.sources.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="font-bold">대조한 근거</span>${info.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-800 border border-current/20 font-semibold hover:underline">${escapeHTML(src.title)} ↗</a>`).join('')}</div>` : ''}
-                        <p class="leading-relaxed opacity-90">${['reviewed', 'stale'].includes(info.status) ? '위 근거와 대조한 날짜 기준입니다. 이후 개정 여부는 근거 링크에서 확인하세요.' : '아직 공식 근거와 한 줄씩 대조하지 않은 내용입니다. 실제 처리 전 아래 근거 법령과 소속 교육청 지침을 확인하세요.'} ${office ? `${escapeHTML(office.name)} 기준 확인 권장.` : '시도교육청별로 다를 수 있습니다.'}</p>
+                        <p class="leading-relaxed opacity-90">${info.oldYear ? `${info.oldYear}학년도 지침으로 정리한 내용이에요. 새 지침에서 날짜·금액·서식이 바뀌었을 수 있으니 소속 교육청 공지를 먼저 확인하세요.` : REVIEW_DONE.includes(info.status) ? '위 근거와 대조한 날짜 기준입니다. 이후 개정 여부는 근거 링크에서 확인하세요.' : '아직 공식 근거와 한 줄씩 대조하지 않은 내용입니다. 실제 처리 전 아래 근거 법령과 소속 교육청 지침을 확인하세요.'} ${office ? `${escapeHTML(office.name)} 기준 확인 권장.` : '시도교육청별로 다를 수 있습니다.'}</p>
                     </section>`;
         }
         // 검수 우선 목록(data/content-meta.json reviewPriority): 많이 찾고 틀리면 곤란한 용어부터 공식 근거와 대조
@@ -1224,9 +1233,9 @@
                 const item = DB.find(d => d.id === id && !d._generated); if (!item) return null;
                 applyTermEnrichment(item);
                 const info = reviewInfo(entry.id);
-                const sources = ['reviewed', 'stale'].includes(info.status) ? info.sources : (entry.suggestedSourceIds || []).map(sid => (CONTENT_META.sources || []).find(src => src.id === sid)).filter(Boolean);
+                const sources = REVIEW_DONE.includes(info.status) ? info.sources : (entry.suggestedSourceIds || []).map(sid => (CONTENT_META.sources || []).find(src => src.id === sid)).filter(Boolean);
                 return { publicId: entry.id, item, info, sources };
-            }).filter(Boolean).sort((a, b) => (b.info.status === 'stale') - (a.info.status === 'stale'));
+            }).filter(Boolean).sort((a, b) => (b.info.status !== 'reviewed') - (a.info.status !== 'reviewed'));
         }
         function reviewQueueHTML() {
             const q = reviewQueue(); if (!q.length) return '';
@@ -1235,12 +1244,12 @@
                         <details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
                             <summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">검수 우선 ${q.length}개 (${done}개 완료) · 대조표 받기</summary>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어를 열어 확인일, 적용 범위와 대조한 근거를 볼 수 있어요. 수정이 필요한 내용은 &lsquo;틀린 내용 신고&rsquo;로 알려 주세요.</p>
-                            <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><span aria-hidden="true">${x.info.status === 'reviewed' ? '✅' : '📝'}</span><button type="button" data-id="${x.item.id}" data-on-click="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
+                            <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><span aria-hidden="true">${REVIEW_STATUS[x.info.status].icon}</span><button type="button" data-id="${x.item.id}" data-on-click="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
                             <div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="exportReviewSheet" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-file-csv"></i> 대조표 엑셀(CSV)</button><button type="button" data-act="printReviewSheet" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 대조표 인쇄</button></div>
                         </details>`;
         }
         function reviewSheetRows() {
-            return reviewQueue().map((x, n) => ({ n: n + 1, keyword: x.item.keyword, category: x.item.category, desc: x.item.description, metrics: (x.item.metrics || []).join(' / '), sources: x.sources.map(src => src.title).join(', '), links: x.sources.map(src => src.url).join(' '), status: x.info.status === 'reviewed' ? `대조 완료 ${x.info.checkedAt}` : '검수 전' }));
+            return reviewQueue().map((x, n) => ({ n: n + 1, keyword: x.item.keyword, category: x.item.category, desc: x.item.description, metrics: (x.item.metrics || []).join(' / '), sources: x.sources.map(src => src.title).join(', '), links: x.sources.map(src => src.url).join(' '), status: REVIEW_DONE.includes(x.info.status) ? `${x.info.status === 'reviewed' ? '대조 완료' : reviewStatusText(x.info)} ${x.info.checkedAt}` : REVIEW_STATUS[x.info.status].label }));
         }
         function exportReviewSheet() {
             const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
@@ -1257,7 +1266,7 @@
         }
         function reviewSummary() {
             const items = Object.keys(CONTENT_META?.items || {});
-            const counts = { reviewed: 0, stale: 0, 'needs-update': 0, 'needs-review': 0 };
+            const counts = { reviewed: 0, stale: 0, 'old-guide': 0, 'needs-update': 0, 'needs-review': 0 };
             items.forEach(id => { counts[reviewInfo(id).status]++; });
             return { total: items.length, ...counts };
         }

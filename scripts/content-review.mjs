@@ -8,14 +8,21 @@
 //   node scripts/content-review.mjs mark term:4 --source law-school-violence [--source ...] [--date 2026-10-25] [--scope 전국 공통]
 //   node scripts/content-review.mjs change term:4 --type fix --note "무엇을 고쳤는지" [--date YYYY-MM-DD]   ('최근 바뀐 내용'에 표시. add = 보탬)
 //   node scripts/content-review.mjs flag term:4      (지침 변경 확인 필요로 표시)
+//   node scripts/content-review.mjs due [--days 30]  (곧 다시 확인할 항목)
+//   node scripts/content-review.mjs years [--year 2027]   (그 학년도에 새 지침으로 바꿔야 할 근거와 항목)
+//   node scripts/content-review.mjs renew <지난 근거ID> --id <새 근거ID> --title "…" --url "…" --year 2027   (새 지침 등록 + 관련 항목을 '지침 변경 확인 중'으로)
+//   node scripts/content-review.mjs plan             (다시 확인할 날짜를 전체 새로 나눔)
 //   node scripts/content-review.mjs reset term:4     (검수 전으로 되돌림)
 //
 // 'reviewed'는 공식 근거(--source)와 확인일이 모두 있어야 기록됩니다.
 import fs from 'node:fs';
+import { pickRecheck, planAll, schoolYearOf, weeklyLoad } from './review-plan.mjs';
 
 const file = new URL('../data/content-meta.json', import.meta.url);
 const meta = JSON.parse(fs.readFileSync(file, 'utf8'));
-const [cmd, target, ...rest] = process.argv.slice(2);
+const [cmd, ...args] = process.argv.slice(2);
+const target = args[0]?.startsWith('--') ? undefined : args[0];
+const rest = target === undefined ? args : args.slice(1);
 
 function opt(name) {
   const values = [];
@@ -25,6 +32,16 @@ function opt(name) {
 function fail(message) { console.error(`오류: ${message}`); process.exit(1); }
 function today() { return new Date().toISOString().slice(0, 10); }
 function save() { fs.writeFileSync(file, `${JSON.stringify(meta, null, 2)}\n`); }
+const read = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 'utf8'));
+let names = null;
+function nameOf(id) {
+  if (!names) {
+    const base = read('../terms.json'), extra = read('../data/terms-extra.json');
+    names = new Map([...base.terms, ...extra.terms].map(t => [`term:${t.id}`, t.keyword]));
+  }
+  return names.get(id) || '';
+}
+const usedBy = sourceId => Object.keys(meta.items).filter(id => meta.items[id].sourceIds.includes(sourceId));
 function item(id) {
   if (!id) fail('항목 ID가 필요합니다. 예: term:4, situation:student-injury');
   const record = meta.items[id];
@@ -65,8 +82,9 @@ switch (cmd) {
     Object.assign(record, { reviewStatus: 'reviewed', checkedAt: date, sourceIds: [...new Set(sourceIds)] });
     const scope = opt('scope')[0];
     if (scope) record.scope = scope;
+    record.recheckBy = pickRecheck(target, meta);
     save();
-    console.log(`${target}: 대조 완료 (${date})`);
+    console.log(`${target}: 대조 완료 (${date}) · 다시 확인할 날 ${record.recheckBy}`);
     break;
   }
   case 'change': {
@@ -88,10 +106,45 @@ switch (cmd) {
   }
   case 'reset': {
     Object.assign(item(target), { reviewStatus: 'needs-review', checkedAt: null, scope: null, sourceIds: [] });
+    delete meta.items[target].recheckBy;
     save();
     console.log(`${target}: 검수 전으로 되돌림`);
     break;
   }
+  case 'due': {
+    const days = Number(opt('days')[0] || 30), until = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+    const list = Object.entries(meta.items).filter(([, r]) => r.reviewStatus === 'needs-update' || (r.recheckBy && r.recheckBy <= until)).sort((a, b) => (a[1].recheckBy || '').localeCompare(b[1].recheckBy || ''));
+    for (const [id, r] of list) console.log(`${r.recheckBy || '-'}  ${id.padEnd(22)} ${nameOf(id)}${r.reviewStatus === 'needs-update' ? ' (변경 확인 중)' : ''}`);
+    console.log(`${until}까지 다시 확인할 항목 ${list.length}개`);
+    break;
+  }
+  case 'years': {
+    const year = Number(opt('year')[0] || schoolYearOf(today()) + 1), items = new Set();
+    for (const src of meta.sources.filter(s => s.schoolYear && s.schoolYear < year)) {
+      const ids = usedBy(src.id); ids.forEach(id => items.add(id));
+      console.log(`\n[${src.schoolYear}] ${src.id} · ${src.title}\n  ${src.url}\n  ${ids.map(id => `${id}${nameOf(id) ? ` ${nameOf(id)}` : ''}`).join(', ')}`);
+    }
+    console.log(`\n${year}학년도 지침으로 바꿔야 할 항목 ${items.size}개. 새 지침이 나오면: renew <지난 근거ID> --id … --title … --url … --year ${year}`);
+    break;
+  }
+  case 'renew': {
+    const old = meta.sources.find(s => s.id === target); if (!old) fail(`등록되지 않은 근거: ${target}`);
+    const [id, title, url] = ['id', 'title', 'url'].map(k => opt(k)[0]), schoolYear = Number(opt('year')[0]);
+    if (!id || !title || !url || !(schoolYear > 2000)) fail('--id, --title, --url, --year 가 모두 필요합니다.');
+    if (meta.sources.some(s => s.id === id)) fail(`이미 있는 근거 ID: ${id}`);
+    meta.sources.push({ id, title, kind: old.kind, url, schoolYear });
+    const ids = usedBy(old.id);
+    for (const x of ids) meta.items[x].reviewStatus = 'needs-update';
+    save();
+    console.log(`새 근거 등록: ${title}\n아래 ${ids.length}개를 새 지침과 대조한 뒤 mark 로 기록하세요. (그때까지 앱에는 '지침 변경 확인 중'으로 보입니다)`);
+    for (const x of ids) console.log(`  node scripts/content-review.mjs mark ${x} ${meta.items[x].sourceIds.map(s => `--source ${s === old.id ? id : s}`).join(' ')}   # ${nameOf(x)}`);
+    break;
+  }
+  case 'plan': {
+    planAll(meta); save();
+    console.log(`다시 확인할 날짜를 나눴습니다. 가장 많은 주: ${Math.max(...weeklyLoad(meta).values())}개`);
+    break;
+  }
   default:
-    console.log('사용법: node scripts/content-review.mjs <status|sources|show|mark|change|flag|reset> [항목ID] [--source 근거ID] [--date YYYY-MM-DD] [--scope 범위]');
+    console.log('사용법: node scripts/content-review.mjs <status|sources|show|due|years|mark|change|flag|renew|plan|reset> [항목ID] [--source 근거ID] [--date YYYY-MM-DD] [--scope 범위]');
 }

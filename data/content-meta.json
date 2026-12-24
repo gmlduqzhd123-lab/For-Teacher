@@ -236,7 +236,8 @@
       "id": "school-violence-guide-2026",
       "title": "교육부 2026년 학교폭력 사안처리 가이드북",
       "kind": "교육부 자료",
-      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=316&boardSeq=105456&lev=0&m=030214&opType=N"
+      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=316&boardSeq=105456&lev=0&m=030214&opType=N",
+      "schoolYear": 2026
     },
     {
       "id": "law-school-self",
@@ -260,7 +261,8 @@
       "id": "student-record-guide-2026",
       "title": "교육부 2026학년도 학교생활기록부 기재요령(초등학교)",
       "kind": "교육부 자료",
-      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=316&boardSeq=105372&lev=0&m=030215&opType=N&s=moe&statusYN=W"
+      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=316&boardSeq=105372&lev=0&m=030215&opType=N&s=moe&statusYN=W",
+      "schoolYear": 2026
     },
     {
       "id": "law-school-council",
@@ -357,12 +359,6 @@
       "title": "보건복지부 아동학대 신고 안내(112)",
       "kind": "보건복지부 자료",
       "url": "https://www.mohw.go.kr/menu.es?mid=a10711050100"
-    },
-    {
-      "id": "review-regional",
-      "title": "경기도교육청 2026학년도 교육공무원 인사관리세부기준(유치원·초등)",
-      "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2025/08/7dd6a698-4d2c-4468-9936-78eca2fc53be.pdf"
     },
     {
       "id": "review-edu",
@@ -515,12 +511,6 @@
       "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030111/BBS_202204070143446140.pdf"
     },
     {
-      "id": "review-cook",
-      "title": "경기도교육청 2025 학교급식 기본방향",
-      "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030174/BBS_202503261120138131.pdf"
-    },
-    {
       "id": "review-care",
       "title": "경기도교육청 구인구직 교육공무직 채용 사례",
       "kind": "교육청 자료",
@@ -620,7 +610,8 @@
       "id": "review-assessment-2026",
       "title": "2026 학교생활기록부 종합지원포털 초등 교과 평가 안내",
       "kind": "교육부 자료",
-      "url": "https://star.moe.go.kr/web/contents/m30103.do?id=118564&schM=view"
+      "url": "https://star.moe.go.kr/web/contents/m30103.do?id=118564&schM=view",
+      "schoolYear": 2026
     },
     {
       "id": "review-regular-exam",
@@ -698,7 +689,8 @@
       "id": "review-gyeonggi-academic-support",
       "title": "경기도교육청 2026 기초학력 보장 지원 계획",
       "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/01/195d3e8c-b762-4d29-9cf1-d170076171da.pdf"
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/01/195d3e8c-b762-4d29-9cf1-d170076171da.pdf",
+      "schoolYear": 2026
     },
     {
       "id": "review-special-education",
@@ -740,13 +732,15 @@
       "id": "review-field-2026",
       "title": "경기도교육청 2026 현장체험학습 운영 길라잡이",
       "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10961&nttSn=2377591"
+      "url": "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10961&nttSn=2377591",
+      "schoolYear": 2026
     },
     {
       "id": "review-school-sports-2026",
       "title": "경기도교육청 2026 학교체육 업무매뉴얼",
       "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=7&nttSn=2340436"
+      "url": "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=7&nttSn=2340436",
+      "schoolYear": 2026
     },
     {
       "id": "review-student-athlete",
@@ -806,7 +800,8 @@
       "id": "review-meal-gyeonggi",
       "title": "경기도교육청 2026 학교급식 기본방향",
       "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/02/29bad70f-478d-472d-aeca-ed9a951a77a4.pdf"
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/02/29bad70f-478d-472d-aeca-ed9a951a77a4.pdf",
+      "schoolYear": 2026
     },
     {
       "id": "review-meal-law",
@@ -818,13 +813,15 @@
       "id": "review-care-2026",
       "title": "교육부 2026 초등돌봄교육(늘봄학교) 운영 길라잡이",
       "kind": "교육부 자료",
-      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=72782&boardSeq=105180&lev=0&m=030215"
+      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=72782&boardSeq=105180&lev=0&m=030215",
+      "schoolYear": 2026
     },
     {
       "id": "review-care-policy-2026",
       "title": "교육부 2026 온동네 초등돌봄·교육 추진 방안",
       "kind": "교육부 자료",
-      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=105261&lev=0&m=020402"
+      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=105261&lev=0&m=020402",
+      "schoolYear": 2026
     },
     {
       "id": "review-digital-selection",
@@ -848,7 +845,8 @@
       "id": "review-device-management",
       "title": "경기도교육청 2026 학생생활규정 운영 매뉴얼",
       "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/03/4ed4f354-61af-4772-b077-97644c4e5e85.pdf"
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/03/4ed4f354-61af-4772-b077-97644c4e5e85.pdf",
+      "schoolYear": 2026
     },
     {
       "id": "review-school-sports-day",
@@ -926,7 +924,8 @@
       "id": "review-performance-local",
       "title": "서울특별시동부교육지원청 2026 교육공무원·기간제교사 성과상여금 안내",
       "kind": "교육청 자료",
-      "url": "https://dbedu.sen.go.kr/CMS/school/school04/school0402/school040201/1354500_2852.html"
+      "url": "https://dbedu.sen.go.kr/CMS/school/school04/school0402/school040201/1354500_2852.html",
+      "schoolYear": 2026
     },
     {
       "id": "review-qualifications",
@@ -1040,13 +1039,15 @@
       "id": "goe-life-respect-2023",
       "title": "경기도교육청 2023년 2학기 생명존중 교육주간 운영 계획(교사용 자살징후 체크리스트)",
       "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030138/BBS_202308250324342350.pdf"
+      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030138/BBS_202308250324342350.pdf",
+      "schoolYear": 2023
     },
     {
       "id": "goe-crisis-2023",
       "title": "경기도교육청 2023 위기학생 지원 계획",
       "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030138/BBS_202303100210472570.pdf"
+      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030138/BBS_202303100210472570.pdf",
+      "schoolYear": 2023
     },
     {
       "id": "mohw-109",
@@ -1112,17 +1113,29 @@
       "id": "goe-budget-2026",
       "title": "경기도교육청 2026학년도 학교회계 예산편성 기본지침",
       "kind": "교육청 자료",
-      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/01/963f27ea-ce76-43e1-a1fc-046fa78c3a1d.pdf"
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/01/963f27ea-ce76-43e1-a1fc-046fa78c3a1d.pdf",
+      "schoolYear": 2026
+    },
+    {
+      "id": "review-regional-2027",
+      "title": "경기도교육청 2027학년도 교육공무원 인사관리세부기준(유치원·초등, 2026. 10. 28. 개정)",
+      "kind": "교육청 자료",
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/10/09c7c40a-450d-4e2f-9403-da4afc617848.pdf",
+      "schoolYear": 2027
     }
   ],
   "items": {
     "term:1": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
-      "scope": "2026학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
+      "checkedAt": "2026-12-24",
+      "scope": "2027학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
       "sourceIds": [
-        "review-regional"
-      ]
+        "review-regional-2027"
+      ],
+      "recheckBy": "2027-03-28",
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
     },
     "term:2": {
       "reviewStatus": "reviewed",
@@ -1130,7 +1143,8 @@
       "scope": "교육공무원법 적용 교육전문직원",
       "sourceIds": [
         "review-edu"
-      ]
+      ],
+      "recheckBy": "2027-06-06"
     },
     "term:3": {
       "reviewStatus": "reviewed",
@@ -1138,7 +1152,8 @@
       "scope": "서울 공립학교 회계 규칙을 예시로 설명. 다른 지역은 관할 규칙 적용",
       "sourceIds": [
         "seoul-school-account"
-      ]
+      ],
+      "recheckBy": "2027-05-16"
     },
     "term:4": {
       "reviewStatus": "reviewed",
@@ -1150,7 +1165,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-14"
     },
     "term:5": {
       "reviewStatus": "reviewed",
@@ -1159,7 +1175,8 @@
       "sourceIds": [
         "review-neis",
         "law-student-record"
-      ]
+      ],
+      "recheckBy": "2027-06-13"
     },
     "term:6": {
       "reviewStatus": "reviewed",
@@ -1168,7 +1185,8 @@
       "sourceIds": [
         "review-keris",
         "seoul-school-account"
-      ]
+      ],
+      "recheckBy": "2027-06-20"
     },
     "term:7": {
       "reviewStatus": "reviewed",
@@ -1177,7 +1195,8 @@
       "sourceIds": [
         "review-role",
         "law-edu-officials"
-      ]
+      ],
+      "recheckBy": "2027-05-10"
     },
     "term:8": {
       "reviewStatus": "reviewed",
@@ -1185,7 +1204,8 @@
       "scope": "초·중등교육법 적용 학교",
       "sourceIds": [
         "review-role"
-      ]
+      ],
+      "recheckBy": "2027-05-22"
     },
     "term:9": {
       "reviewStatus": "reviewed",
@@ -1194,7 +1214,8 @@
       "sourceIds": [
         "review-research",
         "review-promotion"
-      ]
+      ],
+      "recheckBy": "2027-06-27"
     },
     "term:10": {
       "reviewStatus": "reviewed",
@@ -1205,40 +1226,57 @@
         "safety-duty",
         "safety-medical-benefit",
         "safety-notice"
-      ]
+      ],
+      "recheckBy": "2027-05-02"
     },
     "term:11": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
-      "scope": "2026학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
+      "checkedAt": "2026-12-24",
+      "scope": "2027학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
       "sourceIds": [
-        "review-regional"
-      ]
+        "review-regional-2027"
+      ],
+      "recheckBy": "2027-04-04",
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
     },
     "term:12": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
-      "scope": "2026학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
+      "checkedAt": "2026-12-24",
+      "scope": "2027학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
       "sourceIds": [
-        "review-regional"
-      ]
+        "review-regional-2027"
+      ],
+      "recheckBy": "2027-04-11",
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
     },
     "term:13": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "교육공무원 인사. 세부 기준은 소속 교육청 확인",
       "sourceIds": [
         "review-appoint",
-        "review-regional"
-      ]
+        "review-regional-2027"
+      ],
+      "recheckBy": "2027-04-18",
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
     },
     "term:14": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
-      "scope": "2026학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
+      "checkedAt": "2026-12-24",
+      "scope": "2027학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
       "sourceIds": [
-        "review-regional"
-      ]
+        "review-regional-2027"
+      ],
+      "recheckBy": "2027-03-21",
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
     },
     "term:15": {
       "reviewStatus": "reviewed",
@@ -1246,7 +1284,8 @@
       "scope": "교육공무원임용령 적용 파견",
       "sourceIds": [
         "review-dispatch"
-      ]
+      ],
+      "recheckBy": "2027-05-22"
     },
     "term:16": {
       "reviewStatus": "reviewed",
@@ -1257,7 +1296,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-06-05"
     },
     "term:17": {
       "reviewStatus": "reviewed",
@@ -1265,7 +1305,8 @@
       "scope": "국가공무원 명예퇴직수당 규정의 지급 대상",
       "sourceIds": [
         "review-early"
-      ]
+      ],
+      "recheckBy": "2027-05-10"
     },
     "term:18": {
       "reviewStatus": "reviewed",
@@ -1273,7 +1314,8 @@
       "scope": "초·중등 교육공무원. 대학 교원은 별도 기준",
       "sourceIds": [
         "review-retirement"
-      ]
+      ],
+      "recheckBy": "2027-05-10"
     },
     "term:19": {
       "reviewStatus": "reviewed",
@@ -1281,15 +1323,20 @@
       "scope": "공무원 비위사건 처리규정 적용 공무원",
       "sourceIds": [
         "review-resign"
-      ]
+      ],
+      "recheckBy": "2027-06-07"
     },
     "term:20": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
-      "scope": "2026학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
+      "checkedAt": "2026-12-24",
+      "scope": "2027학년도 경기도 유치원·초등 기준을 사례로 설명. 실제 신청은 소속 교육청의 해당 인사 공고 적용",
       "sourceIds": [
-        "review-regional"
-      ]
+        "review-regional-2027"
+      ],
+      "recheckBy": "2027-03-28",
+      "changedAt": "2026-12-24",
+      "changeType": "fix",
+      "change": "경기도 예시를 2027학년도 인사 기준으로 바꿈"
     },
     "term:21": {
       "reviewStatus": "reviewed",
@@ -1300,7 +1347,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "fix",
-      "change": "학교폭력 가산점과 연수 가산점 상한 추가"
+      "change": "학교폭력 가산점과 연수 가산점 상한 추가",
+      "recheckBy": "2027-08-21"
     },
     "term:22": {
       "reviewStatus": "reviewed",
@@ -1308,7 +1356,8 @@
       "scope": "교육공무원 승진규정의 적용 대상",
       "sourceIds": [
         "review-promotion"
-      ]
+      ],
+      "recheckBy": "2027-06-14"
     },
     "term:23": {
       "reviewStatus": "reviewed",
@@ -1316,7 +1365,8 @@
       "scope": "교육공무원 승진규정의 적용 대상",
       "sourceIds": [
         "review-promotion"
-      ]
+      ],
+      "recheckBy": "2027-06-21"
     },
     "term:24": {
       "reviewStatus": "reviewed",
@@ -1324,7 +1374,8 @@
       "scope": "모범공무원 규정 적용 공무원",
       "sourceIds": [
         "review-merit"
-      ]
+      ],
+      "recheckBy": "2027-06-28"
     },
     "term:25": {
       "reviewStatus": "reviewed",
@@ -1332,7 +1383,8 @@
       "scope": "교육공무원법 적용 학교의 교장 공모",
       "sourceIds": [
         "review-principal"
-      ]
+      ],
+      "recheckBy": "2027-07-24"
     },
     "term:26": {
       "reviewStatus": "reviewed",
@@ -1340,7 +1392,8 @@
       "scope": "교육공무원법 적용 교육전문직원",
       "sourceIds": [
         "review-edu"
-      ]
+      ],
+      "recheckBy": "2027-07-04"
     },
     "term:27": {
       "reviewStatus": "reviewed",
@@ -1348,7 +1401,8 @@
       "scope": "교육공무원법 적용 교육전문직원",
       "sourceIds": [
         "review-edu"
-      ]
+      ],
+      "recheckBy": "2027-07-11"
     },
     "term:28": {
       "reviewStatus": "reviewed",
@@ -1356,7 +1410,8 @@
       "scope": "교육공무원법 적용 기간제교원",
       "sourceIds": [
         "review-fixed"
-      ]
+      ],
+      "recheckBy": "2027-07-12"
     },
     "term:29": {
       "reviewStatus": "reviewed",
@@ -1365,7 +1420,8 @@
       "sourceIds": [
         "review-lecturer",
         "review-role"
-      ]
+      ],
+      "recheckBy": "2027-07-05"
     },
     "term:30": {
       "reviewStatus": "reviewed",
@@ -1373,7 +1429,8 @@
       "scope": "공무원수당 규정 적용 공무원",
       "sourceIds": [
         "review-seniority"
-      ]
+      ],
+      "recheckBy": "2027-01-24"
     },
     "term:31": {
       "reviewStatus": "reviewed",
@@ -1381,7 +1438,8 @@
       "scope": "맞춤형 복지 운영의 일반 기준. 학교별 운영 세부는 소속 기관 확인",
       "sourceIds": [
         "review-welfare"
-      ]
+      ],
+      "recheckBy": "2027-01-31"
     },
     "term:32": {
       "reviewStatus": "reviewed",
@@ -1389,7 +1447,8 @@
       "scope": "공무원보수규정 호봉제 적용 공무원",
       "sourceIds": [
         "review-paystep"
-      ]
+      ],
+      "recheckBy": "2027-01-24"
     },
     "term:33": {
       "reviewStatus": "reviewed",
@@ -1397,7 +1456,8 @@
       "scope": "공무원수당 규정 적용 공무원",
       "sourceIds": [
         "review-allowances"
-      ]
+      ],
+      "recheckBy": "2027-01-31"
     },
     "term:34": {
       "reviewStatus": "reviewed",
@@ -1405,7 +1465,8 @@
       "scope": "공무원수당 규정 적용 공무원",
       "sourceIds": [
         "review-allowances"
-      ]
+      ],
+      "recheckBy": "2027-01-24"
     },
     "term:35": {
       "reviewStatus": "reviewed",
@@ -1413,7 +1474,8 @@
       "scope": "공무원수당 규정 적용 공무원",
       "sourceIds": [
         "review-allowances"
-      ]
+      ],
+      "recheckBy": "2027-01-31"
     },
     "term:36": {
       "reviewStatus": "reviewed",
@@ -1424,7 +1486,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "fix",
-      "change": "1996~2009년 임용자의 연금 개시 나이 추가"
+      "change": "1996~2009년 임용자의 연금 개시 나이 추가",
+      "recheckBy": "2027-08-28"
     },
     "term:37": {
       "reviewStatus": "reviewed",
@@ -1432,7 +1495,8 @@
       "scope": "공무원연금법 적용 공무원",
       "sourceIds": [
         "review-pension"
-      ]
+      ],
+      "recheckBy": "2027-07-12"
     },
     "term:38": {
       "reviewStatus": "reviewed",
@@ -1441,7 +1505,8 @@
       "sourceIds": [
         "review-injury",
         "service-sick"
-      ]
+      ],
+      "recheckBy": "2027-07-19"
     },
     "term:39": {
       "reviewStatus": "reviewed",
@@ -1450,7 +1515,8 @@
       "sourceIds": [
         "review-council",
         "law-elem-sec-edu-decree"
-      ]
+      ],
+      "recheckBy": "2027-07-19"
     },
     "term:40": {
       "reviewStatus": "reviewed",
@@ -1458,7 +1524,8 @@
       "scope": "서울 조례를 사례로 설명. 지역별 조례 및 학교 회칙 적용",
       "sourceIds": [
         "review-parents"
-      ]
+      ],
+      "recheckBy": "2027-07-18"
     },
     "term:41": {
       "reviewStatus": "reviewed",
@@ -1469,7 +1536,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "fix",
-      "change": "법에 없는 예시 삭제"
+      "change": "법에 없는 예시 삭제",
+      "recheckBy": "2027-09-04"
     },
     "term:42": {
       "reviewStatus": "reviewed",
@@ -1477,7 +1545,8 @@
       "scope": "경기도 업무분장 예시. 담당자와 권한은 학교별 규정 확인",
       "sourceIds": [
         "review-office"
-      ]
+      ],
+      "recheckBy": "2027-07-25"
     },
     "term:43": {
       "reviewStatus": "reviewed",
@@ -1485,15 +1554,17 @@
       "scope": "경기도 업무분장 예시. 담당자와 권한은 학교별 규정 확인",
       "sourceIds": [
         "review-office"
-      ]
+      ],
+      "recheckBy": "2027-08-01"
     },
     "term:44": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-24",
       "scope": "경기도 학교급식 인력 구분 예시. 직무는 해당 교육청과 학교 기준 확인",
       "sourceIds": [
-        "review-cook"
-      ]
+        "review-meal-gyeonggi"
+      ],
+      "recheckBy": "2027-04-04"
     },
     "term:45": {
       "reviewStatus": "reviewed",
@@ -1501,7 +1572,8 @@
       "scope": "경기도 초등학교 공고의 직무 예시. 소속 기관 기준 적용",
       "sourceIds": [
         "review-care"
-      ]
+      ],
+      "recheckBy": "2027-08-08"
     },
     "term:46": {
       "reviewStatus": "reviewed",
@@ -1509,7 +1581,8 @@
       "scope": "초·중등교육법 및 시행령 제42조 적용 학교",
       "sourceIds": [
         "review-lecturer"
-      ]
+      ],
+      "recheckBy": "2027-07-26"
     },
     "term:47": {
       "reviewStatus": "reviewed",
@@ -1517,7 +1590,8 @@
       "scope": "초등학교 스포츠강사",
       "sourceIds": [
         "review-sport"
-      ]
+      ],
+      "recheckBy": "2027-07-31"
     },
     "term:48": {
       "reviewStatus": "reviewed",
@@ -1525,7 +1599,8 @@
       "scope": "학교도서관의 사서교사",
       "sourceIds": [
         "review-library"
-      ]
+      ],
+      "recheckBy": "2027-08-07"
     },
     "term:49": {
       "reviewStatus": "reviewed",
@@ -1533,7 +1608,8 @@
       "scope": "학교급식법 적용 영양교사",
       "sourceIds": [
         "review-nutrition"
-      ]
+      ],
+      "recheckBy": "2027-07-26"
     },
     "term:50": {
       "reviewStatus": "reviewed",
@@ -1541,7 +1617,8 @@
       "scope": "학교보건법 적용 학교",
       "sourceIds": [
         "review-health"
-      ]
+      ],
+      "recheckBy": "2027-08-02"
     },
     "term:51": {
       "reviewStatus": "reviewed",
@@ -1549,7 +1626,8 @@
       "scope": "초·중등학교 전문상담교사의 배치와 자격",
       "sourceIds": [
         "review-counsel"
-      ]
+      ],
+      "recheckBy": "2027-08-14"
     },
     "term:52": {
       "reviewStatus": "reviewed",
@@ -1558,7 +1636,8 @@
       "sourceIds": [
         "review-iep",
         "law-special-edu"
-      ]
+      ],
+      "recheckBy": "2027-08-02"
     },
     "term:53": {
       "reviewStatus": "reviewed",
@@ -1571,7 +1650,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-09-11"
     },
     "term:54": {
       "reviewStatus": "reviewed",
@@ -1584,7 +1664,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-09-18"
     },
     "term:55": {
       "reviewStatus": "reviewed",
@@ -1592,7 +1673,8 @@
       "scope": "지방계약법 적용 기관",
       "sourceIds": [
         "review-contract"
-      ]
+      ],
+      "recheckBy": "2027-08-09"
     },
     "term:56": {
       "reviewStatus": "reviewed",
@@ -1603,7 +1685,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-08-21"
     },
     "term:57": {
       "reviewStatus": "reviewed",
@@ -1612,7 +1695,8 @@
       "sourceIds": [
         "review-facilities",
         "law-edu-facility-decree"
-      ]
+      ],
+      "recheckBy": "2027-08-16"
     },
     "term:58": {
       "reviewStatus": "reviewed",
@@ -1623,7 +1707,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-08-28"
     },
     "term:59": {
       "reviewStatus": "reviewed",
@@ -1632,7 +1717,8 @@
       "sourceIds": [
         "review-privacy",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-08-23"
     },
     "term:60": {
       "reviewStatus": "reviewed",
@@ -1643,7 +1729,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-09-04"
     },
     "term:61": {
       "reviewStatus": "reviewed",
@@ -1651,7 +1738,8 @@
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
-      ]
+      ],
+      "recheckBy": "2027-08-21"
     },
     "term:62": {
       "reviewStatus": "reviewed",
@@ -1659,7 +1747,8 @@
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
-      ]
+      ],
+      "recheckBy": "2027-08-28"
     },
     "term:63": {
       "reviewStatus": "reviewed",
@@ -1667,7 +1756,8 @@
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
-      ]
+      ],
+      "recheckBy": "2027-08-30"
     },
     "term:64": {
       "reviewStatus": "reviewed",
@@ -1675,7 +1765,8 @@
       "scope": "행정업무 규정의 문서 처리 기준. 메뉴와 결재선은 소속 기관 지침 확인",
       "sourceIds": [
         "review-document"
-      ]
+      ],
+      "recheckBy": "2027-09-06"
     },
     "term:65": {
       "reviewStatus": "reviewed",
@@ -1684,7 +1775,8 @@
       "sourceIds": [
         "review-template",
         "review-document"
-      ]
+      ],
+      "recheckBy": "2027-09-13"
     },
     "term:66": {
       "reviewStatus": "reviewed",
@@ -1692,7 +1784,8 @@
       "scope": "행정업무 규정 적용 문서. 사업별 별도 서식 확인",
       "sourceIds": [
         "review-template"
-      ]
+      ],
+      "recheckBy": "2027-08-15"
     },
     "term:67": {
       "reviewStatus": "reviewed",
@@ -1700,7 +1793,8 @@
       "scope": "2026학년도 초등 전 학년 (2022 개정 교육과정)",
       "sourceIds": [
         "review-curriculum-2022"
-      ]
+      ],
+      "recheckBy": "2027-05-09"
     },
     "term:68": {
       "reviewStatus": "reviewed",
@@ -1710,7 +1804,8 @@
         "review-curriculum-cca-2022",
         "review-curriculum-2022",
         "student-record-guide-2026"
-      ]
+      ],
+      "recheckBy": "2027-04-11"
     },
     "term:69": {
       "reviewStatus": "reviewed",
@@ -1719,7 +1814,8 @@
       "sourceIds": [
         "review-curriculum-cca-2022",
         "review-curriculum-2022"
-      ]
+      ],
+      "recheckBy": "2027-05-24"
     },
     "term:70": {
       "reviewStatus": "reviewed",
@@ -1729,7 +1825,8 @@
         "review-curriculum-cca-2022",
         "review-curriculum-2022",
         "student-record-guide-2026"
-      ]
+      ],
+      "recheckBy": "2027-04-18"
     },
     "term:71": {
       "reviewStatus": "reviewed",
@@ -1739,7 +1836,8 @@
         "review-curriculum-cca-2022",
         "review-curriculum-service",
         "student-record-guide-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-14"
     },
     "term:72": {
       "reviewStatus": "reviewed",
@@ -1749,7 +1847,8 @@
         "review-curriculum-cca-2022",
         "review-curriculum-2022",
         "student-record-guide-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-21"
     },
     "term:73": {
       "reviewStatus": "reviewed",
@@ -1758,7 +1857,8 @@
       "sourceIds": [
         "review-assessment-2026",
         "rule-student-record"
-      ]
+      ],
+      "recheckBy": "2027-03-28"
     },
     "term:74": {
       "reviewStatus": "reviewed",
@@ -1767,7 +1867,8 @@
       "sourceIds": [
         "review-assessment-2026",
         "rule-student-record"
-      ]
+      ],
+      "recheckBy": "2027-04-04"
     },
     "term:75": {
       "reviewStatus": "reviewed",
@@ -1776,7 +1877,8 @@
       "sourceIds": [
         "review-regular-exam",
         "rule-student-record"
-      ]
+      ],
+      "recheckBy": "2027-05-16"
     },
     "term:76": {
       "reviewStatus": "reviewed",
@@ -1785,7 +1887,8 @@
       "sourceIds": [
         "review-assessment-2026",
         "rule-student-record"
-      ]
+      ],
+      "recheckBy": "2027-04-11"
     },
     "term:77": {
       "reviewStatus": "reviewed",
@@ -1794,7 +1897,8 @@
       "sourceIds": [
         "review-assessment-2026",
         "rule-student-record"
-      ]
+      ],
+      "recheckBy": "2027-04-18"
     },
     "term:78": {
       "reviewStatus": "reviewed",
@@ -1805,7 +1909,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-06-19"
     },
     "term:79": {
       "reviewStatus": "reviewed",
@@ -1817,7 +1922,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-06-26"
     },
     "term:80": {
       "reviewStatus": "reviewed",
@@ -1826,7 +1932,8 @@
       "sourceIds": [
         "rule-attendance",
         "decree-offsite"
-      ]
+      ],
+      "recheckBy": "2027-05-02"
     },
     "term:81": {
       "reviewStatus": "reviewed",
@@ -1834,7 +1941,8 @@
       "scope": "전국 공통, 학교가 정한 시각 기준 적용",
       "sourceIds": [
         "rule-attendance"
-      ]
+      ],
+      "recheckBy": "2027-05-31"
     },
     "term:82": {
       "reviewStatus": "reviewed",
@@ -1842,7 +1950,8 @@
       "scope": "전국 공통, 학교가 정한 시각 기준 적용",
       "sourceIds": [
         "rule-attendance"
-      ]
+      ],
+      "recheckBy": "2027-06-07"
     },
     "term:83": {
       "reviewStatus": "reviewed",
@@ -1851,7 +1960,8 @@
       "sourceIds": [
         "rule-attendance",
         "student-record-guide-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-14"
     },
     "term:84": {
       "reviewStatus": "reviewed",
@@ -1861,7 +1971,8 @@
         "review-enrolment",
         "student-record-guide-2026",
         "law-elem-sec-edu-decree"
-      ]
+      ],
+      "recheckBy": "2027-03-21"
     },
     "term:85": {
       "reviewStatus": "reviewed",
@@ -1871,7 +1982,8 @@
         "review-elementary-transfer",
         "student-record-guide-2026",
         "law-elem-sec-edu-decree"
-      ]
+      ],
+      "recheckBy": "2027-03-28"
     },
     "term:86": {
       "reviewStatus": "reviewed",
@@ -1881,7 +1993,8 @@
         "review-enrolment",
         "law-elem-sec-edu-decree",
         "student-record-guide-2026"
-      ]
+      ],
+      "recheckBy": "2027-04-04"
     },
     "term:87": {
       "reviewStatus": "reviewed",
@@ -1891,7 +2004,8 @@
         "review-school-discipline",
         "review-violence-measures",
         "law-elem-sec-edu-decree"
-      ]
+      ],
+      "recheckBy": "2027-08-09"
     },
     "term:88": {
       "reviewStatus": "reviewed",
@@ -1900,7 +2014,8 @@
       "sourceIds": [
         "decree-completion",
         "law-elem-sec-edu-decree"
-      ]
+      ],
+      "recheckBy": "2027-08-16"
     },
     "term:89": {
       "reviewStatus": "reviewed",
@@ -1908,7 +2023,8 @@
       "scope": "초·중등교육법 시행령이 적용되는 학교",
       "sourceIds": [
         "decree-completion"
-      ]
+      ],
+      "recheckBy": "2027-04-25"
     },
     "term:90": {
       "reviewStatus": "reviewed",
@@ -1917,7 +2033,8 @@
       "sourceIds": [
         "decree-completion",
         "law-elem-sec-edu-decree"
-      ]
+      ],
+      "recheckBy": "2027-08-23"
     },
     "term:91": {
       "reviewStatus": "reviewed",
@@ -1926,7 +2043,8 @@
       "sourceIds": [
         "review-achievement-national",
         "review-achievement-voluntary"
-      ]
+      ],
+      "recheckBy": "2027-05-23"
     },
     "term:92": {
       "reviewStatus": "reviewed",
@@ -1937,7 +2055,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-09-11"
     },
     "term:93": {
       "reviewStatus": "reviewed",
@@ -1945,7 +2064,8 @@
       "scope": "전국 공통 (의무교육 학생의 퇴학 제외)",
       "sourceIds": [
         "review-violence-measures"
-      ]
+      ],
+      "recheckBy": "2027-08-30"
     },
     "term:94": {
       "reviewStatus": "reviewed",
@@ -1953,7 +2073,8 @@
       "scope": "전국 공통 (의무교육 학생의 퇴학 제외)",
       "sourceIds": [
         "review-violence-measures"
-      ]
+      ],
+      "recheckBy": "2027-05-10"
     },
     "term:95": {
       "reviewStatus": "reviewed",
@@ -1961,7 +2082,8 @@
       "scope": "전국 공통 (의무교육 학생의 퇴학 제외)",
       "sourceIds": [
         "review-violence-measures"
-      ]
+      ],
+      "recheckBy": "2027-05-17"
     },
     "term:96": {
       "reviewStatus": "reviewed",
@@ -1970,7 +2092,8 @@
       "sourceIds": [
         "review-violence-measures",
         "review-violence-protection"
-      ]
+      ],
+      "recheckBy": "2027-05-24"
     },
     "term:97": {
       "reviewStatus": "reviewed",
@@ -1982,7 +2105,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-29"
     },
     "term:98": {
       "reviewStatus": "reviewed",
@@ -1991,7 +2115,8 @@
       "sourceIds": [
         "review-teacher-protection",
         "law-teacher-status"
-      ]
+      ],
+      "recheckBy": "2027-09-04"
     },
     "term:99": {
       "reviewStatus": "reviewed",
@@ -2000,7 +2125,8 @@
       "sourceIds": [
         "review-teacher-protection",
         "law-teacher-status"
-      ]
+      ],
+      "recheckBy": "2027-09-11"
     },
     "term:100": {
       "reviewStatus": "reviewed",
@@ -2009,7 +2135,8 @@
       "sourceIds": [
         "review-family-contact",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-05-30"
     },
     "term:101": {
       "reviewStatus": "reviewed",
@@ -2018,7 +2145,8 @@
       "sourceIds": [
         "review-family-contact",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-06-06"
     },
     "term:102": {
       "reviewStatus": "reviewed",
@@ -2027,7 +2155,8 @@
       "sourceIds": [
         "review-open-class",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-06-13"
     },
     "term:103": {
       "reviewStatus": "reviewed",
@@ -2038,7 +2167,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-09-18"
     },
     "term:104": {
       "reviewStatus": "reviewed",
@@ -2047,7 +2177,8 @@
       "sourceIds": [
         "review-academic-support",
         "review-gyeonggi-academic-support"
-      ]
+      ],
+      "recheckBy": "2027-04-11"
     },
     "term:105": {
       "reviewStatus": "reviewed",
@@ -2055,7 +2186,8 @@
       "scope": "전국 공통, 사업명과 지원 절차는 지역·학교별 확인",
       "sourceIds": [
         "review-academic-support"
-      ]
+      ],
+      "recheckBy": "2027-05-22"
     },
     "term:106": {
       "reviewStatus": "reviewed",
@@ -2063,7 +2195,8 @@
       "scope": "전국 공통, 사업명과 지원 절차는 지역·학교별 확인",
       "sourceIds": [
         "review-academic-support"
-      ]
+      ],
+      "recheckBy": "2027-05-29"
     },
     "term:107": {
       "reviewStatus": "reviewed",
@@ -2075,7 +2208,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "fix",
-      "change": "법에 없는 해석 삭제"
+      "change": "법에 없는 해석 삭제",
+      "recheckBy": "2027-04-18"
     },
     "term:108": {
       "reviewStatus": "reviewed",
@@ -2086,7 +2220,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-08-21"
     },
     "term:109": {
       "reviewStatus": "reviewed",
@@ -2094,7 +2229,8 @@
       "scope": "전국 공통, 지역별 신청·지원 절차 확인",
       "sourceIds": [
         "review-special-education"
-      ]
+      ],
+      "recheckBy": "2027-06-05"
     },
     "term:110": {
       "reviewStatus": "reviewed",
@@ -2106,7 +2242,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-08-28"
     },
     "term:111": {
       "reviewStatus": "reviewed",
@@ -2114,7 +2251,8 @@
       "scope": "전국 공통, 지역별 신청·지원 절차 확인",
       "sourceIds": [
         "review-special-education"
-      ]
+      ],
+      "recheckBy": "2027-06-12"
     },
     "term:112": {
       "reviewStatus": "reviewed",
@@ -2122,7 +2260,8 @@
       "scope": "전국 공통, 연수 과정별 선정·이수 공고 적용",
       "sourceIds": [
         "review-teacher-training"
-      ]
+      ],
+      "recheckBy": "2027-06-19"
     },
     "term:113": {
       "reviewStatus": "reviewed",
@@ -2131,7 +2270,8 @@
       "sourceIds": [
         "review-teacher-training",
         "review-teacher-qualification-training"
-      ]
+      ],
+      "recheckBy": "2027-06-26"
     },
     "term:114": {
       "reviewStatus": "reviewed",
@@ -2139,7 +2279,8 @@
       "scope": "전국 공통, 연수 과정별 선정·이수 공고 적용",
       "sourceIds": [
         "review-teacher-training"
-      ]
+      ],
+      "recheckBy": "2027-06-20"
     },
     "term:115": {
       "reviewStatus": "reviewed",
@@ -2147,7 +2288,8 @@
       "scope": "교육청 운영 사례 (일정·운영 방식은 학교별 확인)",
       "sourceIds": [
         "review-professional-community"
-      ]
+      ],
+      "recheckBy": "2027-06-27"
     },
     "term:116": {
       "reviewStatus": "reviewed",
@@ -2156,7 +2298,8 @@
       "sourceIds": [
         "review-practice-research",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-07-04"
     },
     "term:117": {
       "reviewStatus": "reviewed",
@@ -2165,7 +2308,8 @@
       "sourceIds": [
         "review-demonstration-school",
         "law-research-school"
-      ]
+      ],
+      "recheckBy": "2027-06-14"
     },
     "term:118": {
       "reviewStatus": "reviewed",
@@ -2174,7 +2318,8 @@
       "sourceIds": [
         "review-school-sports-day",
         "review-school-sports-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-14"
     },
     "term:119": {
       "reviewStatus": "reviewed",
@@ -2183,7 +2328,8 @@
       "sourceIds": [
         "review-field-2026",
         "law-school-council"
-      ]
+      ],
+      "recheckBy": "2027-03-21"
     },
     "term:120": {
       "reviewStatus": "reviewed",
@@ -2194,7 +2340,8 @@
         "safety-duty",
         "law-school-council",
         "seoul-field-guide"
-      ]
+      ],
+      "recheckBy": "2027-05-09"
     },
     "term:121": {
       "reviewStatus": "reviewed",
@@ -2202,7 +2349,8 @@
       "scope": "경기도교육청 2026 안내 (소속 시도교육청 지침 우선 확인)",
       "sourceIds": [
         "review-field-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-28"
     },
     "term:122": {
       "reviewStatus": "reviewed",
@@ -2210,7 +2358,8 @@
       "scope": "경기도교육청 2026 안내 (소속 시도교육청 지침 우선 확인)",
       "sourceIds": [
         "review-school-sports-2026"
-      ]
+      ],
+      "recheckBy": "2027-04-04"
     },
     "term:123": {
       "reviewStatus": "reviewed",
@@ -2219,7 +2368,8 @@
       "sourceIds": [
         "review-student-athlete",
         "review-school-sports-2026"
-      ]
+      ],
+      "recheckBy": "2027-04-11"
     },
     "term:124": {
       "reviewStatus": "reviewed",
@@ -2227,7 +2377,8 @@
       "scope": "2026년 대회 요강 (다른 회차는 해당 연도 요강 확인)",
       "sourceIds": [
         "review-youth-sports"
-      ]
+      ],
+      "recheckBy": "2027-07-11"
     },
     "term:125": {
       "reviewStatus": "reviewed",
@@ -2235,7 +2386,8 @@
       "scope": "전국 공통, 교육 대상별 내용·실시 기준 확인",
       "sourceIds": [
         "review-health-education"
-      ]
+      ],
+      "recheckBy": "2027-07-03"
     },
     "term:126": {
       "reviewStatus": "reviewed",
@@ -2248,7 +2400,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "fix",
-      "change": "응급처치 면책 범위를 현행법으로 정정"
+      "change": "응급처치 면책 범위를 현행법으로 정정",
+      "recheckBy": "2027-09-04"
     },
     "term:127": {
       "reviewStatus": "reviewed",
@@ -2262,7 +2415,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "fix",
-      "change": "응급처치 면책 범위를 현행법으로 정정"
+      "change": "응급처치 면책 범위를 현행법으로 정정",
+      "recheckBy": "2027-09-11"
     },
     "term:128": {
       "reviewStatus": "reviewed",
@@ -2270,7 +2424,8 @@
       "scope": "규정 적용 대상 학교, 시행 시점·예외 확인",
       "sourceIds": [
         "review-fire-drill"
-      ]
+      ],
+      "recheckBy": "2027-06-21"
     },
     "term:129": {
       "reviewStatus": "reviewed",
@@ -2280,7 +2435,8 @@
         "review-weather-safety",
         "law-school-health-air",
         "rule-attendance"
-      ]
+      ],
+      "recheckBy": "2027-06-28"
     },
     "term:130": {
       "reviewStatus": "reviewed",
@@ -2288,7 +2444,8 @@
       "scope": "경기도교육청 안내 (소속 시도교육청 지침 적용)",
       "sourceIds": [
         "review-weather-safety"
-      ]
+      ],
+      "recheckBy": "2027-07-18"
     },
     "term:131": {
       "reviewStatus": "reviewed",
@@ -2302,7 +2459,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-09-18"
     },
     "term:132": {
       "reviewStatus": "reviewed",
@@ -2312,7 +2470,8 @@
         "review-meal-law",
         "review-meal-hygiene",
         "review-meal-gyeonggi"
-      ]
+      ],
+      "recheckBy": "2027-04-18"
     },
     "term:133": {
       "reviewStatus": "reviewed",
@@ -2322,7 +2481,8 @@
         "law-meal-rule",
         "review-meal-hygiene",
         "review-meal-gyeonggi"
-      ]
+      ],
+      "recheckBy": "2027-03-14"
     },
     "term:134": {
       "reviewStatus": "reviewed",
@@ -2332,7 +2492,8 @@
         "review-meal-law",
         "law-meal-rule",
         "review-meal-gyeonggi"
-      ]
+      ],
+      "recheckBy": "2027-03-21"
     },
     "term:135": {
       "reviewStatus": "reviewed",
@@ -2345,7 +2506,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-28"
     },
     "term:136": {
       "reviewStatus": "reviewed",
@@ -2355,7 +2517,8 @@
         "law-meal-cost",
         "review-meal-gyeonggi",
         "review-meal-law"
-      ]
+      ],
+      "recheckBy": "2027-04-04"
     },
     "term:137": {
       "reviewStatus": "reviewed",
@@ -2364,7 +2527,8 @@
       "sourceIds": [
         "review-care-2026",
         "review-care-policy-2026"
-      ]
+      ],
+      "recheckBy": "2027-04-11"
     },
     "term:138": {
       "reviewStatus": "reviewed",
@@ -2373,7 +2537,8 @@
       "sourceIds": [
         "review-care-2026",
         "review-care-policy-2026"
-      ]
+      ],
+      "recheckBy": "2027-04-18"
     },
     "term:139": {
       "reviewStatus": "reviewed",
@@ -2382,7 +2547,8 @@
       "sourceIds": [
         "review-care-policy-2026",
         "review-care-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-14"
     },
     "term:140": {
       "reviewStatus": "reviewed",
@@ -2390,7 +2556,8 @@
       "scope": "초·중등학교에서 교육자료로 선정하는 학습지원 소프트웨어",
       "sourceIds": [
         "review-digital-selection"
-      ]
+      ],
+      "recheckBy": "2027-07-25"
     },
     "term:141": {
       "reviewStatus": "reviewed",
@@ -2398,7 +2565,8 @@
       "scope": "2026학년도 초등 전 학년 (2022 개정 교육과정)",
       "sourceIds": [
         "review-curriculum-2022"
-      ]
+      ],
+      "recheckBy": "2027-08-01"
     },
     "term:142": {
       "reviewStatus": "reviewed",
@@ -2406,7 +2574,8 @@
       "scope": "2026학년도 초등 전 학년 (2022 개정 교육과정)",
       "sourceIds": [
         "review-curriculum-2022"
-      ]
+      ],
+      "recheckBy": "2027-08-08"
     },
     "term:143": {
       "reviewStatus": "reviewed",
@@ -2415,7 +2584,8 @@
       "sourceIds": [
         "review-metaverse",
         "review-digital-selection"
-      ]
+      ],
+      "recheckBy": "2027-08-15"
     },
     "term:144": {
       "reviewStatus": "reviewed",
@@ -2425,7 +2595,8 @@
         "review-generative-ai",
         "review-digital-selection",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-04-25"
     },
     "term:145": {
       "reviewStatus": "reviewed",
@@ -2434,7 +2605,8 @@
       "sourceIds": [
         "review-automation",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-05-02"
     },
     "term:146": {
       "reviewStatus": "reviewed",
@@ -2443,7 +2615,8 @@
       "sourceIds": [
         "review-device-management",
         "law-smart-device"
-      ]
+      ],
+      "recheckBy": "2027-03-21"
     },
     "term:147": {
       "reviewStatus": "reviewed",
@@ -2452,7 +2625,8 @@
       "sourceIds": [
         "review-new-teacher",
         "review-class-cover"
-      ]
+      ],
+      "recheckBy": "2027-05-09"
     },
     "term:148": {
       "reviewStatus": "reviewed",
@@ -2461,7 +2635,8 @@
       "sourceIds": [
         "review-new-teacher",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-05-16"
     },
     "term:149": {
       "reviewStatus": "reviewed",
@@ -2470,7 +2645,8 @@
       "sourceIds": [
         "review-new-teacher",
         "review-guidance-2026"
-      ]
+      ],
+      "recheckBy": "2027-05-23"
     },
     "term:150": {
       "reviewStatus": "reviewed",
@@ -2481,7 +2657,8 @@
         "law-elem-sec-edu-decree",
         "review-individual-support",
         "review-individual-decree"
-      ]
+      ],
+      "recheckBy": "2027-07-05"
     },
     "term:151": {
       "reviewStatus": "reviewed",
@@ -2491,7 +2668,8 @@
         "review-class-cover",
         "review-new-teacher",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-05-30"
     },
     "term:152": {
       "reviewStatus": "reviewed",
@@ -2501,7 +2679,8 @@
         "review-principal-role",
         "review-document",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-07-12"
     },
     "term:1001": {
       "reviewStatus": "reviewed",
@@ -2513,7 +2692,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-06-12"
     },
     "term:1002": {
       "reviewStatus": "reviewed",
@@ -2528,7 +2708,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "fix",
-      "change": "응급처치 면책 범위를 현행법으로 정정"
+      "change": "응급처치 면책 범위를 현행법으로 정정",
+      "recheckBy": "2027-07-10"
     },
     "term:1003": {
       "reviewStatus": "reviewed",
@@ -2538,7 +2719,8 @@
         "review-principal-role",
         "review-principal",
         "law-edu-officials"
-      ]
+      ],
+      "recheckBy": "2027-07-10"
     },
     "term:1004": {
       "reviewStatus": "reviewed",
@@ -2547,7 +2729,8 @@
       "sourceIds": [
         "review-digital-selection",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-06-06"
     },
     "term:2001": {
       "reviewStatus": "reviewed",
@@ -2557,7 +2740,8 @@
         "law-student-record",
         "rule-student-record",
         "student-record-guide-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-14"
     },
     "term:2002": {
       "reviewStatus": "reviewed",
@@ -2567,7 +2751,8 @@
         "review-violence-committee",
         "law-school-violence",
         "school-violence-guide-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-28"
     },
     "term:2003": {
       "reviewStatus": "reviewed",
@@ -2575,7 +2760,8 @@
       "scope": "고등학교 이하 각급학교. 교육지원청이 없는 지역은 시·도 조례 적용",
       "sourceIds": [
         "law-teacher-status"
-      ]
+      ],
+      "recheckBy": "2027-05-30"
     },
     "term:2004": {
       "reviewStatus": "reviewed",
@@ -2586,7 +2772,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-07-03"
     },
     "term:2005": {
       "reviewStatus": "reviewed",
@@ -2599,7 +2786,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-21"
     },
     "situation:01": {
       "reviewStatus": "reviewed",
@@ -2609,7 +2797,8 @@
         "review-emergency",
         "review-cpr",
         "safety-notice"
-      ]
+      ],
+      "recheckBy": "2027-06-13"
     },
     "situation:02": {
       "reviewStatus": "reviewed",
@@ -2620,7 +2809,8 @@
         "review-principal-role",
         "law-teacher-status",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-06-20"
     },
     "situation:03": {
       "reviewStatus": "reviewed",
@@ -2631,7 +2821,8 @@
         "law-school-self",
         "decree-school-separation",
         "review-violence-measures"
-      ]
+      ],
+      "recheckBy": "2027-04-04"
     },
     "situation:04": {
       "reviewStatus": "reviewed",
@@ -2641,7 +2832,8 @@
         "review-budget",
         "review-keris",
         "review-contract"
-      ]
+      ],
+      "recheckBy": "2027-06-27"
     },
     "situation:05": {
       "reviewStatus": "reviewed",
@@ -2651,7 +2843,8 @@
         "service-sick",
         "rule-teacher-leave",
         "review-class-cover"
-      ]
+      ],
+      "recheckBy": "2027-07-04"
     },
     "situation:06": {
       "reviewStatus": "reviewed",
@@ -2661,7 +2854,8 @@
         "decree-absence",
         "rule-attendance",
         "child-abuse-report"
-      ]
+      ],
+      "recheckBy": "2027-07-11"
     },
     "situation:07": {
       "reviewStatus": "reviewed",
@@ -2671,7 +2865,8 @@
         "review-individual-support",
         "review-individual-decree",
         "review-guidance-2026"
-      ]
+      ],
+      "recheckBy": "2027-07-18"
     },
     "situation:08": {
       "reviewStatus": "reviewed",
@@ -2680,7 +2875,8 @@
       "sourceIds": [
         "law-teacher-status",
         "review-teacher-protection"
-      ]
+      ],
+      "recheckBy": "2027-07-25"
     },
     "situation:09": {
       "reviewStatus": "reviewed",
@@ -2691,7 +2887,8 @@
         "seoul-field-guide",
         "law-school-council",
         "safety-duty"
-      ]
+      ],
+      "recheckBy": "2027-04-11"
     },
     "situation:10": {
       "reviewStatus": "reviewed",
@@ -2702,7 +2899,8 @@
         "review-infection-management",
         "rule-attendance",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-08-01"
     },
     "situation:11": {
       "reviewStatus": "reviewed",
@@ -2713,7 +2911,8 @@
         "review-meal-gyeonggi",
         "review-emergency",
         "review-anaphylaxis"
-      ]
+      ],
+      "recheckBy": "2027-04-18"
     },
     "situation:12": {
       "reviewStatus": "reviewed",
@@ -2722,7 +2921,8 @@
       "sourceIds": [
         "law-return-to-duty",
         "reg-edu-appointment"
-      ]
+      ],
+      "recheckBy": "2027-08-08"
     },
     "situation:13": {
       "reviewStatus": "reviewed",
@@ -2732,7 +2932,8 @@
         "review-special-education",
         "review-iep",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-08-15"
     },
     "situation:14": {
       "reviewStatus": "reviewed",
@@ -2741,7 +2942,8 @@
       "sourceIds": [
         "review-privacy",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-04-25"
     },
     "situation:15": {
       "reviewStatus": "reviewed",
@@ -2751,7 +2953,8 @@
         "rule-student-record",
         "student-record-guide-2026",
         "rule-attendance"
-      ]
+      ],
+      "recheckBy": "2027-03-14"
     },
     "workflow:01": {
       "reviewStatus": "reviewed",
@@ -2762,7 +2965,8 @@
         "seoul-field-guide",
         "law-school-council",
         "review-budget"
-      ]
+      ],
+      "recheckBy": "2027-03-21"
     },
     "workflow:02": {
       "reviewStatus": "reviewed",
@@ -2771,7 +2975,8 @@
       "sourceIds": [
         "review-student-athlete",
         "review-school-sports-2026"
-      ]
+      ],
+      "recheckBy": "2027-03-28"
     },
     "workflow:03": {
       "reviewStatus": "reviewed",
@@ -2781,16 +2986,18 @@
         "review-digital-selection",
         "law-privacy",
         "review-device-management"
-      ]
+      ],
+      "recheckBy": "2027-04-04"
     },
     "workflow:04": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-11-20",
-      "scope": "경기도 2026 인사 기준 예시, 소속 교육청 연도별 공고 적용",
+      "checkedAt": "2026-12-24",
+      "scope": "경기도 2027 인사 기준 예시, 소속 교육청 연도별 공고 적용",
       "sourceIds": [
-        "review-regional",
+        "review-regional-2027",
         "review-appoint"
-      ]
+      ],
+      "recheckBy": "2027-04-11"
     },
     "workflow:05": {
       "reviewStatus": "reviewed",
@@ -2801,7 +3008,8 @@
         "law-school-self",
         "decree-school-separation",
         "review-violence-committee"
-      ]
+      ],
+      "recheckBy": "2027-04-18"
     },
     "workflow:06": {
       "reviewStatus": "reviewed",
@@ -2811,7 +3019,8 @@
         "review-budget",
         "review-keris",
         "review-contract"
-      ]
+      ],
+      "recheckBy": "2027-05-02"
     },
     "workflow:07": {
       "reviewStatus": "reviewed",
@@ -2821,7 +3030,8 @@
         "review-family-contact",
         "review-new-teacher",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-05-09"
     },
     "workflow:08": {
       "reviewStatus": "reviewed",
@@ -2831,7 +3041,8 @@
         "review-academic-support",
         "review-gyeonggi-academic-support",
         "law-privacy"
-      ]
+      ],
+      "recheckBy": "2027-03-14"
     },
     "workflow:09": {
       "reviewStatus": "reviewed",
@@ -2840,7 +3051,8 @@
       "sourceIds": [
         "law-teacher-status",
         "review-teacher-protection"
-      ]
+      ],
+      "recheckBy": "2027-05-16"
     },
     "workflow:10": {
       "reviewStatus": "reviewed",
@@ -2851,7 +3063,8 @@
         "review-teacher-qualification-training",
         "review-qualifications",
         "review-qualification-procedure"
-      ]
+      ],
+      "recheckBy": "2027-05-23"
     },
     "term:3001": {
       "reviewStatus": "reviewed",
@@ -2861,7 +3074,8 @@
         "service-annual",
         "service-halfday",
         "rule-teacher-leave"
-      ]
+      ],
+      "recheckBy": "2027-04-25"
     },
     "term:3002": {
       "reviewStatus": "reviewed",
@@ -2870,7 +3084,8 @@
       "sourceIds": [
         "law-edu-officials",
         "allowance-parental"
-      ]
+      ],
+      "recheckBy": "2027-01-17"
     },
     "term:3003": {
       "reviewStatus": "reviewed",
@@ -2879,7 +3094,8 @@
       "sourceIds": [
         "review-official-travel",
         "reg-travel"
-      ]
+      ],
+      "recheckBy": "2027-05-30"
     },
     "term:3004": {
       "reviewStatus": "reviewed",
@@ -2887,7 +3103,8 @@
       "scope": "국가공무원수당 규정의 일반 시간외근무 대상자",
       "sourceIds": [
         "allowance-overtime"
-      ]
+      ],
+      "recheckBy": "2027-01-17"
     },
     "term:3005": {
       "reviewStatus": "reviewed",
@@ -2895,7 +3112,8 @@
       "scope": "공무원수당 규정을 적용받고 별표 11의 요건을 충족하는 교원",
       "sourceIds": [
         "allowance-teaching-table"
-      ]
+      ],
+      "recheckBy": "2027-01-17"
     },
     "term:3006": {
       "reviewStatus": "reviewed",
@@ -2904,7 +3122,8 @@
       "sourceIds": [
         "review-performance-bonus",
         "review-performance-local"
-      ]
+      ],
+      "recheckBy": "2027-03-21"
     },
     "term:3007": {
       "reviewStatus": "reviewed",
@@ -2914,7 +3133,8 @@
         "child-abuse-report",
         "child-abuse-fine",
         "mohw-child-abuse-reporting"
-      ]
+      ],
+      "recheckBy": "2027-05-23"
     },
     "term:3008": {
       "reviewStatus": "reviewed",
@@ -2922,7 +3142,8 @@
       "scope": "충청북도 초등 예시 (세부 운영은 소속 교육청·학교 기준)",
       "sourceIds": [
         "review-class-cover"
-      ]
+      ],
+      "recheckBy": "2027-06-06"
     },
     "term:3009": {
       "reviewStatus": "reviewed",
@@ -2930,7 +3151,8 @@
       "scope": "국가공무원 복무규정 적용 교원 (교원휴가 예규·교육청 지침 함께 확인)",
       "sourceIds": [
         "reg-service"
-      ]
+      ],
+      "recheckBy": "2027-05-07"
     },
     "term:3010": {
       "reviewStatus": "reviewed",
@@ -2938,7 +3160,8 @@
       "scope": "국가공무원 복무규정 적용 교원 (경조사별 일수는 별표 2)",
       "sourceIds": [
         "reg-service"
-      ]
+      ],
+      "recheckBy": "2027-05-07"
     },
     "term:3011": {
       "reviewStatus": "reviewed",
@@ -2946,7 +3169,8 @@
       "scope": "국가공무원 복무규정 적용 교원",
       "sourceIds": [
         "reg-service"
-      ]
+      ],
+      "recheckBy": "2027-05-07"
     },
     "term:3012": {
       "reviewStatus": "reviewed",
@@ -2954,7 +3178,8 @@
       "scope": "전국 공통 (세부 방식은 연도별 시행 계획)",
       "sourceIds": [
         "reg-teacher-training"
-      ]
+      ],
+      "recheckBy": "2027-05-07"
     },
     "term:3013": {
       "reviewStatus": "reviewed",
@@ -2962,7 +3187,8 @@
       "scope": "전국 공통 (승인 절차는 학교 복무 지침)",
       "sourceIds": [
         "law-edu-officials"
-      ]
+      ],
+      "recheckBy": "2027-06-04"
     },
     "term:3014": {
       "reviewStatus": "reviewed",
@@ -2974,7 +3200,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-07-17"
     },
     "term:3015": {
       "reviewStatus": "reviewed",
@@ -2986,7 +3213,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-07-24"
     },
     "term:3016": {
       "reviewStatus": "reviewed",
@@ -2998,7 +3226,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-07-31"
     },
     "term:3017": {
       "reviewStatus": "reviewed",
@@ -3009,7 +3238,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-01-17"
     },
     "term:3018": {
       "reviewStatus": "reviewed",
@@ -3023,7 +3253,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-03-28"
     },
     "term:3019": {
       "reviewStatus": "reviewed",
@@ -3034,7 +3265,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-08-07"
     },
     "term:3020": {
       "reviewStatus": "reviewed",
@@ -3047,7 +3279,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-08-14"
     },
     "term:3021": {
       "reviewStatus": "reviewed",
@@ -3059,7 +3292,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-08-21"
     },
     "term:3022": {
       "reviewStatus": "reviewed",
@@ -3071,7 +3305,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-08-28"
     },
     "term:3023": {
       "reviewStatus": "reviewed",
@@ -3082,7 +3317,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-09-04"
     },
     "term:3024": {
       "reviewStatus": "reviewed",
@@ -3093,7 +3329,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-09-11"
     },
     "term:3025": {
       "reviewStatus": "reviewed",
@@ -3104,7 +3341,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-09-18"
     },
     "term:3026": {
       "reviewStatus": "reviewed",
@@ -3115,7 +3353,8 @@
       ],
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "새 용어"
+      "change": "새 용어",
+      "recheckBy": "2027-04-04"
     }
   },
   "reviewPriority": [

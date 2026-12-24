@@ -6,6 +6,8 @@
 | --- | --- | --- |
 | `needs-review` | 📝 검수 전 · 실무 경험 기반 정리 | 기본값 |
 | `reviewed` | ✅ 공식 근거와 대조 완료 | 근거(`sourceIds`)와 확인일(`checkedAt`)이 **모두** 있어야 함. 하나라도 없으면 앱이 검수 전으로 표시 |
+| `reviewed` + 다시 확인할 날 지남 | 🔁 공식 근거와 대조 완료 · 다시 확인할 때가 됨 | 앱이 `recheckBy`를 보고 자동으로 표시 |
+| `reviewed` + 지난 학년도 지침 | 📅 2026학년도 지침 기준 · 새 지침 확인 필요 | 앱이 3월 1일부터 근거의 `schoolYear`를 보고 자동으로 표시 |
 | `needs-update` | ⚠️ 지침 변경 확인 중 | 개정 소식 등으로 다시 확인이 필요할 때 |
 
 ## 순서
@@ -19,3 +21,35 @@
 5. `node scripts/usability-check.mjs`로 기록 형식을 점검한 뒤 커밋합니다.
 
 항목 ID는 `term:<번호>`, `situation:<id>`, `workflow:<id>` 형식이며 `data/content-meta.json`의 `items`에서 찾을 수 있습니다. 전체 현황은 `node scripts/content-review.mjs status`, 앱에서는 **나의 교직함 › 내용 검수 현황**에서 볼 수 있습니다.
+
+## 해마다 새로 나오는 지침 바꾸기
+
+교육청 연간 지침, 생활기록부 기재요령, 학교폭력 가이드북처럼 해마다 새로 나오는 자료는 `sources`에 `schoolYear`(적용 학년도)를 적어 둡니다.
+
+1. 바꿔야 할 근거와 항목 보기: `node scripts/content-review.mjs years --year 2027`
+2. 새 지침이 나오면 등록: `node scripts/content-review.mjs renew <지난 근거ID> --id <새 근거ID> --title "…" --url "…" --year 2027`
+   관련 항목이 앱에 '지침 변경 확인 중'으로 바뀌고, 항목마다 실행할 `mark` 명령이 나옵니다.
+3. 새 지침 본문과 한 줄씩 대조하고 내용을 고친 뒤 `mark`로 기록합니다. 고친 내용이 있으면 `change`도 남깁니다.
+4. 더 쓰지 않는 지난 근거는 `sources`에서 지웁니다.
+
+## 다시 확인할 날
+
+한날에 확인한 항목이 한꺼번에 '재확인 필요'가 되지 않도록 항목마다 `recheckBy`를 나눠 정합니다. 규칙은 `scripts/review-plan.mjs`에 있습니다.
+
+| 근거 | 다시 확인하는 때 |
+| --- | --- |
+| 해마다 새로 나오는 지침 | 다음 학년도 3월 8일부터 6주 |
+| 보수·수당·세금 | 다음 1월 11일부터 3주 |
+| 그 밖의 법령 | 확인일 150일 뒤부터 17주 (우선 목록 먼저) |
+
+- 곧 확인할 항목: `node scripts/content-review.mjs due --days 45`
+- `mark`를 하면 가장 한가한 주가 자동으로 정해집니다. 전체를 새로 나누려면 `plan`.
+
+## 근거 링크 점검
+
+`.github/workflows/links.yml`이 매달 5일에 `scripts/link-check.mjs`를 실행합니다. 법령정보센터가 아닌 주소가 아직 열리는지 보고, 없어진 주소가 있으면 실패로 끝나 GitHub가 메일로 알립니다. 결과 요약에는 다음 45일 안에 다시 확인할 항목도 나옵니다.
+
+- '확인 못 함'은 접속이 막혔거나 제목이 안 보이는 경우라 직접 눌러 확인합니다. 실패로 치지 않습니다.
+- 글이 지워진 뒤 비슷한 낱말이 많은 목록 화면이 뜨면 못 잡을 수 있습니다.
+- 손으로 돌리기: `node scripts/link-check.mjs`, 또는 GitHub의 Actions › 근거 링크 점검 › Run workflow
+- 저장소에 60일 동안 변경이 없으면 GitHub가 예약 실행을 멈춥니다. 그때는 Actions 화면에서 다시 켭니다.
