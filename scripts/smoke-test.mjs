@@ -203,7 +203,7 @@ for (const viewport of viewports) {
     const rendered = await page.evaluate(termId => {
       openDetail(termId);
       const panel = document.querySelector('#modal-content [aria-label="내용 확인 정보"]');
-      return panel?.textContent.includes('공식 근거와 대조 완료') && !!panel.querySelector('a[href^="https://"]');
+      return /공식 근거와 대조 완료|학년도 지침 기준/.test(panel?.textContent || '') && !!panel.querySelector('a[href^="https://"]');
     }, id);
     if (!rendered) failures.push(`${viewport.width}px term:${id}: verified content panel or source link missing`);
   }
@@ -213,7 +213,7 @@ for (const viewport of viewports) {
       if (!details) return false;
       details.querySelector('summary').click();
       const panel = details.querySelector('[aria-label="내용 확인 정보"]');
-      return details.open && panel?.textContent.includes('공식 근거와 대조 완료') && !!panel.querySelector('a[href^="https://"]');
+      return details.open && /공식 근거와 대조 완료|학년도 지침 기준/.test(panel?.textContent || '') && !!panel.querySelector('a[href^="https://"]');
     };
     router.navigate('situations', 'situation:01');
     const situation = checkedPanel('[id="situation-situation:01"] details');

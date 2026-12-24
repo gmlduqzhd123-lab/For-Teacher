@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { classify } from './link-check.mjs';
+import { weeklyLoad } from './review-plan.mjs';
 import fs from 'node:fs';
 import { APP_PARTS } from './app-parts.mjs';
 
@@ -126,6 +128,39 @@ for (const item of Object.values(metadata.items)) {
     assert.ok(item.sourceIds.length > 0);
   }
   if (item.reviewStatus === 'needs-review') assert.equal(item.checkedAt, null);
+}
+// 다시 확인할 날: 대조한 항목마다 있고, 한 주에 몰리지 않음 (정하는 규칙: scripts/review-plan.mjs)
+for (const [id, item] of Object.entries(metadata.items)) if (item.reviewStatus === 'reviewed') {
+  assert.match(item.recheckBy || '', /^\d{4}-\d{2}-\d{2}$/, `${id}: recheckBy 없음 (node scripts/content-review.mjs plan)`);
+  const days = (Date.parse(item.recheckBy) - Date.parse(item.checkedAt)) / 86400000;
+  assert.ok(days > 0 && days <= 420, `${id}: 다시 확인할 날이 이상함 ${item.recheckBy}`);
+}
+assert.ok(Math.max(...weeklyLoad(metadata).values()) <= 15, '한 주에 다시 확인할 항목이 15개를 넘음 (node scripts/content-review.mjs plan)');
+for (const src of metadata.sources) if (src.schoolYear !== undefined) assert.ok(Number.isInteger(src.schoolYear) && src.schoolYear > 2000 && src.schoolYear < 2100, src.id);
+{ // 새 학년도가 되면 지난 학년도 지침 표시, 다시 확인할 날이 지나면 재확인 표시
+  const code = between('const REVIEW_STATUS = {', 'function reviewLabel(');
+  const at = (now, item, sources) => new Function('CONTENT_META', 'Date', 'EXTRA_TERMS_UPDATED', 'EXTRA_TERMS_VERSION', 'DATA_META', `${code}; const i = reviewInfo('x'); return i.status + '|' + reviewStatusText(i);`)(
+    { items: { x: item }, sources }, class extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return Date.parse(now); } }, '', 1, { updatedAt: '' });
+  const item = { reviewStatus: 'reviewed', checkedAt: '2026-12-24', sourceIds: ['g'], recheckBy: '2027-04-11' };
+  const guide = [{ id: 'g', schoolYear: 2026 }], law = [{ id: 'g' }];
+  assert.match(at('2027-02-27T09:00:00', item, guide), /^reviewed\|/);
+  assert.equal(at('2027-03-02T09:00:00', item, guide), 'old-guide|2026학년도 지침 기준 · 새 지침 확인 필요');
+  assert.match(at('2027-04-10T09:00:00', item, law), /^reviewed\|/);
+  assert.match(at('2027-04-13T09:00:00', item, law), /^stale\|/);
+  assert.match(at('2027-06-01T09:00:00', { ...item, recheckBy: undefined }, law), /^reviewed\|/);
+  assert.match(at('2027-07-01T09:00:00', { ...item, recheckBy: undefined }, law), /^stale\|/);
+  assert.match(at('2027-03-02T09:00:00', { ...item, reviewStatus: 'needs-update' }, guide), /^needs-update\|/);
+}
+{ // 링크 점검 판정
+  const html = body => ({ status: 200, type: 'text/html', text: body });
+  assert.equal(classify({ status: 404 }).state, 'gone');
+  assert.equal(classify({ error: '시간 초과' }).state, 'unknown');
+  assert.equal(classify({ status: 503 }).state, 'unknown');
+  assert.equal(classify({ status: 200, type: 'application/pdf' }).state, 'ok');
+  assert.equal(classify(html('<title>x</title><p>요청하신 페이지를 찾을수 없습니다</p>')).state, 'gone');
+  assert.equal(classify(html("<script>alert('게시물이 존재하지않습니다.');history.back();</script>시스템안내")).state, 'gone');
+  assert.equal(classify(html('<p>2026 현장체험학습 운영 길라잡이</p>'), '2026 현장체험학습 운영 길라잡이').state, 'ok');
+  assert.equal(classify(html('<p>자료실 목록 2026</p>'), '2026 현장체험학습 운영 길라잡이').state, 'unknown');
 }
 assert.equal(map.termIdMap['295'], 'term:11');
 assert.equal(map.termIdMap['153'], 'term:11');

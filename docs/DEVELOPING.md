@@ -17,7 +17,7 @@
 | `terms.json`, `data/*.json` | 용어·상황·업무 순서·연간 업무, 공개 ID, 검수 기록 |
 | `sw.js` | 오프라인 저장. 파일을 새로 만들면 `CORE` 목록에 넣고, 파일을 고친 뒤에는 `node scripts/stamp-sw.mjs`로 `VERSION` 해시를 갱신합니다 |
 
-- 화면 문구나 기능을 고칠 때는 위 표에서 해당 화면의 `js/app-*.js`를 고칩니다. 6개 파일은 `index.html`이 순서대로 불러오는 고전 스크립트라 함수·변수를 서로 그대로 씁니다(빌드 없음). 새 파일을 추가하면 `index.html`, `sw.js`의 `CORE`, `scripts/app-parts.mjs`의 개수를 함께 고칩니다.
+- 화면 문구나 기능을 고칠 때는 위 표에서 해당 화면의 `js/app-*.js`를 고칩니다. 8개 파일은 `index.html`이 순서대로 불러오는 고전 스크립트라 함수·변수를 서로 그대로 씁니다(빌드 없음). 새 파일을 추가하면 `index.html`, `sw.js`의 `CORE`, `scripts/app-parts.mjs`의 개수를 함께 고칩니다.
 - 파일 맨 위(바로 실행되는 줄)에서는 뒤 파일의 함수를 부르지 마세요. 함수 안에서 부르는 것은 괜찮습니다.
 - 새 화면은 `css/app.css`의 공용 클래스(`.ui-card`, `.ui-chip`, `.ui-btn-primary`, `.ui-label`)를 쓰고, 버튼은 아래 '버튼 연결' 방식으로 적습니다.
 - 용어 내용은 `terms.json`, 검수 기록은 `scripts/content-review.mjs`(→ `docs/CONTENT_REVIEW.md`)로 고칩니다.
@@ -34,6 +34,7 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 | 버튼 동작 연결(data-act)·보안 정책(CSP)·내장 라이브러리 | `node scripts/action-check.mjs` |
 | 우리 학교 팩·학사일정 파일·담당자 연결·물어볼 것 노트 | `node scripts/school-check.mjs` |
 | 오프라인 저장본 버전 해시 | `node scripts/stamp-sw.mjs --check` (갱신: `node scripts/stamp-sw.mjs`) |
+| 근거 링크가 아직 열리는지 (매달 5일 자동 실행) | `node scripts/link-check.mjs` |
 | 모든 화면을 PC·휴대폰 크기로 열어 오류 확인 | `npm i --no-save playwright && npx playwright install chromium && node scripts/smoke-test.mjs` |
 
 스모크 테스트는 `SMOKE_WIDTH=390 node scripts/smoke-test.mjs`처럼 화면 크기(1366·390·320)를 하나만 골라 돌릴 수 있습니다.

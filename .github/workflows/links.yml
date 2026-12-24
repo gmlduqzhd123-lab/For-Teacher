@@ -1,0 +1,29 @@
+name: 근거 링크 점검
+
+# 매달 한 번, 근거로 적어 둔 교육부·교육청 자료 주소가 아직 열리는지 확인합니다. (법령정보센터 주소는 제외)
+# 없어진 주소가 있으면 이 작업이 실패로 끝나고 GitHub가 저장소 주인에게 메일로 알립니다. 자세한 목록은 실행 결과의 요약에 나옵니다.
+on:
+  schedule:
+    - cron: '23 1 5 * *' # 매달 5일 오전 10시 23분(한국 시각)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: 교육부·교육청 자료 주소
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/link-check.mjs
+      # 다음 45일 안에 다시 확인할 항목도 함께 보여 줌
+      - name: 곧 다시 확인할 항목
+        if: always()
+        run: |
+          node scripts/content-review.mjs due --days 45 | tee due.txt
+          { echo '## 다음 45일 안에 다시 확인할 항목'; echo '```'; cat due.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
