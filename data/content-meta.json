@@ -1105,7 +1105,7 @@
     },
     {
       "id": "law-copyright",
-      "title": "저작권법 제25조(학교교육 목적 이용)·제29조",
+      "title": "저작권법 제25조(학교교육 목적 이용)·제37조(출처 명시)",
       "kind": "법률",
       "url": "https://www.law.go.kr/법령/저작권법"
     },
@@ -1253,10 +1253,10 @@
       "sourceIds": [
         "review-regional-2027"
       ],
-      "recheckBy": "2027-03-28",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-28"
     },
     "term:2": {
       "reviewStatus": "reviewed",
@@ -1274,10 +1274,10 @@
       "sourceIds": [
         "seoul-school-account"
       ],
-      "recheckBy": "2027-05-16",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-16"
     },
     "term:4": {
       "reviewStatus": "reviewed",
@@ -1360,10 +1360,10 @@
       "sourceIds": [
         "review-regional-2027"
       ],
-      "recheckBy": "2027-04-04",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-04-04"
     },
     "term:12": {
       "reviewStatus": "reviewed",
@@ -1372,10 +1372,10 @@
       "sourceIds": [
         "review-regional-2027"
       ],
-      "recheckBy": "2027-04-11",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-04-11"
     },
     "term:13": {
       "reviewStatus": "reviewed",
@@ -1385,10 +1385,10 @@
         "review-appoint",
         "review-regional-2027"
       ],
-      "recheckBy": "2027-04-18",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-04-18"
     },
     "term:14": {
       "reviewStatus": "reviewed",
@@ -1397,10 +1397,10 @@
       "sourceIds": [
         "review-regional-2027"
       ],
-      "recheckBy": "2027-03-21",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-21"
     },
     "term:15": {
       "reviewStatus": "reviewed",
@@ -1448,7 +1448,7 @@
       "sourceIds": [
         "review-resign"
       ],
-      "recheckBy": "2027-06-07"
+      "recheckBy": "2027-08-23"
     },
     "term:20": {
       "reviewStatus": "reviewed",
@@ -1457,10 +1457,10 @@
       "sourceIds": [
         "review-regional-2027"
       ],
-      "recheckBy": "2027-03-28",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-28"
     },
     "term:21": {
       "reviewStatus": "reviewed",
@@ -1481,7 +1481,7 @@
       "sourceIds": [
         "review-promotion"
       ],
-      "recheckBy": "2027-06-14"
+      "recheckBy": "2027-08-30"
     },
     "term:23": {
       "reviewStatus": "reviewed",
@@ -1490,7 +1490,7 @@
       "sourceIds": [
         "review-promotion"
       ],
-      "recheckBy": "2027-06-21"
+      "recheckBy": "2027-09-06"
     },
     "term:24": {
       "reviewStatus": "reviewed",
@@ -1499,7 +1499,7 @@
       "sourceIds": [
         "review-merit"
       ],
-      "recheckBy": "2027-06-28"
+      "recheckBy": "2027-09-13"
     },
     "term:25": {
       "reviewStatus": "reviewed",
@@ -1508,7 +1508,7 @@
       "sourceIds": [
         "review-principal"
       ],
-      "recheckBy": "2027-07-24"
+      "recheckBy": "2027-05-22"
     },
     "term:26": {
       "reviewStatus": "reviewed",
@@ -1535,7 +1535,7 @@
       "sourceIds": [
         "review-fixed"
       ],
-      "recheckBy": "2027-07-12"
+      "recheckBy": "2027-05-10"
     },
     "term:29": {
       "reviewStatus": "reviewed",
@@ -1545,7 +1545,7 @@
         "review-lecturer",
         "review-role"
       ],
-      "recheckBy": "2027-07-05"
+      "recheckBy": "2027-05-24"
     },
     "term:30": {
       "reviewStatus": "reviewed",
@@ -1554,6 +1554,10 @@
       "sourceIds": [
         "review-seniority"
       ],
+      "notice": {
+        "text": "정부가 2027년 공무원 봉급을 올리는 규정 개정안을 2026년 12월 22일에 예고했어요. 새 규정이 공포되면 봉급을 기준으로 정하는 정근수당 금액도 달라져요.",
+        "until": "2027-02-28"
+      },
       "recheckBy": "2027-01-24"
     },
     "term:31": {
@@ -1572,6 +1576,10 @@
       "sourceIds": [
         "review-paystep"
       ],
+      "notice": {
+        "text": "정부가 2027년 공무원 봉급을 올리는 규정 개정안을 2026년 12월 22일에 예고했어요. 새 규정이 공포되면 호봉별 봉급이 달라져요. 통합학급에서 특수교육을 맡는 교원의 호봉 계산 기준도 바뀔 예정이에요.",
+        "until": "2027-02-28"
+      },
       "recheckBy": "2027-01-24"
     },
     "term:33": {
@@ -1581,6 +1589,10 @@
       "sourceIds": [
         "review-allowances"
       ],
+      "notice": {
+        "text": "정부가 2027년 수당 규정 개정안을 2026년 12월 22일에 예고했어요. 개정안에는 가족수당을 바꾸는 내용이 보이지 않아요. 새 규정이 공포되면 다시 확인하세요.",
+        "until": "2027-02-28"
+      },
       "recheckBy": "2027-01-31"
     },
     "term:34": {
@@ -1590,6 +1602,10 @@
       "sourceIds": [
         "review-allowances"
       ],
+      "notice": {
+        "text": "정부가 2027년 공무원 봉급을 올리는 규정 개정안을 2026년 12월 22일에 예고했어요. 새 규정이 공포되면 봉급을 기준으로 정하는 명절휴가비 금액도 달라져요.",
+        "until": "2027-02-28"
+      },
       "recheckBy": "2027-01-24"
     },
     "term:35": {
@@ -1620,7 +1636,7 @@
       "sourceIds": [
         "review-pension"
       ],
-      "recheckBy": "2027-07-12"
+      "recheckBy": "2027-05-31"
     },
     "term:38": {
       "reviewStatus": "reviewed",
@@ -1630,7 +1646,7 @@
         "review-injury",
         "service-sick"
       ],
-      "recheckBy": "2027-07-19"
+      "recheckBy": "2027-06-07"
     },
     "term:39": {
       "reviewStatus": "reviewed",
@@ -1640,7 +1656,7 @@
         "review-council",
         "law-elem-sec-edu-decree"
       ],
-      "recheckBy": "2027-07-19"
+      "recheckBy": "2027-05-24"
     },
     "term:40": {
       "reviewStatus": "reviewed",
@@ -1706,7 +1722,7 @@
       "sourceIds": [
         "review-lecturer"
       ],
-      "recheckBy": "2027-07-26"
+      "recheckBy": "2027-06-14"
     },
     "term:47": {
       "reviewStatus": "reviewed",
@@ -1715,7 +1731,7 @@
       "sourceIds": [
         "review-sport"
       ],
-      "recheckBy": "2027-07-31"
+      "recheckBy": "2027-06-12"
     },
     "term:48": {
       "reviewStatus": "reviewed",
@@ -1724,7 +1740,7 @@
       "sourceIds": [
         "review-library"
       ],
-      "recheckBy": "2027-08-07"
+      "recheckBy": "2027-06-19"
     },
     "term:49": {
       "reviewStatus": "reviewed",
@@ -1733,7 +1749,7 @@
       "sourceIds": [
         "review-nutrition"
       ],
-      "recheckBy": "2027-07-26"
+      "recheckBy": "2027-07-03"
     },
     "term:50": {
       "reviewStatus": "reviewed",
@@ -1742,7 +1758,7 @@
       "sourceIds": [
         "review-health"
       ],
-      "recheckBy": "2027-08-02"
+      "recheckBy": "2027-03-03"
     },
     "term:51": {
       "reviewStatus": "reviewed",
@@ -1751,7 +1767,7 @@
       "sourceIds": [
         "review-counsel"
       ],
-      "recheckBy": "2027-08-14"
+      "recheckBy": "2027-06-26"
     },
     "term:52": {
       "reviewStatus": "reviewed",
@@ -1761,7 +1777,7 @@
         "review-iep",
         "law-special-edu"
       ],
-      "recheckBy": "2027-08-02"
+      "recheckBy": "2027-06-05"
     },
     "term:53": {
       "reviewStatus": "reviewed",
@@ -1798,10 +1814,10 @@
       "sourceIds": [
         "review-contract"
       ],
-      "recheckBy": "2027-08-09",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-06-21"
     },
     "term:56": {
       "reviewStatus": "reviewed",
@@ -1823,7 +1839,7 @@
         "review-facilities",
         "law-edu-facility-decree"
       ],
-      "recheckBy": "2027-08-16"
+      "recheckBy": "2027-06-28"
     },
     "term:58": {
       "reviewStatus": "reviewed",
@@ -1845,7 +1861,7 @@
         "review-privacy",
         "law-privacy"
       ],
-      "recheckBy": "2027-08-23"
+      "recheckBy": "2027-07-05"
     },
     "term:60": {
       "reviewStatus": "reviewed",
@@ -1866,7 +1882,7 @@
       "sourceIds": [
         "review-document"
       ],
-      "recheckBy": "2027-08-21"
+      "recheckBy": "2027-07-03"
     },
     "term:62": {
       "reviewStatus": "reviewed",
@@ -1875,7 +1891,7 @@
       "sourceIds": [
         "review-document"
       ],
-      "recheckBy": "2027-08-28"
+      "recheckBy": "2027-07-10"
     },
     "term:63": {
       "reviewStatus": "reviewed",
@@ -1884,7 +1900,7 @@
       "sourceIds": [
         "review-document"
       ],
-      "recheckBy": "2027-08-30"
+      "recheckBy": "2027-07-12"
     },
     "term:64": {
       "reviewStatus": "reviewed",
@@ -1893,7 +1909,7 @@
       "sourceIds": [
         "review-document"
       ],
-      "recheckBy": "2027-09-06"
+      "recheckBy": "2027-07-19"
     },
     "term:65": {
       "reviewStatus": "reviewed",
@@ -1903,10 +1919,10 @@
         "review-template",
         "review-document"
       ],
-      "recheckBy": "2027-09-13",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-07-26"
     },
     "term:66": {
       "reviewStatus": "reviewed",
@@ -1915,10 +1931,10 @@
       "sourceIds": [
         "review-template"
       ],
-      "recheckBy": "2027-08-15",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-08-15"
     },
     "term:67": {
       "reviewStatus": "reviewed",
@@ -1948,7 +1964,7 @@
         "review-curriculum-cca-2022",
         "review-curriculum-2022"
       ],
-      "recheckBy": "2027-05-24"
+      "recheckBy": "2027-08-02"
     },
     "term:70": {
       "reviewStatus": "reviewed",
@@ -2066,10 +2082,10 @@
         "rule-attendance",
         "decree-offsite"
       ],
-      "recheckBy": "2027-05-02",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-02"
     },
     "term:81": {
       "reviewStatus": "reviewed",
@@ -2078,10 +2094,10 @@
       "sourceIds": [
         "rule-attendance"
       ],
-      "recheckBy": "2027-05-31",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-08-09"
     },
     "term:82": {
       "reviewStatus": "reviewed",
@@ -2090,10 +2106,10 @@
       "sourceIds": [
         "rule-attendance"
       ],
-      "recheckBy": "2027-06-07",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-08-16"
     },
     "term:83": {
       "reviewStatus": "reviewed",
@@ -2103,10 +2119,10 @@
         "rule-attendance",
         "student-record-guide-2026"
       ],
-      "recheckBy": "2027-03-14",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-14"
     },
     "term:84": {
       "reviewStatus": "reviewed",
@@ -2150,7 +2166,7 @@
         "review-violence-measures",
         "law-elem-sec-edu-decree"
       ],
-      "recheckBy": "2027-08-09"
+      "recheckBy": "2027-05-31"
     },
     "term:88": {
       "reviewStatus": "reviewed",
@@ -2160,7 +2176,7 @@
         "decree-completion",
         "law-elem-sec-edu-decree"
       ],
-      "recheckBy": "2027-08-16"
+      "recheckBy": "2027-06-07"
     },
     "term:89": {
       "reviewStatus": "reviewed",
@@ -2179,7 +2195,7 @@
         "decree-completion",
         "law-elem-sec-edu-decree"
       ],
-      "recheckBy": "2027-08-23"
+      "recheckBy": "2027-06-14"
     },
     "term:91": {
       "reviewStatus": "reviewed",
@@ -2210,7 +2226,7 @@
       "sourceIds": [
         "review-violence-measures"
       ],
-      "recheckBy": "2027-08-30"
+      "recheckBy": "2027-06-21"
     },
     "term:94": {
       "reviewStatus": "reviewed",
@@ -2219,7 +2235,7 @@
       "sourceIds": [
         "review-violence-measures"
       ],
-      "recheckBy": "2027-05-10"
+      "recheckBy": "2027-07-05"
     },
     "term:95": {
       "reviewStatus": "reviewed",
@@ -2228,7 +2244,7 @@
       "sourceIds": [
         "review-violence-measures"
       ],
-      "recheckBy": "2027-05-17"
+      "recheckBy": "2027-07-12"
     },
     "term:96": {
       "reviewStatus": "reviewed",
@@ -2238,7 +2254,7 @@
         "review-violence-measures",
         "review-violence-protection"
       ],
-      "recheckBy": "2027-05-24"
+      "recheckBy": "2027-07-19"
     },
     "term:97": {
       "reviewStatus": "reviewed",
@@ -2261,7 +2277,7 @@
         "review-teacher-protection",
         "law-teacher-status"
       ],
-      "recheckBy": "2027-09-04"
+      "recheckBy": "2027-07-17"
     },
     "term:99": {
       "reviewStatus": "reviewed",
@@ -2271,7 +2287,7 @@
         "review-teacher-protection",
         "law-teacher-status"
       ],
-      "recheckBy": "2027-09-11"
+      "recheckBy": "2027-07-24"
     },
     "term:100": {
       "reviewStatus": "reviewed",
@@ -2281,10 +2297,10 @@
         "review-family-contact",
         "law-privacy"
       ],
-      "recheckBy": "2027-05-30",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-30"
     },
     "term:101": {
       "reviewStatus": "reviewed",
@@ -2294,10 +2310,10 @@
         "review-family-contact",
         "law-privacy"
       ],
-      "recheckBy": "2027-06-06",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-06-06"
     },
     "term:102": {
       "reviewStatus": "reviewed",
@@ -2307,10 +2323,10 @@
         "review-open-class",
         "law-privacy"
       ],
-      "recheckBy": "2027-06-13",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-06-13"
     },
     "term:103": {
       "reviewStatus": "reviewed",
@@ -2341,7 +2357,7 @@
       "sourceIds": [
         "review-academic-support"
       ],
-      "recheckBy": "2027-05-22"
+      "recheckBy": "2027-07-31"
     },
     "term:106": {
       "reviewStatus": "reviewed",
@@ -2350,7 +2366,7 @@
       "sourceIds": [
         "review-academic-support"
       ],
-      "recheckBy": "2027-05-29"
+      "recheckBy": "2027-08-07"
     },
     "term:107": {
       "reviewStatus": "reviewed",
@@ -2375,7 +2391,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "처리 순서 추가",
-      "recheckBy": "2027-08-21"
+      "recheckBy": "2027-06-12"
     },
     "term:109": {
       "reviewStatus": "reviewed",
@@ -2384,7 +2400,7 @@
       "sourceIds": [
         "review-special-education"
       ],
-      "recheckBy": "2027-06-05"
+      "recheckBy": "2027-08-14"
     },
     "term:110": {
       "reviewStatus": "reviewed",
@@ -2397,7 +2413,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "처리 순서 추가",
-      "recheckBy": "2027-08-28"
+      "recheckBy": "2027-08-21"
     },
     "term:111": {
       "reviewStatus": "reviewed",
@@ -2406,7 +2422,7 @@
       "sourceIds": [
         "review-special-education"
       ],
-      "recheckBy": "2027-06-12"
+      "recheckBy": "2027-08-21"
     },
     "term:112": {
       "reviewStatus": "reviewed",
@@ -2415,7 +2431,7 @@
       "sourceIds": [
         "review-teacher-training"
       ],
-      "recheckBy": "2027-06-19"
+      "recheckBy": "2027-08-28"
     },
     "term:113": {
       "reviewStatus": "reviewed",
@@ -2425,7 +2441,7 @@
         "review-teacher-training",
         "review-teacher-qualification-training"
       ],
-      "recheckBy": "2027-06-26"
+      "recheckBy": "2027-09-04"
     },
     "term:114": {
       "reviewStatus": "reviewed",
@@ -2463,7 +2479,7 @@
         "review-demonstration-school",
         "law-research-school"
       ],
-      "recheckBy": "2027-06-14"
+      "recheckBy": "2027-08-23"
     },
     "term:118": {
       "reviewStatus": "reviewed",
@@ -2541,7 +2557,7 @@
       "sourceIds": [
         "review-health-education"
       ],
-      "recheckBy": "2027-07-03"
+      "recheckBy": "2027-09-11"
     },
     "term:126": {
       "reviewStatus": "reviewed",
@@ -2555,7 +2571,7 @@
       "changedAt": "2026-12-24",
       "changeType": "fix",
       "change": "응급처치 면책 범위를 현행법으로 정정",
-      "recheckBy": "2027-09-04"
+      "recheckBy": "2027-04-23"
     },
     "term:127": {
       "reviewStatus": "reviewed",
@@ -2570,7 +2586,7 @@
       "changedAt": "2026-12-24",
       "changeType": "fix",
       "change": "응급처치 면책 범위를 현행법으로 정정",
-      "recheckBy": "2027-09-11"
+      "recheckBy": "2027-04-30"
     },
     "term:128": {
       "reviewStatus": "reviewed",
@@ -2579,10 +2595,10 @@
       "sourceIds": [
         "review-fire-drill"
       ],
-      "recheckBy": "2027-06-21",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-08-30"
     },
     "term:129": {
       "reviewStatus": "reviewed",
@@ -2593,10 +2609,10 @@
         "law-school-health-air",
         "rule-attendance"
       ],
-      "recheckBy": "2027-06-28",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-09-06"
     },
     "term:130": {
       "reviewStatus": "reviewed",
@@ -2605,10 +2621,10 @@
       "sourceIds": [
         "review-weather-safety"
       ],
-      "recheckBy": "2027-07-18",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-07-18"
     },
     "term:131": {
       "reviewStatus": "reviewed",
@@ -2623,7 +2639,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "처리 순서 추가",
-      "recheckBy": "2027-09-18"
+      "recheckBy": "2027-08-28"
     },
     "term:132": {
       "reviewStatus": "reviewed",
@@ -2645,10 +2661,10 @@
         "review-meal-hygiene",
         "review-meal-gyeonggi"
       ],
-      "recheckBy": "2027-03-14",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-14"
     },
     "term:134": {
       "reviewStatus": "reviewed",
@@ -2659,10 +2675,10 @@
         "law-meal-rule",
         "review-meal-gyeonggi"
       ],
-      "recheckBy": "2027-03-21",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-21"
     },
     "term:135": {
       "reviewStatus": "reviewed",
@@ -2785,10 +2801,10 @@
         "review-device-management",
         "law-smart-device"
       ],
-      "recheckBy": "2027-03-21",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-03-21"
     },
     "term:147": {
       "reviewStatus": "reviewed",
@@ -2830,7 +2846,7 @@
         "review-individual-support",
         "review-individual-decree"
       ],
-      "recheckBy": "2027-07-05"
+      "recheckBy": "2027-09-13"
     },
     "term:151": {
       "reviewStatus": "reviewed",
@@ -2852,7 +2868,7 @@
         "review-document",
         "law-privacy"
       ],
-      "recheckBy": "2027-07-12"
+      "recheckBy": "2027-05-24"
     },
     "term:1001": {
       "reviewStatus": "reviewed",
@@ -2881,7 +2897,7 @@
       "changedAt": "2026-12-24",
       "changeType": "fix",
       "change": "응급처치 면책 범위를 현행법으로 정정",
-      "recheckBy": "2027-07-10"
+      "recheckBy": "2027-04-23"
     },
     "term:1003": {
       "reviewStatus": "reviewed",
@@ -2892,7 +2908,7 @@
         "review-principal",
         "law-edu-officials"
       ],
-      "recheckBy": "2027-07-10"
+      "recheckBy": "2027-05-22"
     },
     "term:1004": {
       "reviewStatus": "reviewed",
@@ -2970,7 +2986,7 @@
         "review-cpr",
         "safety-notice"
       ],
-      "recheckBy": "2027-06-13"
+      "recheckBy": "2027-04-23"
     },
     "situation:02": {
       "reviewStatus": "reviewed",
@@ -2982,7 +2998,7 @@
         "law-teacher-status",
         "law-privacy"
       ],
-      "recheckBy": "2027-06-20"
+      "recheckBy": "2027-06-13"
     },
     "situation:03": {
       "reviewStatus": "reviewed",
@@ -3005,7 +3021,7 @@
         "review-keris",
         "review-contract"
       ],
-      "recheckBy": "2027-06-27"
+      "recheckBy": "2027-06-20"
     },
     "situation:05": {
       "reviewStatus": "reviewed",
@@ -3016,7 +3032,7 @@
         "rule-teacher-leave",
         "review-class-cover"
       ],
-      "recheckBy": "2027-07-04"
+      "recheckBy": "2027-06-27"
     },
     "situation:06": {
       "reviewStatus": "reviewed",
@@ -3027,7 +3043,7 @@
         "rule-attendance",
         "child-abuse-report"
       ],
-      "recheckBy": "2027-07-11"
+      "recheckBy": "2027-07-04"
     },
     "situation:07": {
       "reviewStatus": "reviewed",
@@ -3038,7 +3054,7 @@
         "review-individual-decree",
         "review-guidance-2026"
       ],
-      "recheckBy": "2027-07-18"
+      "recheckBy": "2027-07-11"
     },
     "situation:08": {
       "reviewStatus": "reviewed",
@@ -3048,7 +3064,7 @@
         "law-teacher-status",
         "review-teacher-protection"
       ],
-      "recheckBy": "2027-07-25"
+      "recheckBy": "2027-07-18"
     },
     "situation:09": {
       "reviewStatus": "reviewed",
@@ -3072,7 +3088,7 @@
         "rule-attendance",
         "law-privacy"
       ],
-      "recheckBy": "2027-08-01"
+      "recheckBy": "2027-07-25"
     },
     "situation:11": {
       "reviewStatus": "reviewed",
@@ -3094,7 +3110,7 @@
         "law-return-to-duty",
         "reg-edu-appointment"
       ],
-      "recheckBy": "2027-08-08"
+      "recheckBy": "2027-08-01"
     },
     "situation:13": {
       "reviewStatus": "reviewed",
@@ -3105,7 +3121,7 @@
         "review-iep",
         "law-privacy"
       ],
-      "recheckBy": "2027-08-15"
+      "recheckBy": "2027-06-05"
     },
     "situation:14": {
       "reviewStatus": "reviewed",
@@ -3115,7 +3131,7 @@
         "review-privacy",
         "law-privacy"
       ],
-      "recheckBy": "2027-04-25"
+      "recheckBy": "2027-08-08"
     },
     "situation:15": {
       "reviewStatus": "reviewed",
@@ -3192,7 +3208,7 @@
         "review-keris",
         "review-contract"
       ],
-      "recheckBy": "2027-05-02"
+      "recheckBy": "2027-08-15"
     },
     "workflow:07": {
       "reviewStatus": "reviewed",
@@ -3203,7 +3219,7 @@
         "review-new-teacher",
         "law-privacy"
       ],
-      "recheckBy": "2027-05-09"
+      "recheckBy": "2027-05-02"
     },
     "workflow:08": {
       "reviewStatus": "reviewed",
@@ -3224,7 +3240,7 @@
         "law-teacher-status",
         "review-teacher-protection"
       ],
-      "recheckBy": "2027-05-16"
+      "recheckBy": "2027-05-09"
     },
     "workflow:10": {
       "reviewStatus": "reviewed",
@@ -3236,7 +3252,7 @@
         "review-qualifications",
         "review-qualification-procedure"
       ],
-      "recheckBy": "2027-05-23"
+      "recheckBy": "2027-05-16"
     },
     "term:3001": {
       "reviewStatus": "reviewed",
@@ -3247,10 +3263,10 @@
         "service-halfday",
         "rule-teacher-leave"
       ],
-      "recheckBy": "2027-04-25",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-04-25"
     },
     "term:3002": {
       "reviewStatus": "reviewed",
@@ -3260,10 +3276,10 @@
         "law-edu-officials",
         "allowance-parental"
       ],
-      "recheckBy": "2027-01-17",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-01-17"
     },
     "term:3003": {
       "reviewStatus": "reviewed",
@@ -3273,10 +3289,10 @@
         "review-official-travel",
         "reg-travel"
       ],
-      "recheckBy": "2027-05-30",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-23"
     },
     "term:3004": {
       "reviewStatus": "reviewed",
@@ -3285,6 +3301,10 @@
       "sourceIds": [
         "allowance-overtime"
       ],
+      "notice": {
+        "text": "정부가 2027년 공무원 봉급을 올리는 규정 개정안을 2026년 12월 22일에 예고했어요. 새 규정이 공포되면 시간당 금액도 달라져요. 부정하게 받은 것으로 보는 경우에 연가로 바꿔 쓴 것도 넣을 예정이에요.",
+        "until": "2027-02-28"
+      },
       "recheckBy": "2027-01-17"
     },
     "term:3005": {
@@ -3294,6 +3314,10 @@
       "sourceIds": [
         "allowance-teaching-table"
       ],
+      "notice": {
+        "text": "정부가 2027년 수당 규정 개정안을 2026년 12월 22일에 예고했어요. 개정안에는 담임·보직교사 가산금을 바꾸는 내용이 보이지 않아요. 새 규정이 공포되면 다시 확인하세요.",
+        "until": "2027-02-28"
+      },
       "recheckBy": "2027-01-17"
     },
     "term:3006": {
@@ -3316,10 +3340,10 @@
         "mohw-child-abuse-reporting",
         "guide-child-abuse-4"
       ],
-      "recheckBy": "2027-05-23",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-23"
     },
     "term:3008": {
       "reviewStatus": "reviewed",
@@ -3328,10 +3352,10 @@
       "sourceIds": [
         "review-class-cover"
       ],
-      "recheckBy": "2027-06-06",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-30"
     },
     "term:3009": {
       "reviewStatus": "reviewed",
@@ -3340,10 +3364,10 @@
       "sourceIds": [
         "reg-service"
       ],
-      "recheckBy": "2027-05-07",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-07"
     },
     "term:3010": {
       "reviewStatus": "reviewed",
@@ -3352,10 +3376,10 @@
       "sourceIds": [
         "reg-service"
       ],
-      "recheckBy": "2027-05-07",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-05-07"
     },
     "term:3011": {
       "reviewStatus": "reviewed",
@@ -3382,10 +3406,10 @@
       "sourceIds": [
         "law-edu-officials"
       ],
-      "recheckBy": "2027-06-04",
       "changedAt": "2026-12-24",
       "changeType": "add",
-      "change": "처리 순서 추가"
+      "change": "처리 순서 추가",
+      "recheckBy": "2027-07-30"
     },
     "term:3014": {
       "reviewStatus": "reviewed",
@@ -3398,7 +3422,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-07-17"
+      "recheckBy": "2027-04-23"
     },
     "term:3015": {
       "reviewStatus": "reviewed",
@@ -3411,7 +3435,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-07-24"
+      "recheckBy": "2027-09-04"
     },
     "term:3016": {
       "reviewStatus": "reviewed",
@@ -3424,7 +3448,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-07-31"
+      "recheckBy": "2027-09-11"
     },
     "term:3017": {
       "reviewStatus": "reviewed",
@@ -3436,7 +3460,11 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-01-17"
+      "notice": {
+        "text": "2027년 1월 1일부터 시행되는 소득세법은 부양가족의 소득 기준을 100만 원에서 300만 원(월급만 있으면 총급여 500만 원에서 750만 원)으로 올렸어요. 이번 연말정산에 적용되는지는 국세청 안내를 확인하세요.",
+        "until": "2027-02-28"
+      },
+      "recheckBy": "2027-01-03"
     },
     "term:3018": {
       "reviewStatus": "reviewed",
@@ -3463,7 +3491,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-08-07"
+      "recheckBy": "2027-09-18"
     },
     "term:3020": {
       "reviewStatus": "reviewed",
@@ -3477,7 +3505,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-08-14"
+      "recheckBy": "2027-07-10"
     },
     "term:3021": {
       "reviewStatus": "reviewed",
@@ -3490,7 +3518,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-08-21"
+      "recheckBy": "2027-07-17"
     },
     "term:3022": {
       "reviewStatus": "reviewed",
@@ -3503,7 +3531,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-08-28"
+      "recheckBy": "2027-03-03"
     },
     "term:3023": {
       "reviewStatus": "reviewed",
@@ -3515,7 +3543,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-09-04"
+      "recheckBy": "2027-07-24"
     },
     "term:3024": {
       "reviewStatus": "reviewed",
@@ -3527,7 +3555,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-09-11"
+      "recheckBy": "2027-07-31"
     },
     "term:3025": {
       "reviewStatus": "reviewed",
@@ -3539,7 +3567,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-09-18"
+      "recheckBy": "2027-04-30"
     },
     "term:3026": {
       "reviewStatus": "reviewed",
@@ -3566,7 +3594,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-09-18"
+      "recheckBy": "2027-08-07"
     },
     "term:3028": {
       "reviewStatus": "reviewed",
@@ -3579,7 +3607,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-09-11"
+      "recheckBy": "2027-08-14"
     },
     "term:3029": {
       "reviewStatus": "reviewed",
@@ -3592,7 +3620,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-09-18"
+      "recheckBy": "2027-08-21"
     },
     "term:3030": {
       "reviewStatus": "reviewed",
@@ -3604,7 +3632,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-06-12"
+      "recheckBy": "2027-08-28"
     },
     "term:3031": {
       "reviewStatus": "reviewed",
@@ -3616,7 +3644,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-06-19"
+      "recheckBy": "2027-09-04"
     },
     "term:3032": {
       "reviewStatus": "reviewed",
@@ -3629,7 +3657,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-06-26"
+      "recheckBy": "2027-09-11"
     },
     "term:3033": {
       "reviewStatus": "reviewed",
@@ -3641,7 +3669,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-07-03"
+      "recheckBy": "2027-09-18"
     },
     "term:3034": {
       "reviewStatus": "reviewed",
@@ -3653,7 +3681,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-07-10"
+      "recheckBy": "2027-06-19"
     },
     "term:3035": {
       "reviewStatus": "reviewed",
@@ -3682,7 +3710,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-07-17"
+      "recheckBy": "2027-06-26"
     },
     "term:3037": {
       "reviewStatus": "reviewed",
@@ -3694,7 +3722,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-07-24"
+      "recheckBy": "2027-07-03"
     },
     "term:3038": {
       "reviewStatus": "reviewed",
@@ -3706,7 +3734,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-07-31"
+      "recheckBy": "2027-07-10"
     },
     "term:3039": {
       "reviewStatus": "reviewed",
@@ -3719,7 +3747,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-08-07"
+      "recheckBy": "2027-07-17"
     },
     "term:3040": {
       "reviewStatus": "reviewed",
@@ -3732,7 +3760,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 용어",
-      "recheckBy": "2027-08-14"
+      "recheckBy": "2027-07-24"
     },
     "situation:16": {
       "reviewStatus": "reviewed",
@@ -3759,7 +3787,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 상황 가이드",
-      "recheckBy": "2027-08-21"
+      "recheckBy": "2027-07-31"
     },
     "situation:18": {
       "reviewStatus": "reviewed",
@@ -3786,7 +3814,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 상황 가이드",
-      "recheckBy": "2027-08-28"
+      "recheckBy": "2027-08-07"
     },
     "situation:20": {
       "reviewStatus": "reviewed",
@@ -3799,7 +3827,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 상황 가이드",
-      "recheckBy": "2027-09-04"
+      "recheckBy": "2027-08-14"
     },
     "situation:21": {
       "reviewStatus": "reviewed",
@@ -3811,7 +3839,7 @@
       "changedAt": "2026-12-24",
       "changeType": "add",
       "change": "새 상황 가이드",
-      "recheckBy": "2027-09-11"
+      "recheckBy": "2027-08-21"
     }
   },
   "reviewPriority": [

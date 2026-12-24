@@ -11,6 +11,7 @@
 //   node scripts/content-review.mjs due [--days 30]  (곧 다시 확인할 항목)
 //   node scripts/content-review.mjs years [--year 2027]   (그 학년도에 새 지침으로 바꿔야 할 근거와 항목)
 //   node scripts/content-review.mjs renew <지난 근거ID> --id <새 근거ID> --title "…" --url "…" --year 2027   (새 지침 등록 + 관련 항목을 '지침 변경 확인 중'으로)
+//   node scripts/content-review.mjs notice term:32 --note "곧 바뀔 내용" --until 2027-02-28   (용어 창에 '곧 바뀌어요'로 표시. --note 없이 쓰면 지움)
 //   node scripts/content-review.mjs plan             (다시 확인할 날짜를 전체 새로 나눔)
 //   node scripts/content-review.mjs reset term:4     (검수 전으로 되돌림)
 //
@@ -140,11 +141,18 @@ switch (cmd) {
     for (const x of ids) console.log(`  node scripts/content-review.mjs mark ${x} ${meta.items[x].sourceIds.map(s => `--source ${s === old.id ? id : s}`).join(' ')}   # ${nameOf(x)}`);
     break;
   }
+  case 'notice': {
+    const record = item(target), text = opt('note')[0], until = opt('until')[0];
+    if (!text) { delete record.notice; save(); console.log(`${target}: 안내 지움`); break; }
+    if (text.length > 200 || !/^\d{4}-\d{2}-\d{2}$/.test(until || '')) fail('--note 는 200자 이내, --until 은 YYYY-MM-DD 형식이어야 합니다.');
+    record.notice = { text, until }; save(); console.log(`${target}: ${until}까지 안내 표시`);
+    break;
+  }
   case 'plan': {
     planAll(meta); save();
     console.log(`다시 확인할 날짜를 나눴습니다. 가장 많은 주: ${Math.max(...weeklyLoad(meta).values())}개`);
     break;
   }
   default:
-    console.log('사용법: node scripts/content-review.mjs <status|sources|show|due|years|mark|change|flag|renew|plan|reset> [항목ID] [--source 근거ID] [--date YYYY-MM-DD] [--scope 범위]');
+    console.log('사용법: node scripts/content-review.mjs <status|sources|show|due|years|mark|change|notice|flag|renew|plan|reset> [항목ID] [--source 근거ID] [--date YYYY-MM-DD] [--scope 범위]');
 }

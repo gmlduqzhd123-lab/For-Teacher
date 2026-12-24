@@ -34,6 +34,7 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 | 버튼 동작 연결(data-act)·보안 정책(CSP)·내장 라이브러리 | `node scripts/action-check.mjs` |
 | 우리 학교 팩·학사일정 파일·담당자 연결·물어볼 것 노트 | `node scripts/school-check.mjs` |
 | 오프라인 저장본 버전 해시 | `node scripts/stamp-sw.mjs --check` (갱신: `node scripts/stamp-sw.mjs`) |
+| 근거 법령 조문이 바뀌었는지 (매달 5일 자동 실행) | `node scripts/law-check.mjs` |
 | 근거 링크가 아직 열리는지 (매달 5일 자동 실행) | `node scripts/link-check.mjs` |
 | 모든 화면을 PC·휴대폰 크기로 열어 오류 확인 | `npm i --no-save playwright && npx playwright install chromium && node scripts/smoke-test.mjs` |
 

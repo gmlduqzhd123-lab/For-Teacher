@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { classify } from './link-check.mjs';
-import { weeklyLoad } from './review-plan.mjs';
+import { articleText, fingerprint } from './law-check.mjs';
+import { citeKey, collectCites, parseCites } from './law-cites.mjs';
+import { lawChangeDate, upcomingLaws, weeklyLoad } from './review-plan.mjs';
 import fs from 'node:fs';
 import { APP_PARTS } from './app-parts.mjs';
 
@@ -157,6 +159,23 @@ for (const src of metadata.sources) if (src.schoolYear !== undefined) assert.ok(
   assert.match(at('2027-06-01T09:00:00', { ...item, recheckBy: undefined }, law), /^reviewed\|/);
   assert.match(at('2027-07-01T09:00:00', { ...item, recheckBy: undefined }, law), /^stale\|/);
   assert.match(at('2027-03-02T09:00:00', { ...item, reviewStatus: 'needs-update' }, guide), /^needs-update\|/);
+}
+{ // 근거 법령: 쓰는 조문마다 기록이 있고, 시행 예정일이 지나기 전에 확인을 끝내 버리지 않음
+  const watch = JSON.parse(fs.readFileSync(new URL('../data/law-watch.json', import.meta.url), 'utf8'));
+  const missing = [...collectCites().keys()].filter(k => !watch.articles[k]);
+  assert.deepEqual(missing, [], '기록 없는 근거 조문 (node scripts/law-check.mjs --save)');
+  for (const u of upcomingLaws()) { assert.match(u.date, /^\d{4}-\d{2}-\d{2}$/); for (const id of u.items) assert.ok(metadata.items[id], `law-watch upcoming: ${id}`); }
+  for (const [id, r] of Object.entries(metadata.items)) {
+    const change = lawChangeDate(id, r, upcomingLaws()); if (!change || !r.recheckBy) continue;
+    assert.ok((Date.parse(r.recheckBy) - Date.parse(change)) / 86400000 <= 14, `${id}: ${change} 시행인데 다시 확인할 날이 ${r.recheckBy} (node scripts/content-review.mjs plan)`);
+  }
+  for (const [id, r] of Object.entries(metadata.items)) if (r.notice) assert.ok(r.notice.text.length <= 200 && /^\d{4}-\d{2}-\d{2}$/.test(r.notice.until), `${id}: notice`);
+  const keys = text => parseCites(text).map(citeKey).join(' ');
+  assert.equal(keys('교육공무원 승진규정 제28조의6·7, 제40조'), '교육공무원 승진규정|28의6 교육공무원 승진규정|28의7 교육공무원 승진규정|40');
+  assert.equal(keys('학교급식법 제16조제3항, 같은 법 시행규칙 제7조제2항'), '학교급식법|16 학교급식법 시행규칙|7');
+  assert.equal(keys('서울특별시교육청 공립학교회계 규칙 제32조'), '');
+  const a = articleText('<h1>조문정보</h1>저작권법 [시행 2026. 10. 29.] 제37조(출처의 명시) ①이 관에 &lt;개정 2011.12.2&gt; 따라'), b = articleText('저작권법 [시행 2027. 4. 21.] 제37조(출처의 명시) ① 이 관에 따라 [전문개정 2027. 1. 1.]');
+  assert.equal(a.eff, '2026. 10. 29.'); assert.equal(fingerprint(a.text), fingerprint(b.text), '띄어쓰기·개정 표시만 다르면 같은 글');
 }
 { // 링크 점검 판정
   const html = body => ({ status: 200, type: 'text/html', text: body });
