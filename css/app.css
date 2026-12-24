@@ -373,3 +373,11 @@ button[data-act="pickRandom"].bg-rose-600:hover, button[data-act="startQuiz"][da
 .dark .editorial-recent-changes:hover{background:rgba(6,78,59,.5)}
 /* 교직함 카드로 바로 이동할 때 고정 탭 막대에 제목이 가리지 않게 */
 #school-pack-card, #ask-notes-card, #recent-changes-card { scroll-margin-top: 72px; }
+
+/* 휴대폰: 12px보다 작은 글자는 12px로, 누르는 곳은 높이 40px 이상 */
+@media (max-width: 767px) {
+  .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px; }
+  :where(#app-view) :where(button, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])) { min-height: 40px; }
+  #app-view .min-h-\[36px\], #app-view .min-h-\[32px\] { min-height: 40px; }
+  #app-view a[href*="YScode"] { display: inline-flex; align-items: center; min-height: 40px; }
+}

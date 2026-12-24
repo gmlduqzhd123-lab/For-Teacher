@@ -1,4 +1,4 @@
-// 교직백서 1000 — 앱 동작 코드 5/6: 시간표·생기부 도우미·상담 기록장·출결 증빙
+// 교직백서 1000 — 앱 동작 코드 5/7: 시간표·생기부 도우미·상담 기록장·출결 증빙
 // 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         // ====================================================
         // 개인 기록 잠금 (보호 저장소): 상담 기록·상담 일정·생기부 초안·출결 증빙을 비밀번호로 암호화해 IndexedDB에 저장
@@ -237,7 +237,7 @@
                 <div class="max-w-md mx-auto mt-6 p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4 animate-fade-in">
                     <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg"><i class="fa-solid fa-lock"></i></span>
                     <div><h2 class="text-lg font-black text-slate-900 dark:text-white">개인 기록이 잠겨 있어요</h2><p class="text-xs text-slate-500 dark:text-slate-400">${where}은(는) 암호화되어 이 기기에 저장되어 있습니다.</p></div></div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">잠금 비밀번호<input id="vault-pw" type="password" autocomplete="current-password" class="mt-1 w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" onkeydown="if (event.key === 'Enter') unlockVaultFromForm()"></label>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">잠금 비밀번호<input id="vault-pw" type="password" autocomplete="current-password" class="mt-1 w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" data-on-keydown="unlockVaultOnEnter(event)"></label>
                     <p id="vault-msg" class="text-xs text-rose-600 min-h-[1rem]" aria-live="polite"></p>
                     <button type="button" data-act="unlockVaultFromForm" class="w-full min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">잠금 풀기</button>
                     <p class="text-[11px] text-slate-400 dark:text-slate-500">15분 동안 쓰지 않거나 화면을 새로 열면 다시 잠깁니다. 비밀번호를 잊으면 나의 교직함 › 개인 기록 잠금에서 보호 저장소를 초기화할 수 있지만, 잠긴 기록은 되살릴 수 없습니다.</p>
@@ -289,7 +289,7 @@
                             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">비밀번호 확인<input id="vault-new-pw2" type="password" autocomplete="new-password" class="${field}"></label>
                         </div>
                         <button type="button" data-act="enableVaultFromForm" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">잠금 켜기</button>` : ''}
-                        ${st === 'unlocked' ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="Vault.lock('개인 기록을 잠갔습니다.')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">지금 잠그기</button><button type="button" data-act="disableVaultFromUi" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">보호 끄기</button></div>` : ''}
+                        ${st === 'unlocked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-on-click="Vault.lock('개인 기록을 잠갔습니다.')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">지금 잠그기</button><button type="button" data-act="disableVaultFromUi" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">보호 끄기</button></div>` : ''}
                         ${st === 'locked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-nav="counsel" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">잠금 풀러 가기</button><button type="button" data-act="resetVaultFromUi" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:underline">비밀번호를 잊었어요 (초기화)</button></div>` : ''}
                     </div>
 
@@ -474,10 +474,17 @@
         function startBellWatcher() { if (bellInterval) return; checkBells(); bellInterval = setInterval(checkBells, 20000); }
 
         let ttEditRow = -1; // 휴대폰: 시간을 고칠 교시 (그 줄만 시간 입력칸을 펼침)
+        function unlockVaultOnEnter(event) { if (event.key === 'Enter') unlockVaultFromForm(); }
+        function editPeriodRow(i) { ttEditRow = i; rerenderKeepScroll(); }
+        function testBell() { fireBell('test', '알림 테스트', '이렇게 알려 드려요.', getTimetable(), true); }
+        function openRecordDraft(student, area) { recordStudent = student; recordArea = area; closeSetupWizard(); router.render(); }
+        function showAttendanceDocs(kind) { document.getElementById('att-docs').textContent = ATT_KINDS[kind].docs; }
+        function editCounselRecord(id) { counselEditId = id; router.render(); }
+        function setCounselFilter(key, value) { counselFilter[key] = value; updateCounselList(); }
         function renderTimetable(container) {
             const tt = getTimetable(); const todayIdx = new Date().getDay() - 1;
             const inp = 'w-full min-w-[36px] sm:min-w-[64px] px-1 sm:px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm text-center outline-none focus:ring-2 focus:ring-blue-500';
-            const sel = (key, val) => `<select onchange="setTTOption('${key}', Number(this.value))" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">${[0,1,2,3,5,10].map(n => `<option value="${n}" ${val === n ? 'selected' : ''}>${n ? `${n}분 전` : '끄기'}</option>`).join('')}</select>`;
+            const sel = (key, val) => `<select data-on-change="setTTOption('${key}', Number(this.value))" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">${[0,1,2,3,5,10].map(n => `<option value="${n}" ${val === n ? 'selected' : ''}>${n ? `${n}분 전` : '끄기'}</option>`).join('')}</select>`;
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">시간표·종 알림</h2><p class="text-sm text-slate-500 dark:text-slate-400">우리 반 시간표를 입력하면 홈 화면에 '지금 몇 교시인지'가 보이고, 수업 끝나기 전에 알려 드려요.</p></div>
@@ -507,9 +514,9 @@
                                 <tbody>${tt.periods.map((p, i) => `
                                     <tr>
                                         <td class="text-center font-bold text-slate-700 dark:text-slate-200">${i + 1}</td>
-                                        <td><button type="button" onclick="ttEditRow = ${i}; rerenderKeepScroll()" class="min-h-[40px] ${ttEditRow === i ? 'hidden' : 'block'} sm:hidden w-full py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] leading-tight font-semibold tabular-nums text-slate-700 dark:text-slate-200" aria-label="${i + 1}교시 시간 ${escapeHTML(p.start)}부터 ${escapeHTML(p.end)}까지, 눌러서 고치기">${escapeHTML(p.start)}<br><span class="text-slate-400">~</span>${escapeHTML(p.end)}</button><div class="${ttEditRow === i ? 'flex' : 'hidden'} sm:flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-1 whitespace-nowrap"><input type="time" value="${escapeHTML(p.start)}" onchange="updatePeriod(${i}, 'start', this.value)" class="${inp} !px-1 tt-time" aria-label="${i + 1}교시 시작"><span class="hidden sm:inline text-slate-400">~</span><input type="time" value="${escapeHTML(p.end)}" onchange="updatePeriod(${i}, 'end', this.value)" class="${inp} !px-1 tt-time" aria-label="${i + 1}교시 끝"></div></td>
-                                        ${TT_DAYS.map((d, di) => `<td><input type="text" maxlength="12" value="${escapeHTML((tt.grid[di] || [])[i] || '')}" oninput="updateSubject(${di}, ${i}, this.value)" placeholder="-" class="${inp} ${di === todayIdx ? 'ring-1 ring-blue-300 dark:ring-blue-700' : ''}" aria-label="${d}요일 ${i + 1}교시 과목"></td>`).join('')}
-                                        <td class="w-8"><button onclick="removePeriod(${i})" class="min-h-[40px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 text-sm" aria-label="${i + 1}교시 삭제"><i class="fa-solid fa-xmark"></i></button></td>
+                                        <td><button type="button" data-on-click="editPeriodRow(${i})" class="min-h-[40px] ${ttEditRow === i ? 'hidden' : 'block'} sm:hidden w-full py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] leading-tight font-semibold tabular-nums text-slate-700 dark:text-slate-200" aria-label="${i + 1}교시 시간 ${escapeHTML(p.start)}부터 ${escapeHTML(p.end)}까지, 눌러서 고치기">${escapeHTML(p.start)}<br><span class="text-slate-400">~</span>${escapeHTML(p.end)}</button><div class="${ttEditRow === i ? 'flex' : 'hidden'} sm:flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-1 whitespace-nowrap"><input type="time" value="${escapeHTML(p.start)}" data-on-change="updatePeriod(${i}, 'start', this.value)" class="${inp} !px-1 tt-time" aria-label="${i + 1}교시 시작"><span class="hidden sm:inline text-slate-400">~</span><input type="time" value="${escapeHTML(p.end)}" data-on-change="updatePeriod(${i}, 'end', this.value)" class="${inp} !px-1 tt-time" aria-label="${i + 1}교시 끝"></div></td>
+                                        ${TT_DAYS.map((d, di) => `<td><input type="text" maxlength="12" value="${escapeHTML((tt.grid[di] || [])[i] || '')}" data-on-input="updateSubject(${di}, ${i}, this.value)" placeholder="-" class="${inp} ${di === todayIdx ? 'ring-1 ring-blue-300 dark:ring-blue-700' : ''}" aria-label="${d}요일 ${i + 1}교시 과목"></td>`).join('')}
+                                        <td class="w-8"><button data-on-click="removePeriod(${i})" class="min-h-[40px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 text-sm" aria-label="${i + 1}교시 삭제"><i class="fa-solid fa-xmark"></i></button></td>
                                     </tr>`).join('')}
                                 </tbody>
                             </table>
@@ -521,9 +528,9 @@
                         <div class="flex flex-wrap gap-6 items-center text-xs font-semibold text-slate-600 dark:text-slate-300">
                             <label class="flex items-center gap-2">수업 끝나기 ${sel('alertEnd', tt.alertEnd)}</label>
                             <label class="flex items-center gap-2">수업 시작 ${sel('alertStart', tt.alertStart)}</label>
-                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${tt.sound ? 'checked' : ''} onchange="setTTOption('sound', this.checked)" class="w-4 h-4 rounded"> 알림음</label>
-                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${tt.notify ? 'checked' : ''} onchange="toggleTTNotify(this)" class="w-4 h-4 rounded"> 기기 알림(팝업)</label>
-                            <button onclick="fireBell('test', '알림 테스트', '이렇게 알려 드려요.', getTimetable(), true)" class="min-h-[40px] px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-lg font-bold">테스트</button>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${tt.sound ? 'checked' : ''} data-on-change="setTTOption('sound', this.checked)" class="w-4 h-4 rounded"> 알림음</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${tt.notify ? 'checked' : ''} data-on-change="toggleTTNotify(this)" class="w-4 h-4 rounded"> 기기 알림(팝업)</label>
+                            <button data-on-click="testBell()" class="min-h-[40px] px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-lg font-bold">테스트</button>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">※ 알림은 이 앱(탭)이 열려 있을 때 울려요. 창을 최소화해도 되지만, 탭을 닫거나 휴대폰 화면이 꺼지면 울리지 않을 수 있어요. (서버 없는 앱이라 백그라운드 푸시는 지원하지 않아요)</p>
                     </div>
@@ -591,15 +598,15 @@
                 ['clock', 'fa-clock', '현재 교시·시계'],
                 ['memo', 'fa-chalkboard', '칠판 알림 메모']
             ];
-            const navBar = `<div class="absolute top-3 sm:top-4 left-3 sm:left-4 right-16 flex flex-nowrap sm:flex-wrap overflow-x-auto hide-scrollbar items-center gap-1.5 sm:gap-2 pr-2 z-10">${tabs.map(([k, ic, label]) => `<button type="button" onclick="openPresent('${k}')" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${presentKind === k ? 'bg-white text-slate-900 shadow-lg' : 'bg-white/10 hover:bg-white/20 text-slate-200'}"><i class="fa-solid ${ic}"></i><span>${label}</span></button>`).join('')}</div>`;
+            const navBar = `<div class="absolute top-3 sm:top-4 left-3 sm:left-4 right-16 flex flex-nowrap sm:flex-wrap overflow-x-auto hide-scrollbar items-center gap-1.5 sm:gap-2 pr-2 z-10">${tabs.map(([k, ic, label]) => `<button type="button" data-on-click="openPresent('${k}')" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${presentKind === k ? 'bg-white text-slate-900 shadow-lg' : 'bg-white/10 hover:bg-white/20 text-slate-200'}"><i class="fa-solid ${ic}"></i><span>${label}</span></button>`).join('')}</div>`;
             let body = '';
             if (kind === 'timer') {
                 body = `<div class="timer-display-text font-black tabular-nums leading-none tracking-tighter" style="font-size:min(26vw,44vh)">00:00</div>
                     <div class="flex flex-wrap gap-2 justify-center mt-6">
-                        ${[[60,'1분'],[180,'3분'],[300,'5분'],[600,'10분']].map(([sec, lbl]) => `<button onclick="setTimerPreset(${sec})" class="min-h-[40px] px-4 py-1.5 rounded-xl text-sm font-bold bg-white/10 hover:bg-white/20 text-slate-200">${lbl}</button>`).join('')}
+                        ${[[60,'1분'],[180,'3분'],[300,'5분'],[600,'10분']].map(([sec, lbl]) => `<button data-on-click="setTimerPreset(${sec})" class="min-h-[40px] px-4 py-1.5 rounded-xl text-sm font-bold bg-white/10 hover:bg-white/20 text-slate-200">${lbl}</button>`).join('')}
                     </div>
                     <div class="flex flex-wrap gap-3 justify-center mt-6">
-                        <button onclick="addTimer(-60)" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20">-1분</button>
+                        <button data-on-click="addTimer(-60)" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20">-1분</button>
                         <button data-act="toggleTimer" class="min-h-[40px] ${bigBtn} bg-blue-600 hover:bg-blue-500 min-w-[140px]"><span class="timer-toggle-label">시작</span></button>
                         <button data-act="addTimer" data-arg-num="60" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20">+1분</button>
                         <button data-act="resetTimer" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20">리셋</button>
@@ -612,14 +619,14 @@
                     <div class="flex flex-wrap gap-3 justify-center mt-10">
                         <button data-act="pickRandom" class="min-h-[40px] ${bigBtn} bg-rose-600 hover:bg-rose-500"><i class="fa-solid fa-wand-magic-sparkles"></i> 1명 뽑기</button>
                         <button data-act="resetPicked" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20 text-base">기록 초기화</button>
-                        ${!hasNames ? `<button onclick="closePresent(); openSetupWizard();" class="min-h-[40px] ${bigBtn} bg-emerald-600 hover:bg-emerald-500 text-base"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}
+                        ${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] ${bigBtn} bg-emerald-600 hover:bg-emerald-500 text-base"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}
                     </div>
                     <p class="pick-remain text-slate-400 text-base mt-4"></p>
                     <p class="text-slate-500 text-sm mt-4">스페이스·엔터: 뽑기 · Esc: 닫기</p>`;
             } else if (kind === 'seats') {
                 if (!Storage.get('seat_result', null) && getClassNames().length > 0) generateSeats();
                 const hasNames = getClassNames().length > 0;
-                body = `<div class="mb-6 flex flex-wrap items-center gap-4 justify-center"><span class="px-10 sm:px-16 py-2.5 sm:py-3 bg-white/15 rounded-xl text-base sm:text-xl font-bold">교 탁</span><button onclick="generateSeats(); openPresent('seats');" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-shuffle mr-1"></i>다시 배치</button>${!hasNames ? `<button onclick="closePresent(); openSetupWizard();" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}</div><div id="present-seats-grid" class="w-full overflow-x-auto">${seatsHTML(Storage.get('seat_result', null), true)}</div>`;
+                body = `<div class="mb-6 flex flex-wrap items-center gap-4 justify-center"><span class="px-10 sm:px-16 py-2.5 sm:py-3 bg-white/15 rounded-xl text-base sm:text-xl font-bold">교 탁</span><button data-on-click="generateSeats(); openPresent('seats');" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-shuffle mr-1"></i>다시 배치</button>${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}</div><div id="present-seats-grid" class="w-full overflow-x-auto">${seatsHTML(Storage.get('seat_result', null), true)}</div>`;
             } else if (kind === 'clock') {
                 body = `<div class="now-clock font-black tabular-nums leading-none" style="font-size:min(22vw,34vh)">--:--</div>
                     <p class="now-status-title font-extrabold mt-6" style="font-size:min(8vw,10vh)">-</p>
@@ -637,7 +644,7 @@
                             <span class="now-clock text-xl sm:text-2xl font-black text-slate-300 tabular-nums">--:--</span>
                         </div>
                     </div>
-                    <textarea id="present-memo-input" oninput="saveSetting('presentNote', this.value)" rows="6" class="w-full p-4 sm:p-6 rounded-3xl bg-white/10 border-2 border-white/20 text-white font-extrabold leading-relaxed outline-none focus:border-amber-300 resize-none" style="font-size:clamp(18px,4.2vw,42px)">${escapeHTML(note)}</textarea>
+                    <textarea id="present-memo-input" data-on-input="saveSetting('presentNote', this.value)" rows="6" class="w-full p-4 sm:p-6 rounded-3xl bg-white/10 border-2 border-white/20 text-white font-extrabold leading-relaxed outline-none focus:border-amber-300 resize-none" style="font-size:clamp(18px,4.2vw,42px)">${escapeHTML(note)}</textarea>
                 </div>`;
             }
             ov.innerHTML = `${navBar}<button data-act="closePresent" class="absolute top-3 sm:top-4 right-3 sm:right-4 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/20 text-xl sm:text-2xl z-10 flex items-center justify-center" aria-label="전체 화면 닫기"><i class="fa-solid fa-xmark"></i></button><div class="w-full h-full flex flex-col items-center justify-center p-4 sm:p-6 pt-16 sm:pt-20 text-center overflow-auto">${body}</div>`;
@@ -784,17 +791,17 @@
 
                     <div class="flex flex-wrap gap-2">${RECORD_AREAS.map(a => {
                         const hasAreaDraft = (allDrafts[recordDraftKey(a.id, recordStudent)] || '').trim().length > 0;
-                        return `<button onclick="switchRecordArea('${a.id}')" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition ${a.id === area.id ? 'bg-blue-600 text-white shadow' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${a.name}${hasAreaDraft ? ' ●' : ''}</button>`;
+                        return `<button data-on-click="switchRecordArea('${a.id}')" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition ${a.id === area.id ? 'bg-blue-600 text-white shadow' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${a.name}${hasAreaDraft ? ' ●' : ''}</button>`;
                     }).join('')}</div>
                     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
                         <div class="lg:col-span-3 space-y-4">
                             <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <label for="record-editor" class="text-sm font-bold text-slate-900 dark:text-white">${recordStudent ? `[${escapeHTML(recordStudent)}] ` : ''}${area.name}</label>
-                                    <select onchange="setRecordLimit(Number(this.value))" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200" aria-label="글자 수 제한">${RECORD_LIMITS.map(l => `<option value="${l.b}" ${getRecordLimit(area.id) === l.b ? 'selected' : ''}>제한 ${l.label}</option>`).join('')}</select>
+                                    <select data-on-change="setRecordLimit(Number(this.value))" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200" aria-label="글자 수 제한">${RECORD_LIMITS.map(l => `<option value="${l.b}" ${getRecordLimit(area.id) === l.b ? 'selected' : ''}>제한 ${l.label}</option>`).join('')}</select>
                                 </div>
                                 ${counselBridgeHTML}
-                                <textarea id="record-editor" rows="9" oninput="onRecordInput()" oncompositionend="onRecordInput()" placeholder="“문장 조각”을 누르면 여기에 이어서 들어가요. 직접 써도 됩니다." class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-blue-500 resize-y">${escapeHTML(draft)}</textarea>
+                                <textarea id="record-editor" rows="9" data-on-input="onRecordInput()" data-on-compositionend="onRecordInput()" placeholder="“문장 조각”을 누르면 여기에 이어서 들어가요. 직접 써도 됩니다." class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-blue-500 resize-y">${escapeHTML(draft)}</textarea>
                                 <p id="record-save-status" class="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">입력하면 이 브라우저에 저장합니다.</p>
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex-1 min-w-[200px]">
@@ -804,7 +811,7 @@
                                     <div class="flex gap-2">
                                         <button data-act="clearRecord" class="min-h-[40px] px-3 py-2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-xl">지우기</button>
                                         ${aiButtonHTML('record-editor', 'record')}
-                                        <button onclick="copyText(document.getElementById('record-editor').value, '복사했습니다. 나이스에 붙여 넣으세요.')" class="min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow"><i class="fa-regular fa-copy"></i> 복사</button>
+                                        <button data-on-click="copyFieldValue('record-editor', '복사했습니다. 나이스에 붙여 넣으세요.')" class="min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow"><i class="fa-regular fa-copy"></i> 복사</button>
                                     </div>
                                 </div>
                             </div>
@@ -822,7 +829,7 @@
                             </div>
                             ${Object.entries(bank).map(([cat, list]) => `
                                 <div><p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">${escapeHTML(cat)}</p>
-                                <div class="space-y-1.5">${list.map((p, i) => `<div class="flex items-start gap-1"><button data-p="${escapeHTML(p)}" data-act="appendPhrase" data-arg-key="p" class="min-h-[40px] flex-1 text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-100 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 transition">${escapeHTML(p)}</button>${cat === '내 문장' ? `<button onclick="removeMyPhrase(${i})" class="min-h-[40px] p-2 text-slate-400 hover:text-rose-500" aria-label="내 문장 삭제"><i class="fa-solid fa-xmark"></i></button>` : ''}</div>`).join('')}</div></div>`).join('')}
+                                <div class="space-y-1.5">${list.map((p, i) => `<div class="flex items-start gap-1"><button data-p="${escapeHTML(p)}" data-act="appendPhrase" data-arg-key="p" class="min-h-[40px] flex-1 text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-100 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 transition">${escapeHTML(p)}</button>${cat === '내 문장' ? `<button data-on-click="removeMyPhrase(${i})" class="min-h-[40px] p-2 text-slate-400 hover:text-rose-500" aria-label="내 문장 삭제"><i class="fa-solid fa-xmark"></i></button>` : ''}</div>`).join('')}</div></div>`).join('')}
                             <div class="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-2">
                                 <div class="flex items-center justify-between">
                                     <p class="text-xs font-bold text-slate-500 dark:text-slate-400">내 문장 추가</p>
@@ -980,7 +987,7 @@
                     </div>
                     ${rows.length ? `<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700"><table class="w-full text-xs min-w-[460px]">
                         <thead class="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300"><tr><th class="p-2 text-left">학생</th>${RECORD_AREAS.map(a => `<th class="p-2 text-left">${({ behavior: '행동특성', subject: '교과 세특', activity: '창체 특기사항' })[a.id] || escapeHTML(a.name)}</th>`).join('')}</tr></thead>
-                        <tbody>${rows.map(r => `<tr class="border-t border-slate-100 dark:border-slate-700"><td class="p-2 font-bold text-slate-800 dark:text-slate-100">${escapeHTML(r.student)}</td>${r.cells.map(x => `<td class="p-1.5"><button type="button" data-st="${escapeHTML(r.student)}" data-area="${x.area}" onclick="recordStudent = this.dataset.st; recordArea = this.dataset.area; closeSetupWizard(); router.render();" class="min-h-[40px] w-full text-left px-2 py-1 rounded-lg font-bold ${label[x.status][1]}" title="눌러서 이 칸 고치기">${label[x.status][0]}${x.status === 'over' ? ` ${x.bytes}/${x.limit}` : x.status === 'ban' ? ` ${x.ban}` : x.status === 'warn' ? ` ${x.warn}` : ''}</button></td>`).join('')}</tr>`).join('')}</tbody>
+                        <tbody>${rows.map(r => `<tr class="border-t border-slate-100 dark:border-slate-700"><td class="p-2 font-bold text-slate-800 dark:text-slate-100">${escapeHTML(r.student)}</td>${r.cells.map(x => `<td class="p-1.5"><button type="button" data-st="${escapeHTML(r.student)}" data-area="${x.area}" data-on-click="openRecordDraft(this.dataset.st, this.dataset.area)" class="min-h-[40px] w-full text-left px-2 py-1 rounded-lg font-bold ${label[x.status][1]}" title="눌러서 이 칸 고치기">${label[x.status][0]}${x.status === 'over' ? ` ${x.bytes}/${x.limit}` : x.status === 'ban' ? ` ${x.ban}` : x.status === 'warn' ? ` ${x.warn}` : ''}</button></td>`).join('')}</tr>`).join('')}</tbody>
                     </table></div>` : '<p class="text-sm text-slate-600 dark:text-slate-300">학생 명단이 없어요. 학생 명단을 먼저 넣어 주세요.</p>'}
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">칸을 누르면 그 학생의 그 영역으로 이동해요. 금지어·주의는 단순 패턴 점검이므로 최종 판단은 당해 연도 기재요령을 따르세요.</p>
                     <div class="flex justify-end gap-2"><button type="button" data-act="printRecordAudit" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 점검표 인쇄</button></div>
@@ -1048,7 +1055,7 @@
             const row = r => {
                 const due = attendanceDue(r); const left = Math.round((due - parseYMD(today)) / 86400000);
                 return `<li class="p-3 rounded-xl border ${r.received ? 'border-slate-200 dark:border-slate-700 opacity-70' : left < 0 ? 'border-rose-300 dark:border-rose-700' : 'border-slate-200 dark:border-slate-700'} bg-white dark:bg-slate-800 flex flex-wrap items-start gap-3">
-                    <input type="checkbox" ${r.received ? 'checked' : ''} data-id="${escapeHTML(r.id)}" onchange="toggleAttendanceReceived(this.dataset.id)" aria-label="${escapeHTML(r.student)} 서류 받음" class="w-5 h-5 mt-0.5 shrink-0 accent-emerald-600 cursor-pointer">
+                    <input type="checkbox" ${r.received ? 'checked' : ''} data-id="${escapeHTML(r.id)}" data-on-change="toggleAttendanceReceived(this.dataset.id)" aria-label="${escapeHTML(r.student)} 서류 받음" class="w-5 h-5 mt-0.5 shrink-0 accent-emerald-600 cursor-pointer">
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHTML(r.student)} <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHTML(ATT_KINDS[r.kind].label)} · ${fmt(r.from)}${r.to !== r.from ? `~${fmt(r.to)}` : ''}</span></p>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${escapeHTML(ATT_KINDS[r.kind].docs)}</p>
@@ -1069,7 +1076,7 @@
                         <h3 class="text-sm font-bold text-slate-900 dark:text-white">결석 기록 추가</h3>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <label class="text-xs font-bold text-slate-600 dark:text-slate-300">학생<input id="att-student" list="att-names" maxlength="30" placeholder="이름" class="${field}"><datalist id="att-names">${names.map(n => `<option value="${escapeHTML(n)}">`).join('')}</datalist></label>
-                            <label class="text-xs font-bold text-slate-600 dark:text-slate-300">종류<select id="att-kind" onchange="document.getElementById('att-docs').textContent = ATT_KINDS[this.value].docs" class="${field}">${Object.entries(ATT_KINDS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
+                            <label class="text-xs font-bold text-slate-600 dark:text-slate-300">종류<select id="att-kind" data-on-change="showAttendanceDocs(this.value)" class="${field}">${Object.entries(ATT_KINDS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></label>
                             <label class="text-xs font-bold text-slate-600 dark:text-slate-300">시작일<input id="att-from" type="date" value="${today}" class="${field}"></label>
                             <label class="text-xs font-bold text-slate-600 dark:text-slate-300">종료일<input id="att-to" type="date" value="${today}" class="${field}"></label>
                         </div>
@@ -1154,14 +1161,14 @@
                             <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">후속 조치<input id="cs-followup" type="text" maxlength="120" value="${escapeHTML(r.followup)}" placeholder="예: 2주 뒤 전화로 경과 확인" class="${field}"></label>
                             <div class="flex gap-2 pt-1">
                                 <button data-act="saveCounselRecord" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow">${editing ? '수정 저장' : '기록 저장'}</button>
-                                ${editing ? `<button onclick="counselEditId=null; router.render()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm font-bold rounded-xl">취소</button>` : ''}
+                                ${editing ? `<button data-on-click="editCounselRecord(null)" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm font-bold rounded-xl">취소</button>` : ''}
                             </div>
                         </div>
                         <div class="lg:col-span-3 bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
                             <div class="flex flex-wrap gap-2 items-center">
-                                <select onchange="counselFilter.student=this.value; updateCounselList()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200" aria-label="학생 선택"><option value="">전체 학생</option>${students.map(n => `<option value="${escapeHTML(n)}" ${counselFilter.student === n ? 'selected' : ''}>${escapeHTML(n)}</option>`).join('')}</select>
-                                <input type="search" value="${escapeHTML(counselFilter.q)}" oninput="counselFilter.q=this.value; updateCounselList()" placeholder="내용 검색" class="flex-1 min-w-[120px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 outline-none">
-                                <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"><input type="checkbox" ${counselFilter.pending ? 'checked' : ''} onchange="counselFilter.pending=this.checked; updateCounselList()" class="w-4 h-4 rounded"> 후속 조치 남은 것만</label>
+                                <select data-on-change="setCounselFilter('student', this.value)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200" aria-label="학생 선택"><option value="">전체 학생</option>${students.map(n => `<option value="${escapeHTML(n)}" ${counselFilter.student === n ? 'selected' : ''}>${escapeHTML(n)}</option>`).join('')}</select>
+                                <input type="search" value="${escapeHTML(counselFilter.q)}" data-on-input="setCounselFilter('q', this.value)" placeholder="내용 검색" class="flex-1 min-w-[120px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 outline-none">
+                                <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"><input type="checkbox" ${counselFilter.pending ? 'checked' : ''} data-on-change="setCounselFilter('pending', this.checked)" class="w-4 h-4 rounded"> 후속 조치 남은 것만</label>
                             </div>
                             <div id="counsel-list" class="space-y-3"></div>
                         </div>
@@ -1187,7 +1194,7 @@
                         <div class="flex flex-wrap gap-2 items-center">
                             <input id="cs-pw" type="password" autocomplete="new-password" placeholder="비밀번호 (8자 이상)" class="w-full sm:w-64 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 outline-none">
                             <button data-act="exportCounselEncrypted" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-lock"></i> 암호화 백업 받기</button>
-                            <label class="px-4 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl cursor-pointer"><i class="fa-solid fa-unlock"></i> 백업 불러오기<input type="file" accept=".json,application/json" onchange="importCounselEncrypted(event)" class="hidden"></label>
+                            <label class="px-4 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl cursor-pointer"><i class="fa-solid fa-unlock"></i> 백업 불러오기<input type="file" accept=".json,application/json" data-on-change="importCounselEncrypted(event)" class="hidden"></label>
                         </div>
                     </div>
                 </div>
@@ -1206,10 +1213,10 @@
                 <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2 text-xs"><span class="font-bold text-slate-900 dark:text-white text-sm">${escapeHTML(r.student || '(이름 없음)')}</span><span class="text-slate-400">${escapeHTML(koreanDate(parseYMD(r.date)))}</span><span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-semibold">${escapeHTML(r.who)} · ${escapeHTML(r.how)}</span>${r.topic ? `<span class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold">${escapeHTML(r.topic)}</span>` : ''}</div>
-                        <div class="flex gap-1 text-slate-400"><button onclick="counselEditId='${r.id}'; router.render(); scrollViewTop()" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg hover:text-blue-500 hover:bg-slate-100 dark:hover:bg-slate-700" aria-label="수정"><i class="fa-solid fa-pen"></i></button><button onclick="deleteCounselRecord('${r.id}')" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-700" aria-label="삭제"><i class="fa-solid fa-trash"></i></button></div>
+                        <div class="flex gap-1 text-slate-400"><button data-on-click="editCounselRecord('${r.id}'); scrollViewTop()" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg hover:text-blue-500 hover:bg-slate-100 dark:hover:bg-slate-700" aria-label="수정"><i class="fa-solid fa-pen"></i></button><button data-on-click="deleteCounselRecord('${r.id}')" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-700" aria-label="삭제"><i class="fa-solid fa-trash"></i></button></div>
                     </div>
                     ${r.summary ? `<p class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">${escapeHTML(r.summary)}</p>` : ''}
-                    ${r.followup ? `<label class="flex items-center gap-2 text-xs cursor-pointer ${r.done ? 'text-slate-400 line-through' : 'text-amber-700 dark:text-amber-300 font-semibold'}"><input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleCounselDone('${r.id}')" class="w-4 h-4 rounded"> 후속 조치: ${escapeHTML(r.followup)}</label>` : ''}
+                    ${r.followup ? `<label class="flex items-center gap-2 text-xs cursor-pointer ${r.done ? 'text-slate-400 line-through' : 'text-amber-700 dark:text-amber-300 font-semibold'}"><input type="checkbox" ${r.done ? 'checked' : ''} data-on-change="toggleCounselDone('${r.id}')" class="w-4 h-4 rounded"> 후속 조치: ${escapeHTML(r.followup)}</label>` : ''}
                 </div>`).join('');
         }
         function saveCounselRecord() {

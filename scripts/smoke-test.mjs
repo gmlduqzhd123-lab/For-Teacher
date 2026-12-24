@@ -135,10 +135,18 @@ for (const viewport of viewports) {
   page.on('dialog', d => d.dismiss());
   await page.goto(base, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof router !== 'undefined' && document.querySelector('#app-view')?.textContent.length > 50, null, { timeout: 30000 });
+  // 보안 정책 위반이나 연결되지 않은 버튼이 있으면 실패로 봄
+  await page.evaluate(() => {
+    window.__blocked = [];
+    document.addEventListener('securitypolicyviolation', e => window.__blocked.push(`CSP ${e.violatedDirective} ${e.blockedURI}`));
+    const warn = console.warn; console.warn = (...a) => { if (/동작/.test(String(a[0]))) window.__blocked.push(a.join(' ')); warn(...a); };
+    window.__checkActions = () => [...document.querySelectorAll('*')].flatMap(el => [...el.attributes].filter(a => a.name.startsWith('data-on-') || a.name === 'data-act').filter(a => a.name === 'data-act' ? !uiFunction(a.value) : a.value && !(parseUiCalls(a.value) || []).every(c => c.name.startsWith('event.') || uiFunction(c.name)) || (a.name !== 'data-act' && a.value && !parseUiCalls(a.value))).map(a => `${a.name}="${a.value.slice(0, 80)}"`));
+  });
   for (const view of views) {
     await page.evaluate(v => router.navigate(v), view);
     await page.waitForTimeout(150);
     const text = await page.evaluate(() => document.getElementById('app-view').textContent);
+    for (const bad of await page.evaluate(() => window.__checkActions())) failures.push(`${viewport.width}px ${view}: button is not connected: ${bad}`);
     if (text.includes('화면 로딩 오류')) failures.push(`${viewport.width}px ${view}: error screen shown`);
     // 휴대폰에서 화면이 옆으로 밀리면(가로 넘침) 버튼이 화면 밖으로 나가므로 실패로 봄
     const overflow = await page.evaluate(() => { const a = document.getElementById('app-view'); return a.scrollWidth - a.clientWidth; });
@@ -471,6 +479,21 @@ for (const viewport of viewports) {
     }, viewport.width === 390);
     failures.push(...restorationIssues.map(issue => `${viewport.width}px: ${issue}`));
   }
+  // 창(모달)들의 버튼 연결과, 막힌 코드가 없었는지
+  const leftovers = await page.evaluate(() => {
+    const out = [];
+    for (const m of Object.keys(YEAR_TASKS)) YEAR_TASKS[m].forEach((_, i) => { openTaskHelp(Number(m), i); out.push(...window.__checkActions().map(b => `할 일 풀이 ${m}월 ${i}: ${b}`)); });
+    closeModal(false);
+    openDetail(DB.find(d => d.partner).id); document.querySelector('#modal-content [data-act="openAskNoteInput"]').click();
+    const ask = document.querySelector('#modal-content form'); ask.querySelector('input').value = '언제까지 하나요?'; ask.requestSubmit();
+    if (!getAskNotes()[0]?.text.endsWith(': 언제까지 하나요?')) out.push('the question typed in a term window must be saved');
+    localStorage.removeItem('eb_1000_final_ask_notes'); closeModal(false);
+    const opens = [() => openDetail(1), () => openDetail(1001), () => openTaskHelp(3, 0), () => openSosModal(0), () => openCalcModal('duty'), () => openCalcModal('att'), () => openSetupWizard(), () => openGuideModal(), () => openCommandPalette(), () => openFeedback('error', '', ''), () => openSchoolPackEditor(), () => openBundleBuilder(), () => openPresent('today'), () => openPresent('pick'), () => openPresent('seats')];
+    document.getElementById('present-overlay').requestFullscreen = undefined;
+    for (const open of opens) { try { open(); } catch (e) { out.push(`${open}: ${e.message}`); } out.push(...window.__checkActions().map(b => `${open}: ${b}`)); if (isModalOpen()) closeModal(false); closeSetupWizard(); closeCommandPalette(); closePresent(); }
+    return [...new Set([...out, ...window.__blocked])];
+  });
+  failures.push(...leftovers.map(b => `${viewport.width}px: ${b}`));
   await page.close();
 }
 await browser.close(); server.close();
