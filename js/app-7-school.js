@@ -1,4 +1,4 @@
-        // 교직백서 1000 — 앱 동작 코드 7/7: 우리 학교 팩 · 학사일정(.ics) 가져오기 · 오늘 우리 반 · 물어볼 것 노트 · 최근 바뀐 내용
+        // 교직백서 1000 — 앱 동작 코드 7/8: 우리 학교 팩 · 학사일정(.ics) 가져오기 · 오늘 우리 반 · 물어볼 것 노트 · 최근 바뀐 내용
         // 앞 파일(1~6)의 함수(Storage, escapeHTML, parseYMD, ymd 등)를 그대로 씀. 파일 맨 위에서 바로 실행하는 코드는 두지 않음
 
         // ====================================================
@@ -360,15 +360,20 @@
             const list = Storage.get('ask_notes', []);
             return (Array.isArray(list) ? list : []).filter(n => n && typeof n.text === 'string' && n.text.trim()).slice(0, 100);
         }
+        // 이 노트는 개인 기록 잠금 대상이 아니므로 명단에 있는 학생 이름(3글자 이상)은 가려서 저장. 2글자 이름은 다른 낱말과 겹칠 수 있어 가리지 않음
+        function maskStudentNames(text) {
+            return getClassNames().filter(n => n.length >= 3).sort((a, b) => b.length - a.length).reduce((t, n) => t.split(n).join('○○'), text);
+        }
         function addAskNote(text, who = '') {
             text = String(text || '').trim().slice(0, 200); who = String(who || '').trim().slice(0, 40);
             if (!text) { showToast('물어볼 내용을 적어 주세요.', 'error'); return false; }
+            const masked = maskStudentNames(text), named = masked !== text; text = masked;
             const list = getAskNotes();
             if (list.some(n => !n.done && n.text === text)) { showToast('이미 담아 둔 질문이에요.', 'info'); return false; }
             if (list.length >= 100) { showToast('질문은 100개까지 담을 수 있어요. 다 물어본 것을 지워 주세요.', 'error'); return false; }
             list.unshift({ id: 'q' + Date.now().toString(36), text, who, done: false, at: ymd(new Date()) });
             if (!Storage.set('ask_notes', list)) return false;
-            showToast('물어볼 것에 담았어요. 나의 교직함에서 모아 볼 수 있어요.', 'success');
+            showToast(named ? '학생 이름은 ○○으로 바꿔서 담았어요.' : '물어볼 것에 담았어요. 나의 교직함에서 모아 볼 수 있어요.', 'success');
             return true;
         }
         // 누르면 질문 칸이 열림: 용어 이름만 남지 않도록 궁금한 점을 한 줄 적게 함 (비워 두면 이름만 저장)
@@ -430,7 +435,7 @@
                                 ${list.length > open.length ? `<button type="button" data-act="clearDoneAskNotes" class="min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">다 물어본 것 지우기</button>` : ''}
                             </div>
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300">처음 하는 일에서 생긴 질문을 모아 두었다가 한 번에 물어보세요. 업무 풀이·용어 창의 <b>물어볼 것에 담기</b>로도 넣을 수 있어요.</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">처음 하는 일에서 생긴 질문을 모아 두었다가 한 번에 물어보세요. 업무 풀이·용어 창의 <b>물어볼 것에 담기</b>로도 넣을 수 있어요. <b>학생 이름이나 개인정보는 적지 마세요.</b> 이 노트는 개인 기록 잠금으로 보호되지 않습니다.</p>
                         <form class="grid grid-cols-1 sm:grid-cols-[1fr_12rem_auto] gap-2" data-on-submit="event.preventDefault(); addAskNoteFromForm()">
                             <label class="sr-only" for="ask-note-text">물어볼 내용</label><input id="ask-note-text" maxlength="200" placeholder="예: 현장체험학습 보고서는 언제까지 내나요?" class="${f}">
                             <label class="sr-only" for="ask-note-who">누구에게</label><input id="ask-note-who" maxlength="40" list="ask-note-who-list" placeholder="누구에게 (선택)" class="${f}">
@@ -452,6 +457,7 @@
         function presentTodayHTML() {
             const d = new Date(); const dow = d.getDay();
             const tt = getTimetable();
+            const off = schoolDayOff(d);
             const row = dow >= 1 && dow <= 5 ? (tt.grid[dow - 1] || []) : [];
             const periods = tt.periods.map((p, i) => ({ i, start: p.start, end: p.end, subj: row[i] || '' })).filter(p => p.start && p.end && toMin(p.end) > toMin(p.start));
             const note = getSettings().presentNote || '1. 교과서와 필기도구 준비하기\n2. 오늘의 활동 확인하기';
@@ -467,8 +473,8 @@
                         </div>
                         <div class="p-5 rounded-3xl bg-white/10">
                             <p class="text-sm font-bold text-slate-300 mb-2">오늘 시간표</p>
-                            ${periods.length ? `<ol class="grid grid-cols-2 sm:grid-cols-3 gap-2">${periods.map(p => `<li class="today-period px-3 py-2 rounded-xl bg-white/5 border-2 border-transparent" data-start="${toMin(p.start)}" data-end="${toMin(p.end)}"><span class="block text-xs text-slate-200 tabular-nums">${p.i + 1}교시 · ${escapeHTML(p.start)}</span><b class="block text-lg sm:text-xl truncate">${escapeHTML(p.subj || '—')}</b></li>`).join('')}</ol>`
-                                : `<p class="text-slate-300">${dow === 0 || dow === 6 ? '오늘은 주말이에요.' : '시간표를 넣으면 오늘 수업이 여기에 보여요.'}</p><button type="button" data-nav="timetable" class="mt-3 min-h-[40px] px-4 rounded-xl bg-white/15 hover:bg-white/25 font-bold">시간표 넣기</button>`}
+                            ${off ? `<p class="text-slate-200 text-lg">${escapeHTML(off.title)} · 수업이 없는 날이에요.</p>` : periods.length ? `<ol class="grid grid-cols-2 sm:grid-cols-3 gap-2">${periods.map(p => `<li class="today-period px-3 py-2 rounded-xl bg-white/5 border-2 border-transparent" data-start="${toMin(p.start)}" data-end="${toMin(p.end)}"><span class="block text-xs text-slate-200 tabular-nums">${p.i + 1}교시 · ${escapeHTML(p.start)}</span><b class="block text-lg sm:text-xl truncate">${escapeHTML(p.subj || '—')}</b></li>`).join('')}</ol>`
+                                : `<p class="text-slate-300">시간표를 넣으면 오늘 수업이 여기에 보여요.</p><button type="button" data-nav="timetable" class="mt-3 min-h-[40px] px-4 rounded-xl bg-white/15 hover:bg-white/25 font-bold">시간표 넣기</button>`}
                         </div>
                     </div>
                     <div class="space-y-4">

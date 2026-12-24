@@ -1,5 +1,5 @@
-// 교직백서 1000 — 앱 동작 코드 3/7: 문서 양식·학급 도구·업무 체크리스트·검색·상황 가이드·교사의 1년
-// 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
+// 교직백서 1000 — 앱 동작 코드 3/8: 문서 양식·학급 도구·업무 체크리스트·검색·상황 가이드·교사의 1년
+// 고전 스크립트 8개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         // ---------- 6. 문서/알림장 생성기 (내 양식 · 자동 입력 · 동료 공유 · 글자 수 · 인쇄) ----------
         function getCustomTemplates() { const t = Storage.get('custom_templates', []); return Array.isArray(t) ? t : []; }
         function getAllTemplates() { return [...DOC_TEMPLATES, ...getCustomTemplates().map(t => ({ ...t, custom: true }))]; }
@@ -970,6 +970,7 @@
 
                     </div>
                     <div id="search-smart-answer" class="hidden"></div>
+                    <p id="search-guess" class="hidden px-1 text-sm font-semibold text-slate-700 dark:text-slate-200" role="status"></p>
                     <div id="search-featured-result" class="hidden"></div>
                     <div id="search-related-results" class="space-y-4 hidden"></div>
                     <div id="search-filters" class="search-filters scroll-fade" role="group" aria-label="검색 필터">
@@ -1100,9 +1101,9 @@
             saveRecentSearch(item.keyword); searchDisplayLimit = 60; handleSearch();
         }
 
-        function rankTerms(query, category = '전체', sort = 'accuracy') {
+        function rankTerms(query, category = '전체', sort = 'accuracy', links) {
             query = normalizeSearch(query);
-            const links = query ? searchLinks(query) : undefined;
+            links = links || (query ? searchLinks(query) : undefined);
             let scoredResults = DB.map(item => {
                 if (!matchesCategoryOrRole(item, category)) return { item, score: -1 };
                 if (!query) return { item, score: 0 };
@@ -1172,6 +1173,23 @@
             return results;
         }
 
+        // 검색어와 맞는 문서 양식과 화면(도구). 이름에 들어 있거나 연결표에 적힌 것
+        function relatedTools(query, linked) {
+            const key = compactSearch(query); if (key.length < 2) return [];
+            const hit = text => compactSearch(text).includes(key);
+            const views = MENU_PAGES.filter(([id, title]) => !['home', 'search', 'mybox'].includes(id) && (linked?.views?.includes(id) || hit(title))).map(([id, title, sub]) => ({ title, sub, nav: id }));
+            const docs = DOC_TEMPLATES.filter(t => linked?.docs?.includes(t.id) || hit(t.title)).map(t => ({ title: t.title, sub: '문서 양식 · 빈칸을 채워 복사·인쇄', nav: 'tools-doc', param: t.id }));
+            return [...views, ...docs].slice(0, 6);
+        }
+        function relatedToolsHTML(query, linked) {
+            const list = relatedTools(query, linked); if (!list.length) return '';
+            return `<section><h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">도구와 양식 ${list.length}개</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${list.map(x => `<button type="button" data-nav="${x.nav}"${x.param ? ` data-nav-param="${x.param}"` : ''} class="text-left p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span class="block font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(x.title)}</span>
+                    <span class="block text-xs mt-1 text-slate-500 dark:text-slate-400">${escapeHTML(x.sub)}</span>
+                </button>`).join('')}</div></section>`;
+        }
+
         function findFeaturedSearchResult(query, linked, terms, situations, courses) {
             if (!query || currentCategoryFilter !== '전체') return null;
             const key = compactSearch(query);
@@ -1229,9 +1247,18 @@
             document.getElementById('clear-search-btn').classList.toggle('hidden', !query);
 
             const sort = document.getElementById('sort-select').value;
-            const results = rankTerms(query, currentCategoryFilter, sort);
+            let linked = searchLinks(query);
+            let results = rankTerms(query, currentCategoryFilter, sort, linked);
+            // 딱 맞는 말이 하나도 없으면 비슷한 말로 한 번 더 찾음
+            let guessed = false;
+            if (query && !linked && !results.length && currentCategoryFilter === '전체' && !matchingSituations(query, null).length) {
+                const near = fuzzySearch(query);
+                if (near) { linked = near; results = rankTerms(query, currentCategoryFilter, sort, linked); guessed = true; }
+            }
             updateFilterCounts(query, currentCategoryFilter === '전체' ? results : null);
-            const linked = searchLinks(query);
+            const guessBox = document.getElementById('search-guess');
+            guessBox.textContent = guessed ? `'${rawQuery.trim()}'와 딱 맞는 말이 없어 비슷한 내용을 찾았어요.` : '';
+            guessBox.classList.toggle('hidden', !guessed);
             const compactQuery = compactSearch(query);
             const matches = fields => fields.some(value => compactSearch(value).includes(compactQuery));
             const situations = query ? matchingSituations(query, linked) : [];
@@ -1250,7 +1277,7 @@
             </section>` : '';
             const relatedHTML =
                 relatedSection('상황 가이드', situations.filter(item => item !== featured?.item), 'situations') +
-                relatedSection('업무 순서', courses.filter(item => item !== featured?.item), 'navigator');
+                relatedSection('업무 순서', courses.filter(item => item !== featured?.item), 'navigator') + relatedToolsHTML(query, linked);
             const relatedBox = document.getElementById('search-related-results');
             relatedBox.innerHTML = relatedHTML;
             relatedBox.classList.toggle('hidden', !relatedHTML);

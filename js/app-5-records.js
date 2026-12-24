@@ -1,5 +1,5 @@
-// 교직백서 1000 — 앱 동작 코드 5/7: 시간표·생기부 도우미·상담 기록장·출결 증빙
-// 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
+// 교직백서 1000 — 앱 동작 코드 5/8: 시간표·생기부 도우미·상담 기록장·출결 증빙
+// 고전 스크립트 8개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         // ====================================================
         // 개인 기록 잠금 (보호 저장소): 상담 기록·상담 일정·생기부 초안·출결 증빙을 비밀번호로 암호화해 IndexedDB에 저장
         // docs/DATA_CONTRACT.md M01–M05: 암호화 사본을 다시 읽어 검증한 뒤에만 평문을 지우고, 단계를 저장해 중단돼도 이어서 진행
@@ -319,9 +319,10 @@
         // 우리 학교 학사일정 (설정 > calendar). 입력한 날짜만 쓰고, 비어 있으면 표시하지 않음
         const SCHOOL_EVENTS = [
             { key: 'sem1Start', label: '1학기 개학' },
-            { key: 'summerStart', label: '여름방학' },
+            { key: 'summerStart', label: '여름방학', input: '여름방학 첫날' },
             { key: 'sem2Start', label: '2학기 개학' },
-            { key: 'winterStart', label: '겨울방학' },
+            { key: 'winterStart', label: '겨울방학', input: '겨울방학 첫날' },
+            { key: 'winterEnd', label: '겨울방학 뒤 개학', input: '겨울방학 뒤 개학 (있으면)' },
             { key: 'yearEnd', label: '종업식' }
         ];
         function schoolCalendar() { const c = getSettings().calendar; return c && typeof c === 'object' ? c : {}; }
@@ -418,7 +419,8 @@
 
         function getNowStatus(date = new Date()) {
             const tt = getTimetable(); const dow = date.getDay();
-            if (dow === 0 || dow === 6) return { kind: 'off', title: '주말', sub: '푹 쉬세요, 선생님!' };
+            const off = schoolDayOff(date); // 주말·방학·공휴일·재량휴업일
+            if (off) return { kind: 'off', ...off };
             const di = dow - 1; const now = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
             const ps = tt.periods.map((p, i) => ({ i, s: toMin(p.start), e: toMin(p.end), subj: (tt.grid[di] || [])[i] || '' })).filter(p => p.e > p.s).sort((a, b) => a.s - b.s);
             if (!ps.length) return { kind: 'off', title: '시간표 없음', sub: '시간표를 입력해 주세요' };
@@ -450,7 +452,7 @@
         // 종 알림: 앱(탭)이 열려 있는 동안 20초마다 확인. 백그라운드 탭은 브라우저가 1분 단위로 늦출 수 있어 2분 창으로 검사
         function checkBells() {
             const tt = getTimetable(); if (!(tt.alertEnd > 0 || tt.alertStart > 0)) return;
-            const d = new Date(); const dow = d.getDay(); if (dow === 0 || dow === 6) return;
+            const d = new Date(); const dow = d.getDay(); if (schoolDayOff(d)) return; // 쉬는 날에는 울리지 않음
             const nowMin = d.getHours() * 60 + d.getMinutes(); const di = dow - 1; const day = ymd(d);
             const inWindow = target => nowMin >= target && nowMin < target + 2;
             tt.periods.forEach((p, i) => {
@@ -532,7 +534,7 @@
                             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${tt.notify ? 'checked' : ''} data-on-change="toggleTTNotify(this)" class="w-4 h-4 rounded"> 기기 알림(팝업)</label>
                             <button data-on-click="testBell()" class="min-h-[40px] px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-lg font-bold">테스트</button>
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">※ 알림은 이 앱(탭)이 열려 있을 때 울려요. 창을 최소화해도 되지만, 탭을 닫거나 휴대폰 화면이 꺼지면 울리지 않을 수 있어요. (서버 없는 앱이라 백그라운드 푸시는 지원하지 않아요)</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">※ 주말·공휴일과 학사일정에 넣은 방학에는 울리지 않아요. 재량휴업일은 우리 학교 팩 일정에 '재량휴업일'로 적으면 함께 쉬어요. 알림은 이 앱(탭)이 열려 있을 때 울려요. 창을 최소화해도 되지만, 탭을 닫거나 휴대폰 화면이 꺼지면 울리지 않을 수 있어요. (서버 없는 앱이라 백그라운드 푸시는 지원하지 않아요)</p>
                     </div>
                 </div>
             ` + FOOTER_HTML;
@@ -624,7 +626,7 @@
                     <p class="pick-remain text-slate-400 text-base mt-4"></p>
                     <p class="text-slate-500 text-sm mt-4">스페이스·엔터: 뽑기 · Esc: 닫기</p>`;
             } else if (kind === 'seats') {
-                if (!Storage.get('seat_result', null) && getClassNames().length > 0) generateSeats();
+                if (!Storage.get('seat_result', null)?.names?.length && getClassNames().length > 0) generateSeats();
                 const hasNames = getClassNames().length > 0;
                 body = `<div class="mb-6 flex flex-wrap items-center gap-4 justify-center"><span class="px-10 sm:px-16 py-2.5 sm:py-3 bg-white/15 rounded-xl text-base sm:text-xl font-bold">교 탁</span><button data-on-click="generateSeats(); openPresent('seats');" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-shuffle mr-1"></i>다시 배치</button>${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}</div><div id="present-seats-grid" class="w-full overflow-x-auto">${seatsHTML(Storage.get('seat_result', null), true)}</div>`;
             } else if (kind === 'clock') {

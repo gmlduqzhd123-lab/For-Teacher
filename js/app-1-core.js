@@ -1,5 +1,5 @@
-// 교직백서 1000 — 앱 동작 코드 1/7: 공용 함수·저장소·데이터 불러오기·라우터
-// 고전 스크립트 7개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
+// 교직백서 1000 — 앱 동작 코드 1/8: 공용 함수·저장소·데이터 불러오기·라우터
+// 고전 스크립트 8개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         function escapeHTML(str) { return String(str ?? '').replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
         // 화면 동작 문장: data-on-click="closeModal(false); router.navigate('year')"처럼 '함수 호출만' 적을 수 있는 작은 문법.
         // 브라우저가 코드를 실행하는 onclick과 달리 아래 규칙에 맞는 것만 읽으므로, 보안 정책에서 인라인 코드를 막을 수 있음.
@@ -376,11 +376,11 @@
             { primary: 'situation', words: ['애가 안 왔어요', '연락두절', '무단결석', '미등교', '결석계 서류', '아파서 결석'], terms: [80, 5], situations: [6], courses: [] },
             { words: ['가족여행', '교외체험학습 신청', '체험학습 보고서', '국내외 체험학습'], terms: [120, 80], situations: [9], courses: [1] },
             { words: ['독감 걸렸어요', '코로나', '수두', '전염병', '법정감염병', '등교중지'], terms: [131, 80, 50], situations: [10], courses: [] },
-            { words: ['전학 왔어요', '전학 가요', '전입생', '전출생', '반 배정'], terms: [85, 5], situations: [], courses: [] },
+            { words: ['전학 왔어요', '전학 가요', '전학생', '전입생', '전출생', '반 배정'], terms: [85, 5], situations: [], courses: [] },
             { words: ['생기부 뭐 써요', '행특 예시', '세특 작성', '바이트 계산', '생기부 금지어'], terms: [2001, 5], situations: [15], courses: [] },
             { primary: 'workflow', words: ['돈 어떻게 써요', '예산 집행', '법인카드 결제', '견적서', '물건 도착', '검수하기'], terms: [3, 6, 53, 55, 56], situations: [4], courses: [6] },
             { words: ['공문 어떻게 써요', '기안 올리기', '결재 취소', '문서 반려', '공람 처리'], terms: [65, 60, 61, 62, 63, 64, 6], situations: [], courses: [] },
-            { primary: 'situation', words: ['수업 방해해요', '돌아다니는 아이', '말 안 듣는 학생', '훈육 방법', '분리 조치'], terms: [150, 97], situations: [7], courses: [] },
+            { primary: 'situation', words: ['수업 방해해요', '돌아다니는 아이', '말 안 듣는 학생', '말을 안 들어요', '소리를 질러요', '수업 시간에 떠들어요', '훈육 방법', '분리 조치'], terms: [150, 97], situations: [7], courses: [] },
             { primary: 'workflow', words: ['상담주간 준비', '학부모 상담 신청', '학부모 총회'], terms: [100, 101, 40], situations: [], courses: [7] },
             { words: ['월급 명세서', '수당 신청', '출산 수당', '결혼 수당', '복지포인트', '호봉 언제 올라요'], terms: [30, 31, 32, 33, 34, 35], situations: [], courses: [] },
             { words: ['이사 가요', '다른 학교 가고 싶어요', '전보 내신', '만기 언제예요', '타시도 교류'], terms: [1, 11, 12, 13, 14, 20], situations: [], courses: [4] },
@@ -398,7 +398,38 @@
             { words: ['담임수당', '교직수당', '보직수당'], terms: [3005], situations: [], courses: [] },
             { words: ['성과급', '성과상여금'], terms: [3006, 22, 23], situations: [], courses: [] },
             { words: ['아동학대 신고', '아동학대'], terms: [3007, 99, 150], situations: [], courses: [] },
-            { words: ['보결', '보강 수업', '결강'], terms: [3008, 8, 28], situations: [], courses: [] }
+            { words: ['보결', '보강 수업', '결강', '보결수당', '보결 수당'], terms: [3008, 8, 28], situations: [], courses: [] },
+            // 줄임말·입말. docs = 문서 양식 번호, views = 함께 보여 줄 화면
+            { words: ['시간외수당', '시간외 수당', '시간외 근무', '초근', '초과근무수당', '야근'], terms: [3004, 5], situations: [], courses: [] },
+            { primary: 'situation', words: ['애가 안 와요', '아이가 안 와요', '학생이 안 와요', '학생이 안 왔어요', '아이가 학교에 안 와요', '학생이 학교에 안 와요', '등교를 안 했어요', '등교 안 했어요', '전화를 안 받아요', '전화 안 받아요', '연락이 안 돼요', '학생 가출', '가출'], terms: [79, 80, 83], situations: [6], courses: [], docs: ['t9'] },
+            { primary: 'situation', words: ['학부모가 화났어요', '학부모가 화를 내요', '학부모가 소리 질러요', '학부모가 찾아왔어요', '학부모 전화 무서워요'], terms: [97, 101, 99], situations: [2, 8], courses: [9], docs: ['t11'] },
+            { primary: 'situation', words: ['독감', '감기', '수족구', '수족구병', '장염', '노로바이러스', '눈병', '열나요', '열이 나요', '볼거리', '홍역', '인플루엔자'], terms: [131, 80, 78], situations: [10], courses: [], docs: ['t8'] },
+            { words: ['행특', '세특', '행동특성', '교과세특', '특기사항', '생기부 문장'], terms: [2001], situations: [15], courses: [], docs: ['t17'], views: ['tools-record'] },
+            { words: ['통지표', '성적표', '생활통지표', '학기말 통지표'], terms: [2001, 74, 73], situations: [15], courses: [], docs: ['t17'], views: ['tools-record'] },
+            { words: ['생기부 마감', '학기말 마감', '학년말 마감'], terms: [2001, 5], situations: [15], courses: [], docs: ['t17'], views: ['tools-record'] },
+            { primary: 'workflow', words: ['1정', '1정 연수', '1급 정교사', '정교사 1급', '일정 연수'], terms: [113, 32], situations: [], courses: [10] },
+            { words: ['자리 배치', '자리 바꾸기', '짝 바꾸기', '자리표', '발표자 뽑기', '타이머', '뽑기'], terms: [149], situations: [], courses: [], views: ['tools-class'] },
+            { words: ['가정통신문', '안내장', '알림장', '동의서'], terms: [65], situations: [], courses: [], views: ['tools-doc'] },
+            { words: ['결석계', '결석 신고서', '결석신고서', '진단서', '처방전', '진료 확인서'], terms: [78, 80, 79], situations: [6], courses: [], docs: ['t9'], views: ['attendance'] },
+            { words: ['현장학습 버스', '버스 계약', '전세버스', '체험학습 버스', '차량 임차'], terms: [120, 55, 3], situations: [9], courses: [1], docs: ['t2'] },
+            { words: ['월급', '급여', '봉급', '월급날', '급여명세서'], terms: [32, 30, 3005, 33, 34], situations: [], courses: [] },
+            { words: ['반편성', '반 편성', '새 학년 준비', '새학기 준비'], terms: [151, 149], situations: [], courses: [], views: ['year', 'start'] },
+            { words: ['첫 출근', '첫날', '신규 발령', '발령', '초임', '신규교사', '새내기 교사'], terms: [147, 148, 151], situations: [], courses: [], views: ['start'] },
+            { words: ['퇴근 시간', '출근 시간', '근무 시간', '점심시간 근무', '근무시간', '조기 퇴근'], terms: [3001, 3004, 3011, 82], situations: [], courses: [] },
+            { words: ['나이스 비밀번호', '나이스 로그인', '인증서', '나이스 접속', '나이스 오류'], terms: [5], situations: [], courses: [] },
+            { words: ['에듀파인 오류', '에듀파인 로그인', '품의 올리기', '품의서'], terms: [3, 6], situations: [4], courses: [6], docs: ['t12'] },
+            { words: ['한글 미해득', '한글을 몰라요', '한글 모르는 아이', '글을 못 읽어요', '공부 못 따라와요'], terms: [103, 106, 107, 105], situations: [], courses: [8], docs: ['t19'] },
+            { words: ['임신', '임산부', '모성보호시간', '출산', '출산휴가', '난임', '배우자 출산', '태아 검진'], terms: [3010, 3002, 3011], situations: [], courses: [] },
+            { words: ['결혼', '장례', '조부모상', '부친상', '경조사', '경조 휴가', '경조사 휴가'], terms: [3010, 80, 34], situations: [], courses: [] },
+            { words: ['인사기록', '경력증명서', '재직증명서', '인사기록카드', '경력 확인'], terms: [5, 23, 32], situations: [], courses: [] },
+            { words: ['체벌', '손들고 서기', '벌 세우기', '혼내도 되나요', '훈계'], terms: [150, 97], situations: [7], courses: [] },
+            { words: ['녹음', '몰래 녹음', '수업 녹음', '촬영', '몰래 촬영'], terms: [97, 59, 99], situations: [2], courses: [9] },
+            { words: ['입학식', '신입생', '입학생', '1학년 담임'], terms: [151, 149, 84], situations: [], courses: [], views: ['year'] },
+            { words: ['방학식', '방학 준비', '종업식', '개학', '개학 준비'], terms: [3013, 151, 2001], situations: [], courses: [], views: ['year'] },
+            { words: ['학부모총회', '학부모 총회 준비', '상담주간', '학부모 상담'], terms: [100, 101, 40], situations: [], courses: [7], docs: ['t6'], views: ['counsel'] },
+            { words: ['사직', '그만두고 싶어요', '퇴사', '사표'], terms: [19, 17, 36], situations: [], courses: [] },
+            { words: ['다툼 중재', '친구랑 싸워요', '친구를 때렸어요', '때렸어요', '맞았어요', '따돌림', '왕따', '은따'], terms: [4, 2005, 2004], situations: [3], courses: [5], docs: ['t1'] },
+            { words: ['교실이 추워요', '교실 수리', '전등', '컴퓨터 고장', '전자칠판 고장', '인터넷 안 돼요', '비품'], terms: [57, 43, 42], situations: [], courses: [] }
         ];
         const QUICK_CONVERSATIONAL_CHIPS = [
             { label: '🩹 학생이 다쳤어요', query: '학생이 다쳤어요' },
@@ -440,21 +471,43 @@
         function searchLinks(query) {
             const q = compactSearch(query);
             if (!q) return undefined;
-            const exact = SEARCH_LINKS.find(link => link.words.some(word => compactSearch(word) === q));
-            if (exact) return exact;
+            const exacts = SEARCH_LINKS.filter(link => link.words.some(word => compactSearch(word) === q));
+            if (exacts.length) return mergeSearchLinks(exacts);
             if (q.length < 2) return undefined;
             const partial = SEARCH_LINKS.filter(link => link.words.some(word => {
                 const w = compactSearch(word);
                 return w.length >= 2 && (q.includes(w) || (q.length >= 3 && w.includes(q)));
             }));
-            if (!partial.length) return undefined;
-            if (partial.length === 1) return partial[0];
-            return {
-                words: [...new Set(partial.flatMap(p => p.words))],
-                terms: [...new Set(partial.flatMap(p => p.terms))],
-                situations: [...new Set(partial.flatMap(p => p.situations))],
-                courses: [...new Set(partial.flatMap(p => p.courses))]
-            };
+            return partial.length ? mergeSearchLinks(partial) : undefined;
+        }
+        function mergeSearchLinks(links) {
+            if (links.length === 1) return links[0];
+            const all = key => [...new Set(links.flatMap(p => p[key] || []))];
+            return { words: all('words'), terms: all('terms'), situations: all('situations'), courses: all('courses'), docs: all('docs'), views: all('views'), ...(links[0].primary ? { primary: links[0].primary } : {}) };
+        }
+        // ---- 비슷한 말 찾기: 맞춤법이 조금 다르거나 어미가 다른 말 ('애가 안 와요' ↔ '애가 안 왔어요', '학교푹력' ↔ '학교폭력') ----
+        // 글자를 자모로 풀어 두 자모씩 겹치는 비율(0~1)을 잼
+        const JAMO = [['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'], ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'], ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']];
+        const jamoPairs = new Map();
+        function toJamo(text) { return [...text].map(ch => { const c = ch.charCodeAt(0) - 0xAC00; return c < 0 || c > 11171 ? ch : JAMO[0][Math.floor(c / 588)] + JAMO[1][Math.floor(c % 588 / 28)] + JAMO[2][c % 28]; }).join(''); }
+        function similarity(a, b) {
+            const pairs = t => { let p = jamoPairs.get(t); if (!p) { const j = toJamo(t); p = []; for (let i = 0; i < j.length - 1; i++) p.push(j.slice(i, i + 2)); if (jamoPairs.size > 6000) jamoPairs.clear(); jamoPairs.set(t, p); } return p; };
+            const x = pairs(a), rest = [...pairs(b)]; if (!x.length || !rest.length) return 0;
+            const total = x.length + rest.length; let same = 0;
+            for (const p of x) { const i = rest.indexOf(p); if (i >= 0) { same++; rest.splice(i, 1); } }
+            return 2 * same / total;
+        }
+        const POLITE_END = /(?:이?에요|예요|해요|하나요|할까요|되나요|인가요|나요|까요|어요|아요|워요|네요|는데요?|습니다|합니다|주세요|싶어요|요|\?)+$/;
+        // 가장 비슷한 연결표 말과 용어 이름을 찾아 줌 (정확히 맞는 결과가 없을 때만 씀)
+        function fuzzySearch(query) {
+            const q = compactSearch(query); if (q.length < 3) return null;
+            const stem = q.replace(POLITE_END, '');
+            const near = word => { const w = compactSearch(word); return w.length < 2 ? 0 : Math.max(similarity(q, w), stem.length >= 3 && stem !== q ? similarity(stem, w.replace(POLITE_END, '')) : 0); };
+            const links = SEARCH_LINKS.map(link => ({ link, s: Math.max(...link.words.map(near)) })).filter(x => x.s >= 0.68).sort((a, b) => b.s - a.s);
+            const terms = DB.filter(d => !d._baseId).map(d => ({ id: d.id, s: Math.max(...[d.keyword, ...(d.aliases || [])].map(near)) })).filter(x => x.s >= 0.68).sort((a, b) => b.s - a.s);
+            const best = Math.max(links[0]?.s || 0, terms[0]?.s || 0); if (!best) return null;
+            const linked = mergeSearchLinks([{ words: [], terms: terms.filter(x => x.s >= best - 0.08).slice(0, 4).map(x => x.id), situations: [], courses: [] }, ...links.filter(x => x.s >= best - 0.08).slice(0, 2).map(x => x.link)]);
+            return linked;
         }
         function matchesCategoryOrRole(item, category) {
             if (!category || category === '전체') return true;

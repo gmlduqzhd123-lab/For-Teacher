@@ -124,6 +124,7 @@ const browser = await chromium.launch({
   ...(proxy ? { proxy: { server: proxy, bypass: host }, args: ['--ignore-certificate-errors', `--host-resolver-rules=MAP ${host} 127.0.0.1`] } : {}),
 });
 const failures = [];
+let searchCases = 0;
 // SMOKE_WIDTH=390 처럼 주면 그 크기만 검사 (세 크기를 동시에 돌려 시간을 줄일 때)
 const only = Number(process.env.SMOKE_WIDTH) || 0;
 const viewports = [{ width: 1366, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 640 }].filter(v => !only || v.width === only);
@@ -179,6 +180,23 @@ for (const viewport of viewports) {
     return issues;
   });
   failures.push(...schoolIssues.map(issue => `${viewport.width}px: ${issue}`));
+  // 교사가 실제로 쓸 말로 검색했을 때 맞는 내용이 앞쪽에 나오는지 (scripts/search-cases.json)
+  if (viewport.width === 1366 || only) {
+    const cases = JSON.parse(fs.readFileSync(path.join(root, 'scripts/search-cases.json'), 'utf8'));
+    const missed = await page.evaluate(list => list.map(({ q, want }) => {
+      router.navigate('search', q);
+      const view = document.getElementById('app-view'), found = [];
+      const read = el => {
+        const term = (el.dataset.onClick || '').match(/openDetail\((\d+)\)/);
+        found.push(term ? `term:${canonicalTermId(Number(term[1]))}` : el.dataset.publicId || (el.dataset.navParam ? `doc:${el.dataset.navParam}` : `view:${el.dataset.nav}`));
+      };
+      view.querySelectorAll('#search-featured-result button[data-on-click], #search-related-results button').forEach(read);
+      [...view.querySelectorAll('#search-results-grid .search-term-card')].slice(0, 4).forEach(read);
+      return want.some(w => found.includes(w)) ? null : `검색 '${q}': ${want.join(' 또는 ')}가 앞쪽에 없음 (나온 것: ${found.slice(0, 5).join(', ') || '없음'})`;
+    }).filter(Boolean), cases);
+    failures.push(...missed.map(m => `${viewport.width}px: ${m}`));
+    searchCases = cases.length;
+  }
   await page.evaluate(() => openDetail(1)); await page.waitForTimeout(150);
   // Both base and supplemental terms must display their own verified sources.
   for (const id of [39, 71, 78, 135, 150, 3003, 3007]) {
@@ -502,4 +520,4 @@ if (failures.length) {
   if (process.env.GITHUB_ACTIONS) failures.slice(0, 20).forEach(f => console.log(`::error title=smoke-test::${f.replace(/\n/g, ' ')}`)); // Actions 화면·API에 오류 내용 표시
   process.exit(1);
 }
-console.log(`Smoke test passed: ${views.length} screens × ${viewports.length} viewport size(s), school pack/agenda/question note/today board, review panels, saved checklist, mobile home → search → guide, incident aliases, live checklist completion, search Back restoration, 120% mobile controls, menus in light and dark mode.`);
+console.log(`Smoke test passed: ${views.length} screens × ${viewports.length} viewport size(s), school pack/agenda/question note/today board, ${searchCases} everyday searches, review panels, saved checklist, mobile home → search → guide, incident aliases, live checklist completion, search Back restoration, 120% mobile controls, menus in light and dark mode.`);
