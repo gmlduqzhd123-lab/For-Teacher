@@ -1005,6 +1005,114 @@
       "title": "학교보건법 제4조의3 (공기정화설비 등 설치)",
       "kind": "법률",
       "url": "https://www.law.go.kr/법령/학교보건법/제4조의3"
+    },
+    {
+      "id": "law-antigraft",
+      "title": "부정청탁 및 금품등 수수의 금지에 관한 법률 제8·9·10조",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/부정청탁및금품등수수의금지에관한법률"
+    },
+    {
+      "id": "decree-antigraft",
+      "title": "부정청탁 및 금품등 수수의 금지에 관한 법률 시행령 제26조(외부강의등의 신고)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/부정청탁및금품등수수의금지에관한법률시행령"
+    },
+    {
+      "id": "goe-antigraft-qa",
+      "title": "경기도교육청 학교에서 알아야 하는 청탁금지법 Q&A(2024. 5.)",
+      "kind": "교육청 자료",
+      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000000102/BBS_202405200140372942.pdf"
+    },
+    {
+      "id": "law-income-tax",
+      "title": "소득세법 제137조(연말정산)·제140조(공제 신고)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/소득세법"
+    },
+    {
+      "id": "law-suicide-prevention",
+      "title": "자살예방 및 생명존중문화 조성을 위한 법률 제17조",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/자살예방및생명존중문화조성을위한법률"
+    },
+    {
+      "id": "goe-life-respect-2023",
+      "title": "경기도교육청 2023년 2학기 생명존중 교육주간 운영 계획(교사용 자살징후 체크리스트)",
+      "kind": "교육청 자료",
+      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030138/BBS_202308250324342350.pdf"
+    },
+    {
+      "id": "goe-crisis-2023",
+      "title": "경기도교육청 2023 위기학생 지원 계획",
+      "kind": "교육청 자료",
+      "url": "https://www.goe.go.kr/resource/old/BBSMSTR_000000030138/BBS_202303100210472570.pdf"
+    },
+    {
+      "id": "mohw-109",
+      "title": "보건복지부 자살예방 상담전화 109 통합 운영 안내",
+      "kind": "보도자료",
+      "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1479607&tag=&nPage=1"
+    },
+    {
+      "id": "law-student-support",
+      "title": "학생맞춤통합지원법 제10조(대상 선정)·제11조(지원)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/학생맞춤통합지원법"
+    },
+    {
+      "id": "law-youth-sex-protect",
+      "title": "아동·청소년의 성보호에 관한 법률 제34조(신고)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/아동·청소년의성보호에관한법률"
+    },
+    {
+      "id": "law-sexual-violence-prevention",
+      "title": "성폭력방지 및 피해자보호 등에 관한 법률 제5조(예방교육)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/성폭력방지및피해자보호등에관한법률"
+    },
+    {
+      "id": "law-gender-equality",
+      "title": "양성평등기본법 제31조·제31조의2(성희롱 방지조치)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/양성평등기본법"
+    },
+    {
+      "id": "law-migrant-student",
+      "title": "초·중등교육법 제28조의2(이주배경학생등 교육 지원)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/초·중등교육법"
+    },
+    {
+      "id": "decree-migrant-entry",
+      "title": "초·중등교육법 시행령 제19조(귀국·다문화학생 등의 입학 및 전학)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/초·중등교육법시행령"
+    },
+    {
+      "id": "law-mental-screening",
+      "title": "학교보건법 제7조 제6항(정신건강 상태 검사)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/학교보건법"
+    },
+    {
+      "id": "rule-health-exam",
+      "title": "학교건강검사규칙 제4조의3(정신건강 상태 검사)",
+      "kind": "교육부령",
+      "url": "https://www.law.go.kr/법령/학교건강검사규칙"
+    },
+    {
+      "id": "law-copyright",
+      "title": "저작권법 제25조(학교교육 목적 이용)·제29조",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/저작권법"
+    },
+    {
+      "id": "goe-budget-2026",
+      "title": "경기도교육청 2026학년도 학교회계 예산편성 기본지침",
+      "kind": "교육청 자료",
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/01/963f27ea-ce76-43e1-a1fc-046fa78c3a1d.pdf"
     }
   ],
   "items": {
@@ -2855,6 +2963,159 @@
       "sourceIds": [
         "law-edu-officials"
       ]
+    },
+    "term:3014": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법률. 학생·학부모 선물 예시는 경기도교육청 안내(2024. 5.)",
+      "sourceIds": [
+        "law-antigraft",
+        "goe-antigraft-qa"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3015": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "국공립학교 교원. 허가 절차와 서식은 소속 교육청 지침 적용",
+      "sourceIds": [
+        "law-national-officials",
+        "reg-service"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3016": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통. 사례금 상한액은 시행령 별표에서 확인",
+      "sourceIds": [
+        "law-antigraft",
+        "decree-antigraft"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3017": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "근로소득자 전국 공통. 제출 일정은 학교 행정실 안내 적용",
+      "sourceIds": [
+        "law-income-tax"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3018": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "경기도교육청 2023 자료 기준. 보고 기한과 절차는 소속 교육청 최신 지침 확인",
+      "sourceIds": [
+        "law-suicide-prevention",
+        "goe-life-respect-2023",
+        "goe-crisis-2023",
+        "mohw-109"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3019": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법률. 학교 안 담당과 서식은 학교별 확인",
+      "sourceIds": [
+        "law-student-support"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3020": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법정 신고의무. 학교 안 처리는 학교 예방지침 적용",
+      "sourceIds": [
+        "law-youth-sex-protect",
+        "law-sexual-violence-prevention",
+        "law-gender-equality"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3021": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통. 특별학급과 한국어 교육 지원은 지역별 확인",
+      "sourceIds": [
+        "law-migrant-student",
+        "decree-migrant-entry"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3022": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통. 대상 학년과 일정은 해당 연도 안내 적용",
+      "sourceIds": [
+        "law-mental-screening",
+        "rule-health-exam"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3023": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 고시. 물품 종류와 보관 방법은 학칙 적용",
+      "sourceIds": [
+        "review-guidance-2026"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3024": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법률. 동의서 서식은 학교 개인정보 담당자 확인",
+      "sourceIds": [
+        "law-privacy"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3025": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "전국 공통 법률. 수업 밖 이용은 따로 확인",
+      "sourceIds": [
+        "law-copyright"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
+    },
+    "term:3026": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-24",
+      "scope": "경기도 2026학년도 지침 기준. 다른 지역은 소속 교육청 지침 확인",
+      "sourceIds": [
+        "goe-budget-2026"
+      ],
+      "changedAt": "2026-12-24",
+      "changeType": "add",
+      "change": "새 용어"
     }
   },
   "reviewPriority": [
@@ -3000,6 +3261,6 @@
     }
   ],
   "reviewPriorityNote": "많이 찾고 틀리면 곤란한 용어 20개. 앱의 나의 교직함 › 내용 검수 현황에서 대조표를 내려받아 확인한 뒤, node scripts/content-review.mjs mark 로 기록합니다.",
-  "extraTermsUpdatedAt": "2026-12-02",
-  "extraTermsVersion": 2
+  "extraTermsUpdatedAt": "2026-12-24",
+  "extraTermsVersion": 3
 }
