@@ -302,7 +302,7 @@
             const office = currentOffice();
             const field = 'w-full p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm outline-none mt-1';
             const card = 'bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4';
-            const setupDone = !!(s.schoolName || s.className || s.teacherName) && parseNameList(Storage.get('class_names', '')).length > 0;
+            const setupDone = !!(s.schoolName || s.className || s.teacherName) && (Vault.namesLocked() || parseNameList(Storage.get('class_names', '')).length > 0);
 
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">

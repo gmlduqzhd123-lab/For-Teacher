@@ -5,7 +5,12 @@
         // docs/DATA_CONTRACT.md M01–M05: 암호화 사본을 다시 읽어 검증한 뒤에만 평문을 지우고, 단계를 저장해 중단돼도 이어서 진행
         // ====================================================
         var Vault = {
+            BASE: ['counsel_records', 'counsel_schedule_opts', 'record_drafts', 'attendance_evidence'],
+            EXTRA: ['class_names', 'seat_opts', 'seat_result', 'ask_notes'], // 넓게 잠그기(선택): 학급 명단·자리 배치·물어볼 것 노트
             KEYS: ['counsel_records', 'counsel_schedule_opts', 'record_drafts', 'attendance_evidence'],
+            wide: false,
+            setKeys(wide) { this.wide = !!wide; this.KEYS = wide ? [...this.BASE, ...this.EXTRA] : [...this.BASE]; },
+            namesLocked() { return this.state === 'locked' && this.wide; }, // 학급 명단을 읽을 수 없는 상태 (이름 가리기도 안 됨)
             DB_NAME: 'gb1000-vault', ITERATIONS: 250000, IDLE_MS: 15 * 60 * 1000,
             state: 'off', // off | locked | unlocked | unavailable
             stage: null, db: null, key: null, cache: {}, pending: Promise.resolve(), failed: false,
@@ -41,9 +46,9 @@
                         db.onversionchange = () => {
                             db.close(); if (this.db === db) this.db = null;
                             this.key = null; this.cache = {}; clearTimeout(this.idleTimer); this.releaseEditLock();
-                            this.state = 'off'; this.stage = null;
+                            this.state = 'off'; this.stage = null; this.setKeys(false);
                             setTimeout(() => this.open().then(fresh => { this.db = fresh; }).catch(() => { this.state = 'unavailable'; }), 300);
-                            if (['counsel', 'tools-record', 'mybox', 'attendance'].includes(router.current)) router.render();
+                            this.refreshView();
                         };
                         resolve(db);
                     };
@@ -77,7 +82,7 @@
                     if (!window.crypto?.subtle) throw new Error('no-crypto');
                     this.db = await this.open();
                     const meta = await this.getRec('meta', 'meta');
-                    this.state = meta ? 'locked' : 'off'; this.stage = meta?.stage || null;
+                    this.state = meta ? 'locked' : 'off'; this.stage = meta?.stage || null; this.setKeys(meta?.wide);
                 } catch (_) { this.state = 'unavailable'; }
                 try {
                     this.channel = new BroadcastChannel('gb1000-vault');
@@ -86,6 +91,7 @@
                 ['pointerdown', 'keydown'].forEach(type => window.addEventListener(type, () => this.touch(), { passive: true }));
                 window.addEventListener('beforeunload', e => { if (this.failed) { e.preventDefault(); e.returnValue = ''; } });
             },
+            refreshView() { if (['counsel', 'tools-record', 'mybox', 'attendance', ...(this.wide ? ['tools-class', 'home'] : [])].includes(router.current)) router.render(); },
             touch() {
                 if (this.state !== 'unlocked') return;
                 this.lastTouch = Date.now();
@@ -131,7 +137,7 @@
                 this.key = null; this.cache = {}; this.state = 'locked'; clearTimeout(this.idleTimer);
                 this.releaseEditLock();
                 if (message) showToast(message, 'info');
-                if (['counsel', 'tools-record', 'mybox', 'attendance'].includes(router.current)) router.render();
+                this.refreshView();
             },
             // ---- 켜기 / 이전 (M01–M05) ----
             rawLocal(k) { const out = {}; [Storage.PREFIX, Storage.LEGACY].forEach(p => { const v = localStorage.getItem(p + k); if (v !== null) out[p + k] = v; }); return out; },
@@ -142,14 +148,14 @@
                 if (leg !== null) { const r = pick(leg); if (r.ok) return r; }
                 return { ok: false, missing: cur === null && leg === null };
             },
-            async enable(pw) {
+            async enable(pw, wide = false) {
                 if (this.state !== 'off') return false;
                 const salt = crypto.getRandomValues(new Uint8Array(16));
                 this.key = await deriveKey(pw, salt, this.ITERATIONS);
                 if (!(await this.acquireEditLock())) { this.key = null; return 'busy'; }
                 const check = await this.encrypt('gb1000-vault');
-                await this.putRec('meta', { id: 'meta', v: 1, kdf: 'PBKDF2-SHA256', iterations: this.ITERATIONS, salt: bufToB64(salt), check, stage: 'detected', createdAt: new Date().toISOString() });
-                this.cache = {}; this.state = 'unlocked'; this.touch();
+                await this.putRec('meta', { id: 'meta', v: 1, kdf: 'PBKDF2-SHA256', iterations: this.ITERATIONS, salt: bufToB64(salt), check, stage: 'detected', wide: !!wide, createdAt: new Date().toISOString() });
+                this.setKeys(wide); this.cache = {}; this.state = 'unlocked'; this.touch();
                 await this.migrate();
                 return true;
             },
@@ -205,6 +211,31 @@
                 }
                 return true;
             },
+            // 넓게 잠그기 켜기: 처음 켤 때와 같은 순서(스냅숏 → 암호화 → 검증 → 평문 삭제)로 추가 항목을 옮김
+            // 끄기: 추가 항목만 평문으로 되돌리고 확인한 뒤 보호 저장소에서 지움
+            async setWide(on) {
+                if (this.state !== 'unlocked' || !!on === this.wide) return false;
+                await this.pending.catch(() => {});
+                const meta = await this.getRec('meta', 'meta');
+                if (on) {
+                    if (meta.stage !== 'complete') return false; // 앞선 보호 작업부터 마쳐야 함
+                    meta.wide = true; meta.stage = 'detected'; await this.putRec('meta', meta); this.stage = 'detected'; this.setKeys(true);
+                    try { return await this.migrate(); } catch (err) {
+                        // 평문을 지우기 전에 실패하면 켜기 전으로 되돌림 (명단이 비어 보이지 않게)
+                        if (['detected', 'snapshotted', 'converted', 'verified'].includes(this.stage)) {
+                            meta.wide = false; meta.stage = 'complete'; await this.putRec('meta', meta); this.stage = 'complete'; this.setKeys(false);
+                            for (const k of this.EXTRA) { delete this.cache[k]; await this.tx('items', 'readwrite', os => os.delete(k)); }
+                        }
+                        throw err;
+                    }
+                }
+                const back = this.EXTRA.filter(k => Object.prototype.hasOwnProperty.call(this.cache, k));
+                for (const k of back) localStorage.setItem(Storage.PREFIX + k, JSON.stringify(this.cache[k]));
+                for (const k of back) if (localStorage.getItem(Storage.PREFIX + k) !== JSON.stringify(this.cache[k])) throw new Error('restore');
+                meta.wide = false; await this.putRec('meta', meta); this.setKeys(false);
+                for (const k of this.EXTRA) { delete this.cache[k]; await this.tx('items', 'readwrite', os => os.delete(k)); }
+                return true;
+            },
             // 끄기: 복호화한 기록을 원래 위치로 되돌리고 확인한 뒤 보호 저장소 삭제
             async disable() {
                 if (this.state !== 'unlocked') return false;
@@ -228,7 +259,7 @@
                 this.key = null; this.cache = {}; clearTimeout(this.idleTimer); this.releaseEditLock();
                 try { this.db?.close(); } catch (_) {}
                 await new Promise(resolve => { const req = indexedDB.deleteDatabase(this.DB_NAME); req.onsuccess = req.onerror = req.onblocked = () => resolve(); });
-                this.db = null; this.state = 'off'; this.stage = null;
+                this.db = null; this.state = 'off'; this.stage = null; this.setKeys(false);
                 try { this.db = await this.open(); } catch (_) { this.state = 'unavailable'; }
             }
         };
@@ -243,12 +274,29 @@
                     <p class="text-[11px] text-slate-400 dark:text-slate-500">15분 동안 쓰지 않거나 화면을 새로 열면 다시 잠깁니다. 비밀번호를 잊으면 나의 교직함 › 개인 기록 잠금에서 보호 저장소를 초기화할 수 있지만, 잠긴 기록은 되살릴 수 없습니다.</p>
                 </div>`;
         }
+        // 학급 명단까지 잠겨 있을 때 학급 도구·물어볼 것 노트에 보이는 작은 잠금 풀기
+        function namesLockHTML(what) {
+            return `
+                <form class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800/50 space-y-2" data-on-submit="event.preventDefault(); unlockVaultFromForm()">
+                    <p class="text-sm font-bold text-indigo-900 dark:text-indigo-100"><i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>${escapeHTML(what)} 잠겨 있어요</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2"><label class="sr-only" for="vault-pw">잠금 비밀번호</label><input id="vault-pw" type="password" autocomplete="current-password" placeholder="잠금 비밀번호" class="w-full min-w-0 min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100"><button type="submit" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-sm font-bold">잠금 풀기</button></div>
+                    <p id="vault-msg" class="text-xs text-rose-700 dark:text-rose-300" aria-live="polite"></p>
+                </form>`;
+        }
+        async function toggleVaultWide(on) {
+            if (on && !confirm('학급 명단, 자리 배치, 물어볼 것 노트도 잠글까요? 잠금을 풀기 전에는 발표자 뽑기와 자리 배치를 쓸 수 없어요.')) { router.render(); return; }
+            try {
+                const ok = await Vault.setWide(on);
+                showToast(ok ? (on ? '학급 명단과 노트까지 잠갔어요.' : '학급 명단과 노트는 잠그지 않아요. 내용은 그대로예요.') : '아직 바꾸지 못했어요. 잠금을 다시 풀고 시도해 주세요.', ok ? 'success' : 'error');
+            } catch (_) { showToast('바꾸지 못했어요. 기존 내용은 그대로 있어요.', 'error'); }
+            router.render();
+        }
         async function unlockVaultFromForm() {
             const pw = document.getElementById('vault-pw')?.value || ''; const msg = document.getElementById('vault-msg');
             if (!pw) { if (msg) msg.textContent = '비밀번호를 입력해 주세요.'; return; }
             if (msg) { msg.className = 'text-xs text-slate-500 min-h-[1rem]'; msg.textContent = '확인 중…'; }
             const r = await Vault.unlock(pw).catch(() => 'error');
-            if (r === true) { showToast('개인 기록 잠금을 풀었습니다.'); router.render(); return; }
+            if (r === true) { showToast('개인 기록 잠금을 풀었습니다.'); router.render(); if (presentKind) openPresent(presentKind); return; }
             if (msg) { msg.className = 'text-xs text-rose-600 min-h-[1rem]'; msg.textContent = r === 'wrong' ? '비밀번호가 맞지 않습니다.' : r === 'busy' ? '다른 탭에서 쓰는 중입니다. 그 탭을 닫거나 잠근 뒤 다시 시도해 주세요.' : '잠금을 풀지 못했습니다. 다시 시도해 주세요.'; }
         }
         async function enableVaultFromForm() {
@@ -257,7 +305,7 @@
             if (pw !== pw2) { showToast('두 비밀번호가 다릅니다.', 'error'); return; }
             if (!confirm('비밀번호를 잊으면 잠긴 기록을 되살릴 수 없습니다. 먼저 통합 암호화 백업을 받아 두셨나요? 계속할까요?')) return;
             try {
-                const r = await Vault.enable(pw);
+                const r = await Vault.enable(pw, !!document.getElementById('vault-new-wide')?.checked);
                 if (r === 'busy') { showToast('다른 탭에서 쓰는 중입니다. 다른 탭을 닫고 다시 시도해 주세요.', 'error'); return; }
                 showToast(Vault.stage === 'complete' ? '개인 기록을 암호화해 보호했습니다.' : '암호화는 끝났지만 일부 정리가 남았습니다. 다음에 잠금을 풀 때 이어서 합니다.', Vault.stage === 'complete' ? 'success' : 'error');
             } catch (_) { showToast('보호 작업을 마치지 못했습니다. 기존 기록은 그대로 있습니다. 다시 시도해 주세요.', 'error'); }
@@ -269,7 +317,7 @@
             router.render();
         }
         async function resetVaultFromUi() {
-            if (!confirm('비밀번호를 잊은 경우에만 쓰세요. 잠긴 상담 기록과 생기부 초안이 모두 영구 삭제됩니다. 정말 초기화할까요?')) return;
+            if (!confirm('비밀번호를 잊은 경우에만 쓰세요. 잠긴 상담 기록과 생기부 초안(함께 잠근 학급 명단·노트도)이 모두 영구 삭제됩니다. 정말 초기화할까요?')) return;
             if (prompt('확인을 위해 "초기화"라고 입력해 주세요.') !== '초기화') return;
             await Vault.destroy(); showToast('보호 저장소를 초기화했습니다.'); router.render();
         }
@@ -288,7 +336,9 @@
                             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">새 비밀번호 (8자 이상)<input id="vault-new-pw" type="password" autocomplete="new-password" class="${field}"></label>
                             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">비밀번호 확인<input id="vault-new-pw2" type="password" autocomplete="new-password" class="${field}"></label>
                         </div>
+                        <label class="flex items-start gap-2.5 min-h-[44px] text-sm text-slate-700 dark:text-slate-200 cursor-pointer"><input id="vault-new-wide" type="checkbox" class="w-5 h-5 mt-0.5 shrink-0 accent-indigo-600"><span><b>학급 명단·자리 배치·물어볼 것 노트도 잠그기</b><span class="block text-xs text-slate-600 dark:text-slate-300">여러 사람이 쓰는 교실 컴퓨터라면 켜세요. 잠금을 풀어야 발표자 뽑기와 자리 배치를 쓸 수 있어요.</span></span></label>
                         <button type="button" data-act="enableVaultFromForm" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">잠금 켜기</button>` : ''}
+                        ${st === 'unlocked' ? `<label class="flex items-start gap-2.5 min-h-[44px] text-sm text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" ${Vault.wide ? 'checked' : ''} data-on-change="toggleVaultWide(this.checked)" class="w-5 h-5 mt-0.5 shrink-0 accent-indigo-600"><span><b>학급 명단·자리 배치·물어볼 것 노트도 잠그기</b><span class="block text-xs text-slate-600 dark:text-slate-300">여러 사람이 쓰는 교실 컴퓨터라면 켜세요. 잠금을 풀어야 발표자 뽑기와 자리 배치를 쓸 수 있어요.</span></span></label>` : ''}
                         ${st === 'unlocked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-on-click="Vault.lock('개인 기록을 잠갔습니다.')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">지금 잠그기</button><button type="button" data-act="disableVaultFromUi" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">보호 끄기</button></div>` : ''}
                         ${st === 'locked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-nav="counsel" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">잠금 풀러 가기</button><button type="button" data-act="resetVaultFromUi" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:underline">비밀번호를 잊었어요 (초기화)</button></div>` : ''}
                     </div>
@@ -590,6 +640,7 @@
         function openPresent(kind) {
             if (kind === 'seat') kind = 'seats';
             const ov = document.getElementById('present-overlay'); if (!ov) return;
+            if (Vault.namesLocked() && ['pick', 'seats'].includes(kind)) { showToast('학급 명단이 잠겨 있어요. 학급 도구에서 잠금을 먼저 풀어 주세요.', 'info'); if (!presentKind) router.navigate('tools-class'); return; }
             presentKind = kind; unlockAudio(); requestPresentWakeLock();
             const bigBtn = 'px-6 py-3 rounded-2xl text-lg font-bold transition';
             const tabs = [
