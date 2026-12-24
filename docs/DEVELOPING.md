@@ -31,5 +31,6 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 | 저장·백업·검색·공개 ID 규칙 | `node scripts/usability-check.mjs` |
 | 저장 키 계약과 옛 ID 대응표 | `node scripts/r0a-contract.mjs verify` |
 | 버튼 동작 연결(data-act)·보안 정책(CSP)·내장 라이브러리 | `node scripts/action-check.mjs` |
+| 우리 학교 팩·학사일정 파일·담당자 연결·물어볼 것 노트 | `node scripts/school-check.mjs` |
 | 오프라인 저장본 버전 해시 | `node scripts/stamp-sw.mjs --check` (갱신: `node scripts/stamp-sw.mjs`) |
 | 모든 화면을 PC·휴대폰 크기로 열어 오류 확인 | `npm i --no-save playwright && npx playwright install chromium && node scripts/smoke-test.mjs` |

@@ -2077,7 +2077,7 @@
     },
     "term:126": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "일반인 기본소생술, 연령별 적용 및 119 안내 우선",
       "sourceIds": [
         "review-cpr",
@@ -2087,7 +2087,7 @@
     },
     "term:127": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "일반인 기본소생술, 연령별 적용 및 119 안내 우선",
       "sourceIds": [
         "review-cpr",
@@ -2340,7 +2340,7 @@
     },
     "term:1002": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-24",
       "scope": "전국 공통, 긴급 시 119",
       "sourceIds": [
         "review-emergency",

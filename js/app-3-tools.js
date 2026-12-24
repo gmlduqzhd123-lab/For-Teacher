@@ -2513,11 +2513,16 @@
         }
         function weeklyAgendaHTML() {
             const sNow = getSettings();
-            const items = weeklyAgenda().filter(it => !(it.type === 'newbie' && sNow.role === 'newbie' && !sNow.newbieCardOff)).slice(0, 6); // 신규 교사 카드에 이미 보이면 중복 제외
+            const items = weeklyAgenda().filter(it => !(it.type === 'newbie' && sNow.role === 'newbie' && !sNow.newbieCardOff)); // 신규 교사 카드에 이미 보이면 중복 제외
             const reminder = !!getSettings().weeklyReminder;
             const tone = it => it.days < 0 ? 'text-rose-600 dark:text-rose-400' : it.days <= 6 ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400';
             // 날짜가 정해진 일(이번 주·다음 주)과 날짜를 안 정한 이번 달 업무를 나눠 보여 줌
-            const dated = items.filter(it => it.days < 30), undated = items.filter(it => it.days >= 30);
+            // 학교 일정은 따로 묶어 3개까지: 일정이 많아도 마감·업무를 밀어내지 않게. 줄인 것은 '외 N개'로 알려 줌
+            const events = items.filter(it => it.type === 'event'), work = items.filter(it => it.type !== 'event');
+            const datedAll = work.filter(it => it.days < 30), undatedAll = work.filter(it => it.days >= 30);
+            const dated = datedAll.slice(0, 8), undated = undatedAll.slice(0, Math.max(2, 6 - dated.length)), eventsShown = events.slice(0, 3);
+            const hiddenWork = work.length - dated.length - undated.length, hiddenEvents = events.length - eventsShown.length;
+            const moreBtn = (n, nav, param, text) => n > 0 ? `<button type="button" data-nav="${nav}"${param ? ` data-nav-param="${param}"` : ''} class="w-full min-h-[40px] px-3 text-left text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline">외 ${n}개 · ${text} →</button>` : '';
             const groupLabel = text => `<p class="pt-2 pb-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">${text}</p>`;
             const listHTML = list => list.map(it => it.type === 'newbie' ? `
                                 <button type="button" onclick="openNewbieItem(${it.idx})" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200/80 dark:border-blue-800/60 text-left">
@@ -2550,14 +2555,14 @@
                                     <span class="flex-1 min-w-0 truncate text-sm font-bold text-emerald-900 dark:text-emerald-100">${escapeHTML(it.title)}</span>
                                     <span class="shrink-0 text-xs font-bold text-emerald-700 dark:text-emerald-300">${it.when}</span>
                                 </button>` : `
-                                <button type="button" data-nav="mybox" data-nav-param="calendar" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200/70 dark:border-indigo-800/50 text-left">
+                                <button type="button" data-nav="mybox" data-nav-param="${it.pack ? 'pack' : 'calendar'}" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200/70 dark:border-indigo-800/50 text-left">
                                     <i class="fa-regular fa-calendar text-indigo-600 dark:text-indigo-300 w-5 text-center"></i>
                                     <span class="flex-1 text-sm font-bold text-indigo-900 dark:text-indigo-100">${escapeHTML(it.title)}</span>
                                     <span class="shrink-0 text-xs font-bold text-indigo-700 dark:text-indigo-300">${it.when}</span>
                                 </button>`).join('');
             return `
                             <div class="space-y-1.5" id="weekly-agenda">
-                                ${items.length ? `${listHTML(dated)}${undated.length ? (dated.length ? groupLabel('날짜를 정하지 않은 이번 달 업무') : '') + listHTML(undated) : ''}` : `<p class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 text-sm text-slate-500 dark:text-slate-400">이번 주에 남은 연간 업무가 없어요. 교사의 1년에서 업무별 날짜를 정하면 마감이 다가올 때 여기에 먼저 보여요.</p>`}
+                                ${items.length ? `${listHTML(dated)}${undated.length ? (dated.length ? groupLabel('날짜를 정하지 않은 이번 달 업무') : '') + listHTML(undated) : ''}${moreBtn(hiddenWork, 'year', '', '교사의 1년에서 모두 보기')}${eventsShown.length ? (work.length ? groupLabel('2주 안 학교 일정') : '') + listHTML(eventsShown) + moreBtn(hiddenEvents, 'mybox', 'pack', '학교 일정 모두 보기') : ''}` : `<p class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 text-sm text-slate-500 dark:text-slate-400">이번 주에 남은 연간 업무가 없어요. 교사의 1년에서 업무별 날짜를 정하면 마감이 다가올 때 여기에 먼저 보여요.</p>`}
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
                                 <p class="editorial-note !mt-0">업무 날짜는 교사의 1년 › 내 달력에 넣기에서 바꿀 수 있어요.</p>
@@ -2582,7 +2587,8 @@
         function remindWeeklyAgenda() {
             const s = getSettings(); if (!s.weeklyReminder) return;
             const day = ymd(new Date()); if (s.lastAgendaNotice === day) return;
-            const due = weeklyAgenda().filter(it => it.days <= 3);
+            const near = weeklyAgenda().filter(it => it.days <= 3);
+            const due = [...near.filter(it => it.type !== 'event'), ...near.filter(it => it.type === 'event')]; // 마감·업무를 학교 일정보다 먼저 알림
             saveSetting('lastAgendaNotice', day);
             if (!due.length) return;
             const title = `오늘 챙길 일 ${due.length}개`;
