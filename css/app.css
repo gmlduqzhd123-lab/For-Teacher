@@ -365,7 +365,7 @@ button[data-act="pickRandom"].bg-rose-600:hover, button[data-act="startQuiz"][da
 }
 .ui-label { flex-wrap: wrap; row-gap: 2px; } .ui-label > span { flex: 1 1 100%; }
 
-/* 홈: 최근 3주 근거를 확인·보강한 내용 바로가기 */
+/* 홈: 최근 바뀐 내용 바로가기 */
 .editorial-recent-changes{display:flex;align-items:center;gap:.6rem;width:100%;min-height:44px;margin-top:1.25rem;padding:.7rem 1rem;border-radius:1rem;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;font-size:.875rem;font-weight:600;text-align:left}
 .editorial-recent-changes span:first-of-type{flex:1 1 auto}
 .editorial-recent-changes:hover{background:#d1fae5}

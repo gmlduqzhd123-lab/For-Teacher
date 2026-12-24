@@ -6,6 +6,7 @@
 //   node scripts/content-review.mjs queue          (검수 우선 20개와 대조할 근거)
 //   node scripts/content-review.mjs show term:4
 //   node scripts/content-review.mjs mark term:4 --source law-school-violence [--source ...] [--date 2026-10-25] [--scope 전국 공통]
+//   node scripts/content-review.mjs change term:4 --type fix --note "무엇을 고쳤는지" [--date YYYY-MM-DD]   ('최근 바뀐 내용'에 표시. add = 보탬)
 //   node scripts/content-review.mjs flag term:4      (지침 변경 확인 필요로 표시)
 //   node scripts/content-review.mjs reset term:4     (검수 전으로 되돌림)
 //
@@ -68,6 +69,16 @@ switch (cmd) {
     console.log(`${target}: 대조 완료 (${date})`);
     break;
   }
+  case 'change': {
+    const record = item(target), type = opt('type')[0], note = opt('note')[0], date = opt('date')[0] || today();
+    if (!['fix', 'add'].includes(type)) fail('--type 은 fix(고침) 또는 add(보탬)입니다.');
+    if (!note || note.length > 60) fail('--note 에 바뀐 내용을 60자 이내로 적어 주세요.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail('--date 는 YYYY-MM-DD 형식이어야 합니다.');
+    Object.assign(record, { changedAt: date, changeType: type, change: note });
+    save();
+    console.log(`${target}: 바뀐 내용 기록 (${date})`);
+    break;
+  }
   case 'flag': {
     const record = item(target);
     record.reviewStatus = 'needs-update';
@@ -82,5 +93,5 @@ switch (cmd) {
     break;
   }
   default:
-    console.log('사용법: node scripts/content-review.mjs <status|sources|show|mark|flag|reset> [항목ID] [--source 근거ID] [--date YYYY-MM-DD] [--scope 범위]');
+    console.log('사용법: node scripts/content-review.mjs <status|sources|show|mark|change|flag|reset> [항목ID] [--source 근거ID] [--date YYYY-MM-DD] [--scope 범위]');
 }

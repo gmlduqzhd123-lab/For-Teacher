@@ -444,7 +444,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
             { id: 'mine', label: '내 자료', match: /즐겨찾기|메모한|최근 본|물어볼 것/ },
             { id: 'settings', label: '학급·화면 설정', match: /기본 정보|학사일정|우리 학교 팩|화면 테마|AI 문장/ },
             { id: 'backup', label: '백업·보안', match: /개인 기록 잠금|저장과 백업|앱 설치|전체 초기화/ },
-            { id: 'info', label: '정보', match: /내용 검수|사용 통계|근거를 확인/ }
+            { id: 'info', label: '정보', match: /내용 검수|사용 통계|최근 바뀐/ }
         ];
         let myboxTab = (() => { try { return sessionStorage.getItem('gb1000_mybox_tab') || 'mine'; } catch (_) { return 'mine'; } })();
         function applyMyboxTabs(container) {
