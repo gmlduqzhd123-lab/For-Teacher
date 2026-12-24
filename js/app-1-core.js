@@ -300,7 +300,7 @@
             { id: 't19', title: '기초학력 맞춤형 지도(두드림·보충지도) 참여 동의 안내', content: '[학생이름] 학부모님 안녕하십니까. [학교명] [학년반] 담임교사 [담임]입니다.\n학생의 기초 학습 자신감을 높이고 맞춤형 성장을 돕기 위해 아래와 같이 보충 학습 지원 프로그램을 운영하고자 합니다.\n\n1. 운영 기간 및 요일: [운영기간] ([운영요일및시간])\n2. 지도 영역: [지도영역]\n3. 참가비: 무료 (학교 예산 전액 지원)\n\n동봉된 참여 동의서를 작성하시어 [제출기한]까지 보내주시기 바랍니다.' },
             { id: 't20', title: '수업 집중 및 생활지도 가정 연계 협조 안내', content: '[학생이름] 학부모님 안녕하십니까. [학년반] 담임교사 [담임]입니다.\n평소 밝게 생활하는 [학생이름] 학생이 최근 수업 중 [관찰행동] 모습을 보여, 학교에서도 바른 학습 습관을 기를 수 있도록 격려하며 지도하고 있습니다.\n가정에서도 학생이 규칙을 지키고 친구들과 배려하며 지낼 수 있도록 따뜻한 대화와 관심 부탁드립니다. 통화 가능하신 시간을 알려주시면 자세히 말씀 나누겠습니다.' }
         ];
-        // 15개 상황 가이드 전체에 대한 맞춤형 문서 양식(doc) 및 업무 플로우(course) 매핑
+        // 상황 가이드에 대한 맞춤형 문서 양식(doc) 및 업무 플로우(course) 매핑
         const SITUATION_ACTION_MAP = {
             1: { doc: 't3', course: null, docLabel: '보건실 응급처치 알림장' },
             2: { doc: 't11', course: 9, docLabel: '민원 면담 사전예약 안내문' },
@@ -316,7 +316,8 @@
             12: { doc: 't16', course: null, docLabel: '복직 인사 및 학급 안내장' },
             13: { doc: 't14', course: null, docLabel: '통합학급 협력 안내문' },
             14: { doc: 't13', course: null, docLabel: '개인정보 제공 동의 안내' },
-            15: { doc: 't17', course: null, docLabel: '생기부 마감 전 확인 안내' }
+            15: { doc: 't17', course: null, docLabel: '생기부 마감 전 확인 안내' },
+            18: { doc: null, course: 5 }
         };
         const EDUCATION_OFFICES = [
             { code: 'seoul', name: '서울특별시교육청', url: 'https://www.sen.go.kr' },
@@ -383,9 +384,9 @@
             { primary: 'situation', words: ['수업 방해해요', '돌아다니는 아이', '말 안 듣는 학생', '말을 안 들어요', '소리를 질러요', '수업 시간에 떠들어요', '훈육 방법', '분리 조치'], terms: [150, 97], situations: [7], courses: [] },
             { primary: 'workflow', words: ['상담주간 준비', '학부모 상담 신청', '학부모 총회'], terms: [100, 101, 40], situations: [], courses: [7] },
             { words: ['월급 명세서', '수당 신청', '출산 수당', '결혼 수당', '복지포인트', '호봉 언제 올라요'], terms: [30, 31, 32, 33, 34, 35], situations: [], courses: [] },
-            { words: ['이사 가요', '다른 학교 가고 싶어요', '전보 내신', '만기 언제예요', '타시도 교류'], terms: [1, 11, 12, 13, 14, 20], situations: [], courses: [4] },
+            { words: ['이사 가요', '학교 옮기기', '학교 옮기고 싶어요', '전근', '다른 학교 가고 싶어요', '전보 내신', '만기 언제예요', '타시도 교류'], terms: [1, 11, 12, 13, 14, 20], situations: [], courses: [4] },
             { words: ['육아휴직', '육아휴직 복직', '휴직 신청', '복직 신청', '휴직 끝나가요'], terms: [3002, 16], situations: [12], courses: [] },
-            { words: ['급식 알레르기', '우유 급식', '배탈 났어요'], terms: [135, 49, 44], situations: [11], courses: [] },
+            { words: ['급식 알레르기', '우유', '편식', '급식 지도', '우유 급식', '배탈 났어요'], terms: [135, 49, 44], situations: [11], courses: [] },
             { words: ['통합학급', '특수학급 아이', '개별화교육', 'IEP'], terms: [109, 52, 110], situations: [13], courses: [] },
             { words: ['기초학력 부진', '한글 못 읽어요', '진단검사', '두드림'], terms: [103, 106, 104], situations: [], courses: [8] },
             { words: ['공개수업 준비', '수업 지도안', '동료장학'], terms: [102], situations: [], courses: [] },
@@ -397,7 +398,7 @@
             { words: ['초과근무', '시간외근무', '야근 수당'], terms: [3004, 5], situations: [], courses: [] },
             { words: ['담임수당', '교직수당', '보직수당'], terms: [3005], situations: [], courses: [] },
             { words: ['성과급', '성과상여금'], terms: [3006, 22, 23], situations: [], courses: [] },
-            { words: ['아동학대 신고', '아동학대'], terms: [3007, 99, 150], situations: [], courses: [] },
+            { words: ['아동학대 신고', '아동학대', '학대', '학대 의심', '멍이 들었어요', '맞고 왔어요'], terms: [3007, 3027], situations: [17], courses: [] },
             { words: ['보결', '보강 수업', '결강', '보결수당', '보결 수당'], terms: [3008, 8, 28], situations: [], courses: [] },
             // 줄임말·입말. docs = 문서 양식 번호, views = 함께 보여 줄 화면
             { words: ['시간외수당', '시간외 수당', '시간외 근무', '초근', '초과근무수당', '야근'], terms: [3004, 5], situations: [], courses: [] },
@@ -411,7 +412,7 @@
             { words: ['자리 배치', '자리 바꾸기', '짝 바꾸기', '자리표', '발표자 뽑기', '타이머', '뽑기'], terms: [149], situations: [], courses: [], views: ['tools-class'] },
             { words: ['가정통신문', '안내장', '알림장', '동의서'], terms: [65], situations: [], courses: [], views: ['tools-doc'] },
             { words: ['결석계', '결석 신고서', '결석신고서', '진단서', '처방전', '진료 확인서'], terms: [78, 80, 79], situations: [6], courses: [], docs: ['t9'], views: ['attendance'] },
-            { words: ['현장학습 버스', '버스 계약', '전세버스', '체험학습 버스', '차량 임차'], terms: [120, 55, 3], situations: [9], courses: [1], docs: ['t2'] },
+            { except: [143], words: ['버스', '현장학습 버스', '버스 계약', '전세버스', '체험학습 버스', '차량 임차'], terms: [120, 55, 3], situations: [9], courses: [1], docs: ['t2'] },
             { words: ['월급', '급여', '봉급', '월급날', '급여명세서'], terms: [32, 30, 3005, 33, 34], situations: [], courses: [] },
             { words: ['반편성', '반 편성', '새 학년 준비', '새학기 준비'], terms: [151, 149], situations: [], courses: [], views: ['year', 'start'] },
             { words: ['첫 출근', '첫날', '신규 발령', '발령', '초임', '신규교사', '새내기 교사'], terms: [147, 148, 151], situations: [], courses: [], views: ['start'] },
@@ -434,15 +435,72 @@
             { words: ['겸직', '겸직 신청', '유튜브', '유튜브 해도 되나요', '블로그 수익', '부업', '알바', '투잡', '책 출판'], terms: [3015, 3016], situations: [], courses: [] },
             { words: ['외부강의', '외부 강의', '강의료', '강사료', '강의 나가요', '원고료'], terms: [3016, 3015], situations: [], courses: [] },
             { words: ['연말정산', '소득공제', '세액공제', '13월의 월급', '세금 환급', '원천징수', '원천징수영수증'], terms: [3017, 32], situations: [], courses: [] },
-            { words: ['자해', '자살', '죽고 싶어요', '죽고 싶대요', '죽고 싶다고 해요', '손목 자해', '손목 상처', '위기학생', '우울', '생명존중'], terms: [3018, 51, 3019], situations: [], courses: [], views: ['counsel'] },
+            { primary: 'situation', words: ['자해', '자살', '죽고 싶어요', '죽고 싶대요', '죽고 싶다고 해요', '손목 자해', '손목 상처', '위기학생', '우울', '생명존중'], terms: [3018, 51, 3019], situations: [16], courses: [], views: ['counsel'] },
             { words: ['학맞통', '통합지원', '교육복지', '도움이 필요한 학생', '가정 형편', '저소득'], terms: [3019, 104], situations: [], courses: [] },
-            { words: ['성폭력', '성희롱', '성추행', '성범죄', '성교육', '불법촬영', '디지털 성범죄'], terms: [3020, 4], situations: [3], courses: [] },
+            { words: ['성폭력', '성희롱', '성추행', '성범죄', '성교육', '불법촬영', '디지털 성범죄'], terms: [3020, 4], situations: [18], courses: [] },
             { words: ['다문화', '다문화 학생', '외국인 학생', '이주배경', '중도입국', '한국말을 못해요', '한국어를 못해요', '한국어 교육'], terms: [3021, 84, 85], situations: [], courses: [] },
             { words: ['ADHD', '정서행동', '정서행동검사', '정서행동특성검사', '관심군', '마음건강', '심리검사', '산만해요', '주의력'], terms: [3022, 51, 3018], situations: [], courses: [], views: ['counsel'] },
-            { words: ['도난', '돈이 없어졌어요', '물건이 없어졌어요', '훔쳤어요', '소지품 검사', '가방 검사', '분실', '휴대폰 압수', '핸드폰 압수', '물건 압수'], terms: [3023, 150], situations: [7], courses: [] },
+            { words: ['도난', '돈이 없어졌어요', '물건이 없어졌어요', '훔쳤어요', '소지품 검사', '가방 검사', '물건 분실', '휴대폰 압수', '핸드폰 압수', '물건 압수'], terms: [3023, 150], situations: [7], courses: [] },
             { words: ['초상권', '학생 사진', '사진 올리기', '사진 게시', '사진 동의', '학급 SNS', '학급 밴드', '졸업앨범'], terms: [3024, 59], situations: [14], courses: [] },
             { words: ['저작권', '영상 틀어주기', '영화 보여주기', '유튜브 틀어주기', '폰트', '학습지 공유', '음악 틀기'], terms: [3025], situations: [], courses: [] },
             { words: ['학급운영비', '학급 운영비', '학급비', '간식비', '학급 간식', '간식 사기', '담임 돈'], terms: [3026, 3], situations: [4], courses: [6] },
+            // 긴급·교사 보호·휴직·학교 운영 (용어 3027~3040, 상황 16~21)
+            { primary: 'situation', words: ['아동학대로 신고당했어요', '신고당했어요', '아동학대 신고 당함', '고소당했어요', '고소', '경찰 조사', '학부모가 고소', '피소'], terms: [3027, 99, 98], situations: [19], courses: [] },
+            { words: ['변호사', '소송', '법률 상담'], terms: [99, 3027, 98], situations: [19], courses: [] },
+            { words: ['갑질', '직장 내 괴롭힘', '직장 괴롭힘', '동료랑 갈등', '동료 갈등', '부당한 지시', '관리자 갈등', '선배가 괴롭혀요'], terms: [3028, 152, 3029], situations: [], courses: [], except: [4, 2005] },
+            { words: ['번아웃', '지쳤어요', '너무 힘들어요', '교사 상담', '상담받고 싶어요', '심리상담', 'EAP', '마음건강 휴가', '우울해요', '출근하기 싫어요', '교원 치유'], terms: [3029, 1001, 3030], situations: [], courses: [] },
+            { words: ['휴직', '간병휴직', '가족돌봄휴직', '질병휴직', '고용휴직', '유학휴직', '동반휴직', '자율연수휴직', '무급휴직', '난임휴직', '휴직 종류', '휴직 급여'], terms: [3030, 3002, 16], situations: [12], courses: [] },
+            { words: ['육아기 단축근무', '단축근무', '시간선택제', '근무시간 단축', '짧게 일하기'], terms: [3031, 3011, 3002], situations: [], courses: [] },
+            { words: ['대학원', '교육대학원', '야간대학원', '계절제', '석사', '박사'], terms: [3032, 3013, 3030], situations: [], courses: [], except: [3015] },
+            { words: ['당직', '일직', '숙직', '방학 중 출근', '방학 당번'], terms: [3033, 3013], situations: [], courses: [], except: [38, 3015] },
+            { words: ['임용대기', '임용 대기', '발령 대기', '미발령', '발령 언제'], terms: [3034, 147], situations: [], courses: [] },
+            { words: ['한부모', '이혼', '이혼 가정', '친권', '양육권', '면접교섭', '결손가정', '조손가정'], terms: [3035, 59], situations: [20], courses: [] },
+            { primary: 'situation', words: ['친부가 찾아왔어요', '아이를 데려가요', '아이를 데려가겠대요', '따로 사는 부모', '아빠가 데리러 왔어요', '엄마가 데리러 왔어요'], terms: [3035], situations: [20], courses: [] },
+            { words: ['휴업', '휴교', '재량휴업일', '임시휴업', '단축수업', '등교 시간 조정', '폭염 휴업', '눈 와요 휴교', '태풍', '폭설'], terms: [3036, 130], situations: [], courses: [] },
+            { primary: 'situation', words: ['지진', '여진', '교실이 흔들려요', '지진 대피'], terms: [3037, 128], situations: [21], courses: [] },
+            { words: ['상장', '시상', '표창장', '수상경력', '수상'], terms: [3038], situations: [], courses: [] },
+            { words: ['시수', '시수표', '수업일수', '주간학습안내', '주안', '주간학습'], terms: [3039, 67], situations: [], courses: [] },
+            { words: ['학생회', '학생자치회', '전교회장', '반장 선거', '학급 임원', '임원 선거', '학급회의'], terms: [3040, 69], situations: [], courses: [] },
+            // 있는 내용으로 이어 주는 입말
+            { words: ['지각했어요', '늦게 왔어요', '지각생'], terms: [81, 83], situations: [], courses: [] },
+            { words: ['조퇴 신청', '외출 신청', '외출'], terms: [3001, 1001, 82], situations: [5], courses: [] },
+            { words: ['연금 얼마', '연금 언제', '퇴직금'], terms: [37, 36], situations: [], courses: [] },
+            { words: ['실수령액', '월급 얼마', '기간제 월급'], terms: [32, 3005, 28], situations: [], courses: [] },
+            { words: ['계약직', '시간강사'], terms: [28, 29], situations: [], courses: [] },
+            { primary: 'situation', words: ['등하교 사고', '교통사고', '학교 밖 사고', '코피', '경련', '발작', '토했어요', '아이가 토했어요', '벌에 쏘였어요', '머리를 다쳤어요', '의식이 없어요', '쓰러졌어요'], terms: [1002, 10, 50], situations: [1], courses: [] },
+            { primary: 'situation', words: ['알레르기 쇼크', '아나필락시스', '두드러기'], terms: [1002, 135], situations: [11], courses: [] },
+            { words: ['체험학습비', '현장학습 불참', '안전요원', '숙박', '사전답사', '졸업여행'], terms: [120, 119, 121], situations: [9], courses: [1] },
+            { words: ['누가기록', '행동발달', '독서기록', '독서활동', '나이스 상담기록', '생기부 정정'], terms: [2001, 5], situations: [15], courses: [], views: ['tools-record'] },
+            { words: ['봉사시간', '봉사 시간'], terms: [71, 2001], situations: [], courses: [] },
+            { words: ['시험지', '단원평가', '채점', '시험 출제'], terms: [75, 74, 76], situations: [], courses: [] },
+            { words: ['성적', '성적 처리', '성적 입력'], terms: [2001, 73, 75], situations: [15], courses: [] },
+            { words: ['부장 맡으래요', '보직교사', '정보부장', '부장교사', '업무분장'], terms: [3005, 151, 152], situations: [], courses: [] },
+            { words: ['회의록', '협의록'], terms: [65, 60], situations: [], courses: [] },
+            { primary: 'situation', words: ['지출결의', '영수증', '영수증 분실', '법카', '법인카드', '도서 구입', '택배'], terms: [3, 56, 3026], situations: [4], courses: [6], except: [3023, 150] },
+            { words: ['컴퓨터', '와이파이', '크롬북', '태블릿'], terms: [146, 57], situations: [], courses: [] },
+            { words: ['녹색어머니', '학부모 봉사'], terms: [40], situations: [], courses: [] },
+            { words: ['유급', '조기진급'], terms: [90, 89], situations: [], courses: [] },
+            { words: ['선배 교사', '동학년 회의', '회식'], terms: [152, 148], situations: [], courses: [] },
+            { words: ['수업 컨설팅', '컨설팅'], terms: [102, 115], situations: [], courses: [] },
+            { words: ['학급 규칙', '1인 1역', '1인1역', '청소', '청소 당번', '역할 분담'], terms: [149, 151], situations: [], courses: [], views: ['tools-class'] },
+            { primary: 'situation', words: ['가정폭력', '아빠가 때려요', '엄마가 때려요', '집에서 맞아요', '굶어요', '밥을 안 줘요', '옷이 더러워요', '집에 가기 싫대요', '방임'], terms: [3007, 3019], situations: [17], courses: [] },
+            { words: ['등교거부', '학교 안 가고 싶대요', '학교 부적응', '숙려제', '학업중단', '대안학교', '위탁교육'], terms: [3019, 51, 84], situations: [6], courses: [] },
+            { primary: 'situation', words: ['욕을 해요', '거짓말해요', '숙제를 안 해와요', '숙제', '아이가 소리질러요', '수업 태도'], terms: [150, 149], situations: [7], courses: [], docs: ['t20'] },
+            { words: ['애가 울어요', '발표를 안 해요', '말을 안 해요', '친구가 없어요', '스마트폰 중독', '게임 중독'], terms: [51, 3022, 3019], situations: [], courses: [], views: ['counsel'] },
+            { words: ['담배', '흡연', '전자담배', '칼을 가져왔어요', '위험한 물건'], terms: [3023, 150], situations: [], courses: [] },
+            { words: ['느린 학습자', '경계선 지능', '수포자', '학습코칭', '구구단', '받아쓰기', '한글 지도'], terms: [106, 103, 107, 3019], situations: [], courses: [8] },
+            { words: ['도움반', '특수아동', '장애 이해교육', '언어치료', '말더듬', '휠체어'], terms: [108, 109, 52], situations: [13], courses: [] },
+            { words: ['투약', '약 먹여 달래요', '시력검사', '구강검진', '건강기록부', '당뇨', '천식'], terms: [50, 125, 1002], situations: [], courses: [] },
+            { words: ['예방접종', '결핵', '머릿니'], terms: [131, 50], situations: [10], courses: [] },
+            { words: ['준비물', '학습준비물', '학급 물품'], terms: [3, 3026], situations: [4], courses: [6] },
+            { words: ['해외여행', '공무외 국외여행', '휴가 며칠', '남은 연가'], terms: [3001, 3013, 3010], situations: [], courses: [] },
+            { words: ['예비군', '민방위', '군대'], terms: [3009, 3030], situations: [], courses: [] },
+            { words: ['의무연수', '법정의무교육', '장애인식개선교육', '청렴교육'], terms: [112, 114], situations: [], courses: [] },
+            { words: ['학부모 단톡방', '학부모 연락처', '전화번호 공개', '카톡'], terms: [101, 97, 59], situations: [2], courses: [] },
+            { words: ['학년 배정', '담임 배정', '기피 학년'], terms: [151, 152], situations: [], courses: [], views: ['year'] },
+            { words: ['소풍', '현장학습 도시락'], terms: [120], situations: [9], courses: [1] },
+            { words: ['정기고사', '시험 문제'], terms: [75, 74], situations: [], courses: [] },
+            { words: ['노트북 대여', '기기 대여'], terms: [146], situations: [], courses: [] },
             { words: ['교실이 추워요', '교실 수리', '전등', '컴퓨터 고장', '전자칠판 고장', '인터넷 안 돼요', '비품'], terms: [57, 43, 42], situations: [], courses: [] }
         ];
         const QUICK_CONVERSATIONAL_CHIPS = [
@@ -488,16 +546,15 @@
             const exacts = SEARCH_LINKS.filter(link => link.words.some(word => compactSearch(word) === q));
             if (exacts.length) return mergeSearchLinks(exacts);
             if (q.length < 2) return undefined;
-            const partial = SEARCH_LINKS.filter(link => link.words.some(word => {
-                const w = compactSearch(word);
-                return w.length >= 2 && (q.includes(w) || (q.length >= 3 && w.includes(q)));
-            }));
+            // 겹친 글자가 긴 연결부터 (예: '아동학대로 신고당했어요' → '아동학대'보다 '신고당했어요')
+            const overlap = word => { const w = compactSearch(word); return w.length >= 2 && (q.includes(w) || (q.length >= 3 && w.includes(q))) ? Math.min(w.length, q.length) : 0; };
+            const partial = SEARCH_LINKS.map(link => ({ link, n: Math.max(...link.words.map(overlap)) })).filter(x => x.n).sort((a, b) => b.n - a.n).map(x => x.link);
             return partial.length ? mergeSearchLinks(partial) : undefined;
         }
         function mergeSearchLinks(links) {
             if (links.length === 1) return links[0];
             const all = key => [...new Set(links.flatMap(p => p[key] || []))];
-            return { words: all('words'), terms: all('terms'), situations: all('situations'), courses: all('courses'), docs: all('docs'), views: all('views'), ...(links[0].primary ? { primary: links[0].primary } : {}) };
+            return { words: all('words'), terms: all('terms'), situations: all('situations'), courses: all('courses'), docs: all('docs'), views: all('views'), except: all('except').filter(id => !all('terms').includes(id)), ...(links[0].primary ? { primary: links[0].primary } : {}) };
         }
         // ---- 비슷한 말 찾기: 맞춤법이 조금 다르거나 어미가 다른 말 ('애가 안 와요' ↔ '애가 안 왔어요', '학교푹력' ↔ '학교폭력') ----
         // 글자를 자모로 풀어 두 자모씩 겹치는 비율(0~1)을 잼
@@ -870,9 +927,57 @@
                     '보호자에게 현재 상태·응급처치 결과·병원 이송 및 학교안전공제회 보상 절차 안내'
                 ],
                 script: '학부모님, 놀라게 해드려 죄송합니다. 오늘 [시각]경 [장소]에서 학생이 활동 중 다쳐 즉시 보건실에서 응급처치를 받았습니다. 현재 의식과 상태는 안정적이나 정확한 확인을 위해 병원 진료가 필요해 연락드렸습니다. 치료비는 학교안전공제회로 청구하실 수 있도록 안내해 드리겠습니다.',
+                calls: [['119', '구급 119']],
                 termId: 10,
                 situationId: 'situation:01',
                 docId: 't3'
+            },
+            {
+                id: 'crisis',
+                badge: '🆘 자해·자살',
+                title: '죽고 싶다는 말 · 자해 흔적',
+                goldenTime: '혼자 두지 않기 → 위급하면 119·112 → 상담교사·관리자 → 보호자',
+                steps: [
+                    '위급하면 119나 112에 신고하고, 학생 곁에 반드시 어른이 함께 있기',
+                    '상담교사·교감·교장에게 바로 알리고, 자살 생각과 계획이 있는지 차분히 직접 묻기',
+                    '명확한 시도나 계획이 있으면 즉시 보호자에게 연락하고 위(Wee)센터나 병·의원에 연계'
+                ],
+                script: '학부모님, 담임입니다. 오늘 학생과 이야기하다가 안전이 걱정되는 말을 들어 바로 연락드렸습니다. 지금 학생은 학교에서 선생님과 함께 있습니다. 오늘 학교로 와 주시면 학생을 도울 방법을 함께 의논하고 싶습니다. 오실 때까지 학생 곁에 있겠습니다.',
+                calls: [['119', '구급 119'], ['112', '경찰 112'], ['109', '자살예방 상담 109']],
+                termId: 3018,
+                situationId: 'situation:16'
+            },
+            {
+                id: 'abuse',
+                badge: '🏠 학대 의심',
+                title: '아동학대가 의심될 때',
+                goldenTime: '확인을 기다리지 말고 바로 신고 → 학교장 보고 → 학생 보호',
+                steps: [
+                    '의심되면 바로 112나 시·군·구 아동학대 담당에 신고 (교직원은 법정 신고의무자)',
+                    '신고한 뒤 학교장에게 보고하고, 경찰과 담당 공무원이 올 때까지 학생을 안전하게 보호',
+                    '학대가 의심되는 보호자에게 신고 사실을 미리 알리지 않고, 본 것과 들은 말을 구분해 기록'
+                ],
+                script: '아동학대가 의심되어 신고합니다. 저는 [학교] 교사입니다. 학생은 [학년]이고 지금 학교에 있습니다. [언제] [어떤 상처나 말]을 보고 들었습니다. 학생이 오늘 집에 돌아가면 위험할 수 있어 도착하실 때까지 학교에서 보호하겠습니다.',
+                scriptLabel: '112 신고할 때 말할 내용',
+                calls: [['112', '경찰 112']],
+                termId: 3007,
+                situationId: 'situation:17'
+            },
+            {
+                id: 'sexual',
+                badge: '🛡️ 성폭력',
+                title: '학생이 성폭력 피해를 말할 때',
+                goldenTime: '즉시 수사기관 신고 → 비밀 보호 → 병원·해바라기센터',
+                steps: [
+                    '학생을 안심시키고 한 말을 그대로 적은 뒤, 즉시 112(또는 117)에 신고 (원하지 않아도 신고해야 함)',
+                    '교장·교감에게 알리고, 꼭 필요한 사람 말고는 알지 못하게 하기',
+                    '씻거나 옷을 갈아입지 않은 채로 병원이나 해바라기센터에 가도록 안내'
+                ],
+                script: '학교에서 학생의 성폭력 피해 사실을 알게 되어 신고합니다. 저는 [학교] 교사입니다. 학생은 지금 [장소]에서 안전하게 있습니다. 학생이 한 말은 그대로 적어 두었습니다. 학생과 보호자의 뜻도 함께 전하고 싶으니 조사 방법과 시간을 의논해 주세요.',
+                scriptLabel: '112 신고할 때 말할 내용',
+                calls: [['112', '경찰 112'], ['117', '학교폭력 신고 117']],
+                termId: 3020,
+                situationId: 'situation:18'
             },
             {
                 id: 'bullying',
@@ -885,6 +990,7 @@
                     '양측 보호자에게 사안 접수 사실과 교육지원청 전담조사관 조사 절차를 객관적으로 안내'
                 ],
                 script: '학부모님, 오늘 교내에서 학생 간 다툼(학교폭력 관련) 사안이 접수되어 연락드립니다. 현재 관련 학생들의 심리적 안정과 보호 조치를 우선 시행 중이며, 관련 법령과 절차에 따라 공정하게 사실관계를 확인하고 있습니다. 진행 절차를 자세히 안내해 드리겠습니다.',
+                calls: [['117', '학교폭력 신고 117'], ['112', '경찰 112']],
                 termId: 4,
                 situationId: 'situation:03',
                 docId: 't1'
@@ -915,6 +1021,7 @@
                     '질병 결석은 결석한 날부터 5일 이내에 신고서와 해당 증빙을 제출하도록 안내하고, 경조사 등은 사유별 기준 확인'
                 ],
                 script: '학부모님 안녕하십니까. 오늘 등교 시각까지 학생이 등교하지 않아 안전 확인차 연락드립니다. 현재 학생의 소재와 건강 상태를 회신해 주시기 바랍니다. 질병으로 결석한 경우 결석한 날부터 5일 이내에 결석 신고서와 해당 증빙을 제출해 주세요.',
+                calls: [['112', '경찰 112']],
                 termId: 80,
                 situationId: 'situation:06',
                 docId: 't9'
@@ -1072,7 +1179,7 @@
             if (mapR.value) LEGACY_TERM_MAP = mapR.value.termIdMap || {}; // 예전 캐시는 묶지 않은 검색을 그대로 표시
             if (linkR.value) PUBLIC_LINKS = linkR.value; // 없으면 숫자 링크만 사용
             // 덧붙이는 용어(data/terms-extra.json, 번호 3001~): 기준 용어(terms.json)는 즐겨찾기 번호 보존을 위해 고정
-            let extraTerms = [];
+            let extraTerms = [], extraSituations = [];
             try {
                 if (extraR.error) throw extraR.error;
                 const extra = extraR.value;
@@ -1081,10 +1188,11 @@
                 extraTerms = (Array.isArray(extra?.terms) ? extra.terms : []).filter(t => t && Number.isInteger(t.id) && t.id >= 3001 && t.keyword && t.description && t.simple);
                 extraTerms.forEach(t => { if (t.enrich && typeof t.enrich === 'object' && !TERM_ENRICH_MAP[t.id]) TERM_ENRICH_MAP[t.id] = t.enrich; });
                 extraTerms = extraTerms.map(({ enrich, ...t }) => t);
+                extraSituations = (Array.isArray(extra?.situations) ? extra.situations : []).filter(s => s && Number.isInteger(s.id) && s.id >= 16 && /^situation:\d+$/.test(s.publicId) && s.title && Array.isArray(s.steps));
             } catch (_) { /* 기준 용어만 표시 */ }
             const withExtra = data => {
                 const ids = new Set(data.terms.map(t => t.id)), kws = new Set(data.terms.map(t => t.keyword));
-                return { ...data, terms: [...data.terms, ...extraTerms.filter(t => !ids.has(t.id) && !kws.has(t.keyword))] };
+                return { ...data, terms: [...data.terms, ...extraTerms.filter(t => !ids.has(t.id) && !kws.has(t.keyword))], situations: [...(Array.isArray(data.situations) ? data.situations : DEFAULT_DATA.situations), ...extraSituations] };
             };
             try {
                 if (termsR.error) throw termsR.error;
@@ -1173,7 +1281,7 @@
             const record = CONTENT_META?.items?.[publicId] || null;
             const sources = (record?.sourceIds || []).map(id => (CONTENT_META.sources || []).find(src => src.id === id)).filter(Boolean);
             let status = record?.reviewStatus || 'needs-review';
-            const extraTerm = /^term:3\d{3}$/.test(String(publicId));
+            const extraTerm = /^(?:term:3\d{3}|situation:(?:1[6-9]|[2-9]\d))$/.test(String(publicId));
             const matchingExtraData = !extraTerm || (EXTRA_TERMS_UPDATED === CONTENT_META?.extraTermsUpdatedAt &&
                 EXTRA_TERMS_VERSION === (CONTENT_META?.extraTermsVersion ?? 1));
             if (!REVIEW_STATUS[status] || (status === 'reviewed' && !(record.checkedAt && sources.length && matchingExtraData))) status = 'needs-review';

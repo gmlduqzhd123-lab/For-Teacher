@@ -20,7 +20,7 @@
 - 화면 문구나 기능을 고칠 때는 위 표에서 해당 화면의 `js/app-*.js`를 고칩니다. 8개 파일은 `index.html`이 순서대로 불러오는 고전 스크립트라 함수·변수를 서로 그대로 씁니다(빌드 없음). 새 파일을 추가하면 `index.html`, `sw.js`의 `CORE`, `scripts/app-parts.mjs`의 개수를 함께 고칩니다.
 - 파일 맨 위(바로 실행되는 줄)에서는 뒤 파일의 함수를 부르지 마세요. 함수 안에서 부르는 것은 괜찮습니다.
 - 새 화면은 `css/app.css`의 공용 클래스(`.ui-card`, `.ui-chip`, `.ui-btn-primary`, `.ui-label`)를 쓰고, 버튼은 아래 '버튼 연결' 방식으로 적습니다.
-- 용어 내용은 `terms.json`, 검수 기록은 `scripts/content-review.mjs`(→ `docs/CONTENT_REVIEW.md`)로 고칩니다.
+- 용어 내용은 `terms.json`, 덧붙인 용어와 상황 가이드(16번부터)는 `data/terms-extra.json`, 검수 기록은 `scripts/content-review.mjs`(→ `docs/CONTENT_REVIEW.md`)로 고칩니다.
 
 ## 자동 점검
 
