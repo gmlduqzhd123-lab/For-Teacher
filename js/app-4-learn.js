@@ -1,5 +1,5 @@
-// 교직백서 1000 — 앱 동작 코드 4/7: 달력 내보내기·교직력 테스트·카드·나의 교직함·백업
-// 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
+// 교직백서 1000 — 앱 동작 코드 4/8: 달력 내보내기·교직력 테스트·카드·나의 교직함·백업
+// 고전 스크립트 8개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         // ---------- 9. 달력(.ics) 내보내기 ----------
         // 학년도별 체크: checklist_1~12는 settings.checklistYear 학년도의 체크. 새 학년도(3월~)에 처음 열면 작년 체크를 보관함으로 옮기고 새로 시작
         function currentAcademicYear(d = new Date()) { return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
@@ -10,6 +10,7 @@
             const cur = currentAcademicYear(); const s0 = getSettings(); const old = Number(s0.checklistYear);
             if (!Number.isInteger(old) || old <= 0) { saveSetting('checklistYear', String(cur)); return false; } // 처음: 지금 체크를 이번 학년도 것으로
             if (old >= cur) return false;
+            saveSetting('yearRolledFrom', String(old)); // 새 학년 준비 안내에 씀
             const months = {};
             for (let m = 1; m <= 12; m++) { const v = Storage.get(`checklist_${m}`, {}); if (v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).some(Boolean)) months[m] = v; }
             if (Object.keys(months).length) {
@@ -344,9 +345,9 @@
                             <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-regular fa-calendar text-indigo-500"></i> 우리 학교 학사일정</h3>
                             ${(() => { const ev = nextSchoolEvent(); return ev ? `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">다음 일정 · ${escapeHTML(ev.label)} ${ev.days === 0 ? '오늘' : `D-${ev.days}`}</span>` : ''; })()}
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">방학·개학 날짜는 학교마다 다릅니다. 학교 학사일정표를 보고 입력하면 홈 화면에 다음 일정까지 남은 날이 표시돼요. ${office ? `${escapeHTML(office.name)} 학사 운영 지침은 <a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-700 dark:text-amber-300 hover:underline">교육청 누리집 ↗</a>에서 확인하세요.` : ''}</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                            ${SCHOOL_EVENTS.map(ev => `<label class="text-xs font-semibold text-slate-500 dark:text-slate-400">${ev.label}<input type="date" value="${escapeHTML(schoolCalendar()[ev.key] || '')}" data-on-change="saveSchoolCalendar('${ev.key}', this.value); router.render();" class="${field}"></label>`).join('')}
+                        <p class="text-xs text-slate-500 dark:text-slate-400">방학·개학 날짜는 학교마다 다릅니다. 학교 학사일정표를 보고 입력하면 홈 화면에 다음 일정까지 남은 날이 표시되고, 방학에는 교시 표시와 종 알림이 멈춰요. ${office ? `${escapeHTML(office.name)} 학사 운영 지침은 <a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-700 dark:text-amber-300 hover:underline">교육청 누리집 ↗</a>에서 확인하세요.` : ''}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            ${SCHOOL_EVENTS.map(ev => `<label class="text-xs font-semibold text-slate-500 dark:text-slate-400">${ev.input || ev.label}<input type="date" value="${escapeHTML(schoolCalendar()[ev.key] || '')}" data-on-change="saveSchoolCalendar('${ev.key}', this.value); router.render();" class="${field}"></label>`).join('')}
                         </div>
                     </div>
 
@@ -531,7 +532,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                 }
                 const cacheName = keys.sort((a, b) => (parseInt(b.slice(8), 10) || 0) - (parseInt(a.slice(8), 10) || 0))[0];
                 const cache = await caches.open(cacheName);
-                const required = ['./index.html', './css/app.css', './js/data.js', './js/app-1-core.js', './js/app-2-home.js', './js/app-3-tools.js', './js/app-4-learn.js', './js/app-5-records.js', './js/app-6-shell.js', './js/app-7-school.js', './terms.json', './data/legacy-map.json', './data/public-links.json', './data/content-meta.json'];
+                const required = ['./index.html', './css/app.css', './js/data.js', './js/app-1-core.js', './js/app-2-home.js', './js/app-3-tools.js', './js/app-4-learn.js', './js/app-5-records.js', './js/app-6-shell.js', './js/app-7-school.js', './js/app-8-season.js', './terms.json', './data/legacy-map.json', './data/public-links.json', './data/content-meta.json'];
                 const found = await Promise.all(required.map(path => cache.match(new URL(path, location.href))));
                 label.textContent = found.every(Boolean) ? '이 기기에 핵심 자료가 저장되어 오프라인 열람을 준비했습니다.' : '오프라인 열람 자료를 아직 모두 저장하지 못했습니다. 온라인에서 다시 열어 주세요.';
             } catch (_) { label.textContent = '오프라인 상태를 확인하지 못했습니다.'; }

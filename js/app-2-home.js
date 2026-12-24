@@ -1,5 +1,5 @@
-// 교직백서 1000 — 앱 동작 코드 2/7: 홈·온보딩·첫 화면
-// 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
+// 교직백서 1000 — 앱 동작 코드 2/8: 홈·온보딩·첫 화면
+// 고전 스크립트 8개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         // ----------------------------------------------------
         let globalTimerInterval = null; let timerSeconds = 300; let currentDocTemplate = null; let randomLeaveInterval = null; let pickRandomInterval = null;
         let currentDetailId = null;
@@ -367,7 +367,7 @@ ${weeklyAgendaHTML()}
                             </div>
                         </div>
                     </section>
-                    ${backupNudgeHTML(s)}
+                    ${yearPrepCardHTML() || backupNudgeHTML(s)}
                     ${onboardHTML(s)}
                     ${agendaFirst ? agendaSection : ''}
 

@@ -1,5 +1,5 @@
-// 교직백서 1000 — 앱 동작 코드 6/7: 빠른 이동·공용 창·의견 보내기·시작(boot)
-// 고전 스크립트 6개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
+// 교직백서 1000 — 앱 동작 코드 6/8: 빠른 이동·공용 창·의견 보내기·시작(boot)
+// 고전 스크립트 8개를 index.html에서 순서대로 불러옵니다 (전역 함수·변수를 함께 씀). 빌드 과정 없음.
         // ====================================================
         // 2. 앱 설치(PWA) · 오프라인
         // ====================================================
@@ -651,6 +651,7 @@
             const all = [
                 { badge: '1초 실행', icon: 'fa-table-columns', color: 'text-amber-600', title: '오늘 우리 반 (전체화면 한 화면)', sub: '날짜·지금 교시·오늘 시간표·타이머·칠판 안내를 전자칠판에 한 번에', run: () => openPresent('today') },
                 { badge: '우리 학교', icon: 'fa-people-roof', color: 'text-emerald-600', title: '우리 학교 팩 · 학사일정 파일 가져오기', sub: '업무 담당(누구에게 묻나)과 학교 일정을 넣고 링크로 나누기', run: () => router.navigate('mybox', 'pack') },
+                { badge: '우리 학교', icon: 'fa-seedling', color: 'text-indigo-600', title: '새 학년 준비 (명단·시간표·학사일정 바꾸기)', sub: '작년 반 자료를 백업하고 새 반으로 차례로 바꾸기', run: () => openYearPrep() },
                 { badge: '우리 학교', icon: 'fa-circle-question', color: 'text-blue-600', title: '물어볼 것 노트', sub: '처음 하는 업무의 질문을 모아 담당자별로 한 번에 묻기', run: () => router.navigate('mybox', 'ask') },
                 { badge: '1초 실행', icon: 'fa-stopwatch', color: 'text-rose-500', title: '수업 타이머 (전체화면 바로 열기)', sub: '교실 TV용 큰 숫자 타이머 · 1/3/5/10분 프리셋', run: () => openPresent('timer') },
                 { badge: '1초 실행', icon: 'fa-dice', color: 'text-amber-500', title: '발표자 뽑기 (전체화면 바로 열기)', sub: '우리 반 명렬표 연동 무작위 발표자 추첨', run: () => openPresent('pick') },

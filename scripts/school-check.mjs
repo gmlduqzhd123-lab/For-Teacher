@@ -9,8 +9,9 @@ import { APP_PARTS } from './app-parts.mjs';
 const all = APP_PARTS.map(f => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
 const between = (a, b) => { const i = all.indexOf(a), j = all.indexOf(b, i); assert(i >= 0 && j > i, `코드 구간을 찾지 못함: ${a}`); return all.slice(i, j); };
 const store = {};
-const ctx = vm.createContext({ console, Storage: { get: (k, d) => k in store ? store[k] : d, set: (k, v) => { store[k] = structuredClone(v); return true; } }, showToast() {}, atob, btoa, TextEncoder, TextDecoder });
-vm.runInContext(between('function pad2(', '// 우리 학교 학사일정') + between('const BACKUP_EXCLUDE', 'function backupData') + fs.readFileSync(new URL('../js/app-7-school.js', import.meta.url), 'utf8'), ctx);
+const ctx = vm.createContext({ console, Storage: { get: (k, d) => k in store ? store[k] : d, set: (k, v) => { store[k] = structuredClone(v); return true; } }, showToast() {}, getSettings: () => store.settings || {}, getClassNames: () => classNames, Intl, atob, btoa, TextEncoder, TextDecoder });
+let classNames = [];
+vm.runInContext(between('function pad2(', 'function koreanDate(') + between('const BACKUP_EXCLUDE', 'function backupData') + ['app-7-school', 'app-8-season'].map(f => fs.readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8')).join('\n'), ctx);
 const run = code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, ctx) ?? 'null');
 const ics = (...ev) => run(`parseICS(${JSON.stringify(['BEGIN:VCALENDAR', ...ev.flatMap(e => ['BEGIN:VEVENT', ...e, 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n'))})`);
 const dates = (...ev) => ics(...ev).events.map(e => e.end ? `${e.date}~${e.end}` : e.date);
@@ -59,4 +60,31 @@ assert.equal(agenda.length, 1); assert.match(agenda[0].when, /^진행 중/);
 assert.equal(run(`validBackupValue('school_pack', ${JSON.stringify(store.school_pack)})`), true);
 assert.equal(run(`validBackupValue('ask_notes', [{ id: 'q', text: 't', who: '', done: false }])`), true);
 assert.equal(run(`validBackupValue('ask_notes', [{ text: 1 }])`), false);
-console.log('School pack checks passed: .ics ranges/recurrence, storage limit, editor lines, contact matching, agenda, backup format');
+// 7) 쉬는 날: 공휴일·대체공휴일·방학·재량휴업일
+const off = d => run(`schoolDayOff(parseYMD('${d}'))`)?.title || null;
+store.settings = {}; store.school_pack = null;
+const expected = { // 관공서의 공휴일에 관한 규정으로 확인한 날짜
+  '2026-12-25': '성탄절', '2027-01-01': '새해 첫날', '2027-02-08': '설날 연휴', '2027-02-09': '대체공휴일', '2027-03-01': '3·1절', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
+  '2027-08-16': '대체공휴일', '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴', '2027-10-04': '대체공휴일', '2027-10-11': '대체공휴일', '2027-12-27': '대체공휴일', '2028-01-26': '설날 연휴', '2028-05-02': '부처님오신날',
+  '2027-05-01': '노동절', '2027-05-03': '대체공휴일', '2027-07-19': '대체공휴일', '2026-07-17': '제헌절', '2028-05-01': '노동절', '2025-05-06': '대체공휴일', '2025-05-07': null, '2025-10-08': '대체공휴일', '2025-03-03': '대체공휴일', '2025-05-01': null,
+  '2028-10-05': '대체공휴일', '2028-10-06': null,
+  '2027-03-02': null, '2027-05-14': null, '2027-06-07': null, '2027-09-17': null, '2027-04-01': null, '2027-04-03': '주말'
+};
+for (const [d, name] of Object.entries(expected)) assert.equal(off(d), name, `쉬는 날 ${d}`);
+store.settings = { calendar: { summerStart: '2026-07-22', sem2Start: '2026-08-20', winterStart: '2026-12-31', winterEnd: '2027-02-01', yearEnd: '2027-02-12', sem1Start: '2027-03-02' } };
+for (const [d, name] of Object.entries({ '2026-07-21': null, '2026-07-22': '여름방학', '2026-08-19': '여름방학', '2026-08-20': null, '2027-01-20': '겨울방학', '2027-02-01': null, '2027-02-12': null, '2027-02-15': '학년말 방학', '2027-03-02': null })) assert.equal(off(d), name, `방학 ${d}`);
+store.settings = { calendar: { winterStart: '2027-01-08', yearEnd: '2027-01-07' } }; assert.equal(off('2027-02-24'), '학년말 방학', '1월에 종업식을 하는 학교'); assert.equal(off('2027-03-03'), null);
+store.settings = { calendar: { winterStart: '2026-12-31', yearEnd: '2027-02-12' } }; assert.equal(off('2027-01-20'), '겨울방학'); assert.equal(off('2027-02-03'), null, '개학일을 모르면 28일까지만 방학으로 봄');
+store.settings = { calendar: { summerStart: '2025-07-22', sem2Start: '2025-08-20' } }; assert.equal(off('2026-07-22'), null, '작년 날짜는 올해에 영향을 주지 않음');
+store.settings = {}; store.school_pack = { contacts: [], events: [{ date: '2027-05-04', title: '재량휴업일' }, { date: '2027-05-06', title: '운동회' }, { date: '2027-07-21', end: '2027-08-18', title: '여름방학' }, { date: '2027-07-20', title: '여름방학식' }] };
+assert.equal(off('2027-05-04'), '재량휴업일'); assert.equal(off('2027-05-06'), null); assert.equal(off('2027-07-20'), null); assert.equal(off('2027-08-10'), '여름방학');
+
+// 8) 새 학년 준비를 권하는 때
+const prep = (d, extra) => { store.settings = { className: '3학년 2반', ...extra }; return run(`yearPrepNeeded(new Date('${d}T09:00:00+09:00'))`); };
+ctx.parseNameList = t => String(t || '').split(',').filter(Boolean); ctx.getTimetable = () => ({ grid: {} });
+assert.equal(prep('2027-02-10'), false); assert.equal(prep('2027-02-20'), true); assert.equal(prep('2027-02-20', { yearPrepDone: '2027' }), false);
+assert.equal(prep('2027-03-02', { yearRolledFrom: '2026' }), true); assert.equal(prep('2027-03-02'), false, '올해 처음 쓰는 선생님'); assert.equal(prep('2027-03-02', { yearRolledFrom: '2026', yearPrepLater: '2027-03-09' }), false); assert.equal(prep('2027-05-10', { yearRolledFrom: '2026' }), false);
+
+// 9) 물어볼 것 노트: 명단에 있는 학생 이름 가리기
+classNames = ['김하늘', '이수']; assert.equal(run(`maskStudentNames('김하늘 연수 이수 문의')`), '○○ 연수 이수 문의');
+console.log('School pack checks passed: .ics ranges/recurrence, storage limit, editor lines, contact matching, agenda, backup format, days off, new school year, name masking');
