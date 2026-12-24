@@ -3,7 +3,7 @@
 
         // ====================================================
         // 1. 우리 학교 팩: 업무 담당(누구에게 묻나)과 학교 일정을 한 묶음으로 저장·공유
-        //    저장 키 school_pack = { name, updatedAt, contacts: [{ duty, who }], events: [{ date, title, src }] }
+        //    저장 키 school_pack = { name, updatedAt, contacts: [{ duty, who }], events: [{ date, end?, title, src }] }
         // ====================================================
         const PACK_LIMITS = { contacts: 40, events: 400, duty: 40, who: 40, title: 60, name: 60 };
         function sanitizeSchoolPack(p) {
@@ -14,26 +14,40 @@
                 .filter(c => c.duty && c.who).slice(0, PACK_LIMITS.contacts);
             const seen = new Set();
             const events = (Array.isArray(p.events) ? p.events : [])
-                .map(e => ({ date: e && validBackupDate(e.date) ? e.date : '', title: str(e && e.title, PACK_LIMITS.title), src: e && e.src === 'ics' ? 'ics' : 'pack' }))
+                .map(e => {
+                    const out = { date: e && validBackupDate(e.date) ? e.date : '', title: str(e && e.title, PACK_LIMITS.title), src: e && e.src === 'ics' ? 'ics' : 'pack' };
+                    if (out.date && validBackupDate(e.end) && e.end > out.date) out.end = e.end; // 여러 날 이어지는 일정의 마지막 날
+                    return out;
+                })
                 .filter(e => e.date && e.title && !seen.has(`${e.date}|${e.title}`) && seen.add(`${e.date}|${e.title}`))
                 .sort((a, b) => a.date.localeCompare(b.date));
-            const trimmed = events.length > PACK_LIMITS.events ? events.slice(events.length - PACK_LIMITS.events) : events; // 넘치면 오래된 일정부터 뺌
-            return { name: str(p.name, PACK_LIMITS.name), updatedAt: validBackupDate(p.updatedAt) ? p.updatedAt : '', contacts, events: trimmed };
+            // 넘치면 지난 일정부터 빼고, 그래도 넘치면 먼 일정을 뺌 (가까운 일정이 사라지지 않게)
+            const today = ymd(new Date());
+            const coming = events.filter(e => (e.end || e.date) >= today).slice(0, PACK_LIMITS.events);
+            const past = events.filter(e => (e.end || e.date) < today);
+            const kept = [...past.slice(Math.max(0, past.length - (PACK_LIMITS.events - coming.length))), ...coming];
+            return { name: str(p.name, PACK_LIMITS.name), updatedAt: validBackupDate(p.updatedAt) ? p.updatedAt : '', contacts, events: kept };
         }
         function getSchoolPack() { return sanitizeSchoolPack(Storage.get('school_pack', null)) || { name: '', updatedAt: '', contacts: [], events: [] }; }
         function saveSchoolPack(pack) {
             const clean = sanitizeSchoolPack({ ...pack, updatedAt: ymd(new Date()) });
             return !!clean && Storage.set('school_pack', clean);
         }
+        function eventRange(e) { return e.end ? `${e.date}~${e.end}` : e.date; }
+        function eventShort(e) { const f = d => d.slice(5).replace('-', '/'); return e.end ? `${f(e.date)}~${f(e.end)}` : f(e.date); }
         function schoolPackEmpty(p = getSchoolPack()) { return !p.contacts.length && !p.events.length; }
 
-        // 업무 이름에 들어 있는 낱말(2글자 이상)이 글 안에 있으면 그 담당자를 보여 줌. 예: '학적·전입' → '학적', '전입'
+        // 업무 이름의 낱말이 글 안에 있으면 그 담당자를 보여 줌. 예: '학적·전입' → '학적', '전입'
+        // '학교·학생·업무'처럼 어디에나 나오는 낱말은 비교에서 뺌 ('학교 행사' 담당이 '학교운영위원회'에 붙지 않게)
+        const DUTY_STOPWORDS = ['학교', '학생', '교사', '교원', '교육', '업무', '담당', '관리', '운영', '지도', '활동', '계획', '전체', '기타', '선생님', '학년', '학급', '초등', '초등학교'];
         function schoolContactsFor(text, limit = 2) {
             const hay = String(text || '').replace(/\s+/g, '');
             if (!hay) return [];
+            const useful = w => w.length >= 2 && !DUTY_STOPWORDS.includes(w);
             // 반대 방향도 봄: 글의 3글자 이상 낱말이 업무 이름 안에 있으면 맞음 (예: '체험학습 실시' ↔ '현장체험학습')
-            const tokens = String(text).split(/[^0-9A-Za-z가-힣]+/).filter(t => t.length >= 3);
-            return getSchoolPack().contacts.filter(c => c.duty.split(/[\s,·/()]+/).some(w => w.length >= 2 && (hay.includes(w) || tokens.some(t => w.includes(t))))).slice(0, limit);
+            const tokens = String(text).split(/[^0-9A-Za-z가-힣]+/).filter(t => t.length >= 3 && useful(t));
+            const score = duty => Math.max(0, ...duty.split(/[\s,·/()]+/).filter(useful).map(w => hay.includes(w) ? w.length : Math.max(0, ...tokens.filter(t => w.includes(t)).map(t => t.length))));
+            return getSchoolPack().contacts.map(c => ({ c, s: score(c.duty) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, limit).map(x => x.c); // 더 길게 겹치는 담당 먼저
         }
         function schoolContactHTML(text) {
             const list = schoolContactsFor(text);
@@ -49,9 +63,12 @@
         // 홈 '이번 주 할 일'에 들어갈 학교 일정 (오늘부터 13일 안)
         function schoolPackAgendaItems(today) {
             return getSchoolPack().events.map(ev => {
-                const days = Math.round((parseYMD(ev.date) - today) / 86400000);
-                return { type: 'event', title: ev.title, days, when: days === 0 ? '오늘' : `D-${days}` };
-            }).filter(it => it.days >= 0 && it.days <= 13).slice(0, 6);
+                const until = d => Math.round((parseYMD(d) - today) / 86400000);
+                const start = until(ev.date), last = ev.end ? until(ev.end) : start;
+                if (last < 0 || start > 13) return null;
+                const days = Math.max(0, start); // 이미 시작해 이어지는 일정은 '진행 중'
+                return { type: 'event', pack: true, title: ev.title, days, when: start < 0 ? (last === 0 ? '오늘까지' : `진행 중 · ${eventShort({ date: ev.end })}까지`) : days === 0 ? '오늘' : `D-${days}` };
+            }).filter(Boolean).sort((a, b) => a.days - b.days);
         }
 
         // 공유 링크: #view=mybox&param=pack:<base64>
@@ -92,7 +109,7 @@
             const m = document.getElementById('setup-wizard-modal'); const c = document.getElementById('setup-wizard-content'); if (!m || !c) return;
             pendingSchoolPack = pack;
             const mine = getSchoolPack();
-            const upcoming = pack.events.filter(e => e.date >= ymd(new Date())).slice(0, 6);
+            const upcoming = pack.events.filter(e => (e.end || e.date) >= ymd(new Date())).slice(0, 6);
             c.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
@@ -102,7 +119,7 @@
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     ${pack.contacts.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><p class="text-sm font-bold text-slate-900 dark:text-white mb-1">누구에게 묻나</p><ul class="text-xs text-slate-700 dark:text-slate-200 space-y-0.5 max-h-40 overflow-y-auto">${pack.contacts.map(ct => `<li>${escapeHTML(ct.duty)} → <b>${escapeHTML(ct.who)}</b></li>`).join('')}</ul></div>` : ''}
-                    ${upcoming.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><p class="text-sm font-bold text-slate-900 dark:text-white mb-1">다가오는 일정</p><ul class="text-xs text-slate-700 dark:text-slate-200 space-y-0.5">${upcoming.map(e => `<li>${escapeHTML(e.date)} ${escapeHTML(e.title)}</li>`).join('')}</ul></div>` : ''}
+                    ${upcoming.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><p class="text-sm font-bold text-slate-900 dark:text-white mb-1">다가오는 일정</p><ul class="text-xs text-slate-700 dark:text-slate-200 space-y-0.5">${upcoming.map(e => `<li>${escapeHTML(eventRange(e))} ${escapeHTML(e.title)}</li>`).join('')}</ul></div>` : ''}
                     <p class="text-xs text-slate-600 dark:text-slate-300">믿을 수 있는 사람(같은 학교 선생님)에게서 받은 팩만 가져오세요. 이 기기에만 저장돼요.</p>
                     <div class="flex flex-wrap justify-end gap-2">
                         <button type="button" data-act="closeSetupWizard" class="ui-btn">닫기</button>
@@ -159,8 +176,8 @@
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">누구에게 묻나 (업무 = 담당)
                         <textarea id="sp-contacts" rows="6" class="${f} font-mono" placeholder="학적·전입·전출 = 교무부 김OO 선생님&#10;방과후·돌봄 = 방과후 담당 이OO&#10;급식·알레르기 = 영양교사&#10;학교폭력 = 생활교육부장">${escapeHTML(p.contacts.map(ct => `${ct.duty} = ${ct.who}`).join('\n'))}</textarea></label>
                     <p class="text-[11px] text-amber-800 dark:text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>이름·부서 정도만 적고 전화번호 같은 개인 연락처는 넣지 마세요. 링크를 받은 사람은 그대로 볼 수 있어요.</p>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">학교 일정 (날짜 일정)
-                        <textarea id="sp-events" rows="6" class="${f} font-mono" placeholder="2027-03-02 입학식·시업식&#10;2027-04-15 학부모 상담주간 시작&#10;2027-05-20 현장체험학습">${escapeHTML(p.events.map(e => `${e.date} ${e.title}`).join('\n'))}</textarea></label>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">학교 일정 (날짜 일정 · 여러 날이면 시작~끝)
+                        <textarea id="sp-events" rows="6" class="${f} font-mono" placeholder="2027-03-02 입학식·시업식&#10;2027-04-12~2027-04-16 학부모 상담주간&#10;2027-05-20 현장체험학습">${escapeHTML(p.events.map(e => `${eventRange(e)} ${e.title}`).join('\n'))}</textarea></label>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">학교 달력(.ics) 파일이 있으면 교직함의 [학사일정 파일 가져오기]로 한 번에 넣을 수 있어요.</p>
                     <div class="flex justify-end gap-2"><button type="button" data-act="closeSetupWizard" class="ui-btn">취소</button><button type="button" data-act="saveSchoolPackEditor" class="ui-btn-primary">저장</button></div>
                 </div>`;
@@ -176,10 +193,11 @@
         function parsePackEvents(text) {
             const bad = [];
             const list = String(text || '').split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-                const m = line.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})\.?\s+(.+)$/);
+                const m = line.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})\.?(?:\s*[~∼～]\s*(?:(\d{4})[-./])?(\d{1,2})[-./](\d{1,2})\.?)?\s+(.+)$/);
                 const date = m ? `${m[1]}-${pad2(m[2])}-${pad2(m[3])}` : '';
-                if (!m || isNaN(parseYMD(date))) { bad.push(line); return null; }
-                return { date, title: m[4].trim(), src: 'pack' };
+                const end = m && m[5] ? `${m[4] || m[1]}-${pad2(m[5])}-${pad2(m[6])}` : '';
+                if (!m || isNaN(parseYMD(date)) || (end && (isNaN(parseYMD(end)) || end < date))) { bad.push(line); return null; }
+                return { date, title: m[7].trim(), src: 'pack', ...(end > date ? { end } : {}) };
             }).filter(Boolean);
             return { list, bad };
         }
@@ -192,7 +210,8 @@
             const events = list.map(e => old.events.some(o => o.src === 'ics' && o.date === e.date && o.title === e.title) ? { ...e, src: 'ics' } : e);
             if (!saveSchoolPack({ name: document.getElementById('sp-name')?.value || '', contacts, events })) return;
             closeSetupWizard();
-            showToast(`저장했어요. 업무 담당 ${contacts.length}개 · 일정 ${events.length}개`, 'success');
+            const kept = getSchoolPack(); // 개수 제한으로 빠진 것이 있으면 실제 저장된 수를 알려 줌
+            showToast(`저장했어요. 업무 담당 ${kept.contacts.length}개 · 일정 ${kept.events.length}개${kept.events.length < events.length || kept.contacts.length < contacts.length ? ' (겹치거나 한도를 넘은 것은 빠졌어요)' : ''}`, 'success');
             if (router.current === 'mybox' || router.current === 'home') router.render();
         }
         function clearSchoolPack() {
@@ -203,24 +222,88 @@
         // ====================================================
         // 2. 학사일정 .ics 가져오기 (나이스·구글·네이버 캘린더 내보내기 파일)
         // ====================================================
-        function parseICS(text) {
-            const lines = String(text || '').replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
-            const out = []; let cur = null;
-            const unescape = v => v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
-            for (const line of lines) {
-                if (line === 'BEGIN:VEVENT') { cur = {}; continue; }
-                if (line === 'END:VEVENT') { if (cur && cur.date && cur.title) out.push({ date: cur.date, title: cur.title.slice(0, PACK_LIMITS.title), src: 'ics' }); cur = null; continue; }
-                if (!cur) continue;
-                const i = line.indexOf(':'); if (i < 0) continue;
-                const name = line.slice(0, i).split(';')[0].toUpperCase(), val = line.slice(i + 1).trim();
-                if (name === 'DTSTART') {
-                    const m = val.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/); if (!m) continue;
-                    if (m[7]) { const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])); cur.date = ymd(d); } // UTC 시각은 이 기기 시간대 날짜로
-                    else cur.date = `${m[1]}-${m[2]}-${m[3]}`;
-                    if (isNaN(parseYMD(cur.date))) cur.date = '';
-                } else if (name === 'SUMMARY') cur.title = unescape(val);
+        function icsDate(val) {
+            const m = String(val).match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/); if (!m) return null;
+            const d = m[7] ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])) : parseYMD(`${m[1]}-${m[2]}-${m[3]}`); // UTC 시각은 이 기기 시간대 날짜로
+            if (isNaN(d)) return null;
+            return { ymd: ymd(d), allDay: !m[4], midnight: m[7] ? d.getHours() + d.getMinutes() === 0 : m[4] === '00' && m[5] === '00' };
+        }
+        function addDays(s, n) { const d = parseYMD(s); d.setDate(d.getDate() + n); return ymd(d); }
+        // 반복 규칙(매일·매주·매월·매년)을 날짜 목록으로. 다 풀 수 없는 규칙이면 null
+        const ICS_WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+        function expandRRule(start, rule) {
+            const r = Object.fromEntries(rule.split(';').map(x => x.split('=')).filter(x => x.length === 2).map(([k, v]) => [k.toUpperCase(), v.toUpperCase()]));
+            if (Object.keys(r).some(k => !['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'BYDAY', 'BYMONTHDAY', 'BYMONTH', 'WKST'].includes(k))) return null;
+            const every = Math.max(1, Number(r.INTERVAL) || 1), count = Number(r.COUNT) || Infinity;
+            const s = parseYMD(start), cap = new Date(new Date().getFullYear() + 2, 1, 28); // 다음 학년도 말까지만
+            const until = r.UNTIL ? parseYMD((icsDate(r.UNTIL) || {}).ymd || '') : cap;
+            const last = isNaN(until) || until > cap ? cap : until;
+            const byday = r.BYDAY ? r.BYDAY.split(',').map(x => x.match(/^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/)) : [];
+            if (byday.some(x => !x)) return null;
+            const days = byday.map(x => ICS_WEEKDAYS.indexOf(x[2]));
+            const monthDay = r.BYMONTHDAY ? Number(r.BYMONTHDAY) : s.getDate();
+            if (r.FREQ === 'MONTHLY' ? (r.BYMONTH || !Number.isInteger(monthDay) || monthDay < 1 || byday.length > 1 || (byday.length && (!byday[0][1] || r.BYMONTHDAY))) : byday.some(x => x[1])) return null;
+            if (r.FREQ === 'YEARLY' && (byday.length || (r.BYMONTH && Number(r.BYMONTH) !== s.getMonth() + 1) || monthDay !== s.getDate())) return null;
+            if (['DAILY', 'WEEKLY'].includes(r.FREQ) && (r.BYMONTH || r.BYMONTHDAY)) return null;
+            const out = [start]; // 첫 날짜는 규칙과 상관없이 항상 들어감 (횟수에도 포함)
+            const push = d => { if (d > s && d <= last && out.length < count) out.push(ymd(d)); };
+            for (let i = 0; i < 1000 && out.length < Math.min(count, 800); i++) {
+                let edge;
+                if (r.FREQ === 'DAILY') { edge = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i * every); if (!days.length || days.includes(edge.getDay())) push(edge); }
+                else if (r.FREQ === 'WEEKLY') {
+                    const wk = r.WKST === 'SU' ? 0 : 1, back = (s.getDay() - wk + 7) % 7;
+                    edge = new Date(s.getFullYear(), s.getMonth(), s.getDate() - back + i * every * 7);
+                    (days.length ? days : [s.getDay()]).map(d => (d - wk + 7) % 7).sort((a, b) => a - b).forEach(o => push(new Date(edge.getFullYear(), edge.getMonth(), edge.getDate() + o)));
+                } else if (r.FREQ === 'MONTHLY') {
+                    edge = new Date(s.getFullYear(), s.getMonth() + i * every, 1);
+                    if (byday.length) {
+                        const nth = Number(byday[0][1]); let d;
+                        if (nth > 0) d = new Date(edge.getFullYear(), edge.getMonth(), 1 + (days[0] - edge.getDay() + 7) % 7 + (nth - 1) * 7);
+                        else { const e = new Date(edge.getFullYear(), edge.getMonth() + 1, 0); d = new Date(e.getFullYear(), e.getMonth(), e.getDate() - (e.getDay() - days[0] + 7) % 7 + (nth + 1) * 7); }
+                        if (d.getMonth() === edge.getMonth()) push(d);
+                    } else { const d = new Date(edge.getFullYear(), edge.getMonth(), monthDay); if (d.getMonth() === edge.getMonth()) push(d); }
+                } else if (r.FREQ === 'YEARLY') { edge = new Date(s.getFullYear() + i * every, 0, 1); const d = new Date(edge.getFullYear(), s.getMonth(), s.getDate()); if (d.getMonth() === s.getMonth()) push(d); }
+                else return null;
+                if (edge > last) break;
             }
             return out;
+        }
+        // 여러 날 일정(DTEND·DURATION), 반복(RRULE), 빠지는 날(EXDATE), 따로 옮긴 회차(RECURRENCE-ID), 취소된 일정을 처리
+        function parseICS(text) {
+            const lines = String(text || '').replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+            const items = []; let cur = null, depth = 0, skipped = 0;
+            const unescape = v => v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+            for (const line of lines) {
+                if (line === 'BEGIN:VEVENT') { cur = { ex: [] }; depth = 0; continue; }
+                if (line === 'END:VEVENT') { if (cur && cur.start && (cur.title || cur.cancelled)) items.push(cur); cur = null; continue; }
+                if (!cur) continue;
+                if (line.startsWith('BEGIN:')) { depth++; continue; } // 알림(VALARM) 등 안쪽 묶음은 건너뜀
+                if (line.startsWith('END:')) { depth--; continue; }
+                if (depth) continue;
+                const i = line.search(/:(?=(?:[^"]*"[^"]*")*[^"]*$)/); if (i < 0) continue;
+                const name = line.slice(0, i).split(';')[0].toUpperCase(), val = line.slice(i + 1).trim();
+                if (name === 'DTSTART') cur.start = icsDate(val);
+                else if (name === 'DTEND') cur.dtend = icsDate(val);
+                else if (name === 'DURATION') cur.days = val.match(/^P(?:(\d+)W)?(?:(\d+)D)?/);
+                else if (name === 'SUMMARY') cur.title = unescape(val);
+                else if (name === 'RRULE') cur.rule = val;
+                else if (name === 'EXDATE') cur.ex.push(...val.split(',').map(v => (icsDate(v) || {}).ymd));
+                else if (name === 'UID') cur.uid = val;
+                else if (name === 'RECURRENCE-ID') cur.moved = (icsDate(val) || {}).ymd;
+                else if (name === 'STATUS') cur.cancelled = val.toUpperCase() === 'CANCELLED';
+            }
+            const events = [];
+            for (const it of items) {
+                if (it.cancelled || !it.title) continue;
+                let span = 0; // 첫날 뒤로 더 이어지는 날 수
+                if (it.dtend) { span = Math.round((parseYMD(it.dtend.ymd) - parseYMD(it.start.ymd)) / 86400000); if (it.dtend.allDay || it.dtend.midnight) span -= 1; } // 종일 일정의 끝 날짜는 '다음 날'로 적힘
+                else if (it.days) span = (Number(it.days[1]) || 0) * 7 + (Number(it.days[2]) || 0) - 1;
+                let dates = [it.start.ymd];
+                if (it.rule) { const all = expandRRule(it.start.ymd, it.rule); if (all) dates = all; else skipped++; }
+                const moved = it.uid && !it.moved ? items.filter(x => x.uid === it.uid && x.moved).map(x => x.moved) : [];
+                dates.filter(d => !it.ex.includes(d) && !moved.includes(d)).forEach(d => events.push({ date: d, title: it.title.slice(0, PACK_LIMITS.title), src: 'ics', ...(span > 0 ? { end: addDays(d, span) } : {}) }));
+            }
+            return { events, skipped };
         }
         function importSchoolICS(input) {
             const file = input && input.files && input.files[0]; if (!file) return;
@@ -228,14 +311,15 @@
             const reader = new FileReader();
             reader.onload = () => {
                 input.value = '';
-                const found = parseICS(String(reader.result || ''));
+                const { events: found, skipped } = parseICS(String(reader.result || ''));
                 if (!found.length) { showToast('일정을 찾지 못했어요. 달력 앱에서 내보낸 .ics 파일인지 확인해 주세요.', 'error'); return; }
                 const p = getSchoolPack();
-                const before = p.events.length;
                 const merged = sanitizeSchoolPack({ ...p, events: [...p.events, ...found] });
                 if (!merged || !saveSchoolPack(merged)) return;
-                const added = getSchoolPack().events.length - before;
-                showToast(added > 0 ? `학교 일정 ${added}개를 넣었어요. 2주 안 일정은 홈 '이번 주 할 일'에 보여요.` : '새로 넣을 일정이 없어요 (이미 있는 일정).', added > 0 ? 'success' : 'info');
+                const had = new Set(p.events.map(e => `${e.date}|${e.title}`));
+                const added = merged.events.filter(e => !had.has(`${e.date}|${e.title}`)).length;
+                const note = skipped ? ` 반복 규칙이 복잡한 일정 ${skipped}개는 첫 날짜만 넣었어요.` : '';
+                showToast((added > 0 ? `학교 일정 ${added}개를 넣었어요. 2주 안 일정은 홈 '이번 주 할 일'에 보여요.` : '새로 넣을 일정이 없어요 (이미 있는 일정).') + note, added > 0 ? 'success' : 'info');
                 if (router.current === 'mybox') router.render();
             };
             reader.readAsText(file);
@@ -244,7 +328,8 @@
         function schoolPackCardHTML(card) {
             const p = getSchoolPack();
             const today = ymd(new Date());
-            const upcoming = p.events.filter(e => e.date >= today).slice(0, 5);
+            const coming = p.events.filter(e => (e.end || e.date) >= today), upcoming = coming.slice(0, 5), later = coming.slice(5);
+            const row = e => `<li class="flex gap-2"><span class="shrink-0 font-bold tabular-nums text-indigo-700 dark:text-indigo-300">${escapeHTML(eventShort(e))}</span><span class="text-slate-700 dark:text-slate-200">${escapeHTML(e.title)}</span></li>`;
             const btn = 'min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 inline-flex items-center gap-1 cursor-pointer';
             return `
                     <div id="school-pack-card" class="${card}">
@@ -254,7 +339,8 @@
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">학교 업무분장(누가 무엇을 맡는지)과 학사일정을 넣어 두면, 업무 풀이·용어 창의 <b>누구에게 물어볼까요?</b>에 우리 학교 담당자가 함께 보이고, 2주 안 일정은 홈 <b>이번 주 할 일</b>에 들어가요. 한 분이 만들어 링크로 나누면 모두 같은 내용을 씁니다.</p>
                         ${p.contacts.length ? `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">누구에게 묻나 ${p.contacts.length}개</summary><ul class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-700 dark:text-slate-200">${p.contacts.map(ct => `<li>${escapeHTML(ct.duty)} → <b>${escapeHTML(ct.who)}</b></li>`).join('')}</ul></details>` : ''}
-                        ${upcoming.length ? `<ul class="space-y-1 text-xs">${upcoming.map(e => `<li class="flex gap-2"><span class="font-bold tabular-nums text-indigo-700 dark:text-indigo-300">${escapeHTML(e.date.slice(5).replace('-', '/'))}</span><span class="text-slate-700 dark:text-slate-200">${escapeHTML(e.title)}</span></li>`).join('')}</ul>` : ''}
+                        ${upcoming.length ? `<ul class="space-y-1 text-xs">${upcoming.map(row).join('')}</ul>` : ''}
+                        ${later.length ? `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">다음 일정 ${later.length}개 더 보기</summary><ul class="mt-2 space-y-1 text-xs max-h-72 overflow-y-auto" tabindex="0" aria-label="다음 학교 일정">${later.map(row).join('')}</ul></details>` : ''}
                         <div class="flex flex-wrap gap-2">
                             <button type="button" data-act="openSchoolPackEditor" class="${btn} !bg-emerald-700 !text-white hover:!bg-emerald-800"><i class="fa-solid fa-pen" aria-hidden="true"></i>${schoolPackEmpty(p) ? '만들기' : '고치기'}</button>
                             <label class="${btn}"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>학사일정 파일(.ics) 가져오기<input type="file" accept=".ics,text/calendar" class="sr-only" onchange="importSchoolICS(this)"></label>

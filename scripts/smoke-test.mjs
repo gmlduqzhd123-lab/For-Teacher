@@ -124,7 +124,11 @@ const browser = await chromium.launch({
   ...(proxy ? { proxy: { server: proxy, bypass: host }, args: ['--ignore-certificate-errors', `--host-resolver-rules=MAP ${host} 127.0.0.1`] } : {}),
 });
 const failures = [];
-for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 640 }]) {
+// SMOKE_WIDTH=390 처럼 주면 그 크기만 검사 (세 크기를 동시에 돌려 시간을 줄일 때)
+const only = Number(process.env.SMOKE_WIDTH) || 0;
+const viewports = [{ width: 1366, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 640 }].filter(v => !only || v.width === only);
+if (!viewports.length) throw new Error('SMOKE_WIDTH는 1366, 390, 320 중 하나여야 합니다');
+for (const viewport of viewports) {
   const mobile = viewport.width < 768;
   const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
   page.on('pageerror', err => failures.push(`${viewport.width}px ${page.url()}: ${err.message}`));
@@ -140,6 +144,33 @@ for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 
     const overflow = await page.evaluate(() => { const a = document.getElementById('app-view'); return a.scrollWidth - a.clientWidth; });
     if (overflow > 1) failures.push(`${viewport.width}px ${view}: content is ${overflow}px wider than the screen`);
   }
+  // 우리 학교 팩·물어볼 것·오늘 우리 반: 저장 → 홈에 보임 → 담당자 표시까지, 일정이 많아도 마감이 가려지지 않는지
+  const schoolIssues = await page.evaluate(() => {
+    const issues = [], day = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+    const before = ['school_pack', 'ask_notes', 'reply_deadlines'].map(k => [k, Storage.get(k, null)]);
+    saveSchoolPack({ name: '시험초', contacts: [{ duty: '학교 행사', who: '행사부' }, { duty: '현장체험학습', who: '학년부장' }], events: Array.from({ length: 12 }, (_, i) => ({ date: day(i), title: `학교 일정 ${i}` })) });
+    Storage.set('reply_deadlines', [{ title: '회신 마감 시험', date: day(10), done: false }]);
+    Storage.set('ask_notes', [{ id: 'q1', text: '질문 시험', who: '', done: false, at: day(0) }]);
+    router.navigate('home');
+    const agenda = document.getElementById('weekly-agenda').textContent;
+    if (!agenda.includes('회신 마감 시험')) issues.push('school events must not hide reply deadlines on home');
+    if (!agenda.includes('물어볼 것 1개')) issues.push('open questions must show on home');
+    if (!agenda.includes('학교 일정 0') || !/외 9개/.test(agenda)) issues.push('home must show school events and how many are hidden');
+    router.navigate('mybox', 'pack');
+    if (document.getElementById('school-pack-card')?.hidden !== false) issues.push('school pack card must be visible from its shortcut');
+    openSchoolPackPreview(getSchoolPack());
+    if (!document.getElementById('setup-wizard-content').textContent.includes('시험초')) issues.push('shared pack preview must open');
+    closeSetupWizard();
+    router.navigate('mybox', 'ask');
+    if (!document.getElementById('ask-notes-card')?.textContent.includes('질문 시험')) issues.push('question note must be listed');
+    const overlay = document.getElementById('present-overlay'); overlay.requestFullscreen = undefined; // 전체 화면 전환이 뒤 초점 검사에 끼어들지 않게
+    openPresent('today');
+    if (!document.querySelector('#present-overlay #present-memo-input') || document.querySelector('#present-overlay .now-clock')?.textContent === '--:--') issues.push('today board must render with a clock');
+    closePresent(); delete overlay.requestFullscreen;
+    before.forEach(([k, v]) => { if (v === null) localStorage.removeItem('eb_1000_final_' + k); else Storage.set(k, v); });
+    return issues;
+  });
+  failures.push(...schoolIssues.map(issue => `${viewport.width}px: ${issue}`));
   await page.evaluate(() => openDetail(1)); await page.waitForTimeout(150);
   // Both base and supplemental terms must display their own verified sources.
   for (const id of [39, 71, 78, 135, 150, 3003, 3007]) {
@@ -448,4 +479,4 @@ if (failures.length) {
   if (process.env.GITHUB_ACTIONS) failures.slice(0, 20).forEach(f => console.log(`::error title=smoke-test::${f.replace(/\n/g, ' ')}`)); // Actions 화면·API에 오류 내용 표시
   process.exit(1);
 }
-console.log(`Smoke test passed: ${views.length} screens × 3 viewport sizes, review panels, saved checklist, mobile home → search → guide, incident aliases, live checklist completion, search Back restoration, 120% mobile controls, menus in light and dark mode.`);
+console.log(`Smoke test passed: ${views.length} screens × ${viewports.length} viewport size(s), school pack/agenda/question note/today board, review panels, saved checklist, mobile home → search → guide, incident aliases, live checklist completion, search Back restoration, 120% mobile controls, menus in light and dark mode.`);
