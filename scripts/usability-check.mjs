@@ -164,7 +164,9 @@ for (const src of metadata.sources) if (src.schoolYear !== undefined) assert.ok(
   const watch = JSON.parse(fs.readFileSync(new URL('../data/law-watch.json', import.meta.url), 'utf8'));
   const missing = [...collectCites().keys()].filter(k => !watch.articles[k]);
   assert.deepEqual(missing, [], '기록 없는 근거 조문 (node scripts/law-check.mjs --save)');
-  for (const u of upcomingLaws()) { assert.match(u.date, /^\d{4}-\d{2}-\d{2}$/); for (const id of u.items) assert.ok(metadata.items[id], `law-watch upcoming: ${id}`); }
+  const status = JSON.parse(fs.readFileSync(new URL('../data/law-status.json', import.meta.url), 'utf8'));
+  assert.match(status.checkedAt, /^\d{4}-\d{2}-\d{2}$/); assert.equal(status.articles, collectCites().size, '홈에 보이는 근거 조문 수 (node scripts/law-check.mjs --save)');
+  for (const u of upcomingLaws()) { assert.match(u.date, /^\d{4}-\d{2}-\d{2}$/); assert.ok(u.title && u.title.length <= 22 && u.text, `law-status upcoming: ${u.law} title(22자 이하)·text`); for (const id of u.items) assert.ok(metadata.items[id], `law-status upcoming: ${id}`); }
   for (const [id, r] of Object.entries(metadata.items)) {
     const change = lawChangeDate(id, r, upcomingLaws()); if (!change || !r.recheckBy) continue;
     assert.ok((Date.parse(r.recheckBy) - Date.parse(change)) / 86400000 <= 14, `${id}: ${change} 시행인데 다시 확인할 날이 ${r.recheckBy} (node scripts/content-review.mjs plan)`);

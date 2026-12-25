@@ -4,13 +4,14 @@
 //   node scripts/law-check.mjs            (비교만. 바뀐 조문이 있으면 종료 코드 1)
 //   node scripts/law-check.mjs --save     (지금 글을 '확인한 글'로 기록. 바뀐 내용을 앱에 반영한 뒤, 또는 새 근거를 넣은 뒤에 실행)
 //
-// 기록: data/law-watch.json — articles(조문별 글의 지문과 시행일), upcoming(시행이 예정된 조문. 재확인 날짜를 시행일에 맞춤)
+// 기록: data/law-watch.json — articles(조문별 글의 지문과 시행일)
+//       data/law-status.json — checkedAt·articles(홈에 보이는 확인일과 조문 수), upcoming(시행이 예정된 조문. 홈에 보이고, 재확인 날짜를 시행일에 맞춤)
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { collectCites } from './law-cites.mjs';
 
 const AT_ONCE = 6, TIMEOUT = 20000, TRIES = 3;
-const file = new URL('../data/law-watch.json', import.meta.url);
+const file = new URL('../data/law-watch.json', import.meta.url), statusFile = new URL('../data/law-status.json', import.meta.url);
 const strip = t => t.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 
 // 조문 글만 남김: 개정 표시·띄어쓰기는 비교하지 않음
@@ -39,14 +40,15 @@ async function look([law, jo, ui]) {
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   const save = process.argv.includes('--save');
-  const watch = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { articles: {}, upcoming: [] };
+  const watch = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { articles: {} };
+  const status = JSON.parse(fs.readFileSync(statusFile, 'utf8'));
   const cites = collectCites(), queue = [...cites], now = {};
   await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (let q; (q = queue.shift());) now[q[0]] = await look(q[1].cite); }));
   const keys = [...cites.keys()].sort(), list = k => [...cites.get(k).items].join(', ');
   const show = k => `- **${k.replace('|', ' 제').replace(/제(\d+)(의\d+)?$/, '제$1조$2')}** (시행 ${now[k].eff || '?'}) → ${list(k)}\n  ${now[k].url}`;
   const failed = keys.filter(k => now[k].error), fresh = keys.filter(k => !now[k].error && !watch.articles[k]), changed = keys.filter(k => !now[k].error && watch.articles[k] && watch.articles[k].hash !== now[k].hash);
   const today = new Date().toISOString().slice(0, 10), soon = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
-  const coming = (watch.upcoming || []).filter(u => u.date > today && u.date <= soon);
+  const coming = (status.upcoming || []).filter(u => u.date > today && u.date <= soon);
   const report = ['## 근거 법령 점검', `조문·규칙 ${keys.length}곳 · 그대로 ${keys.length - failed.length - fresh.length - changed.length} · 바뀜 ${changed.length} · 기록 없음 ${fresh.length} · 확인 못 함 ${failed.length}`,
     ...(changed.length ? ['', '### 글이 바뀐 조문 — 관련 항목을 다시 대조한 뒤 `node scripts/law-check.mjs --save`', ...changed.map(show)] : []),
     ...(fresh.length ? ['', '### 아직 기록하지 않은 조문', ...fresh.map(show)] : []),
@@ -57,7 +59,9 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   if (save) {
     const articles = {}; for (const k of keys) articles[k] = now[k].error ? watch.articles[k] : { hash: now[k].hash, eff: now[k].eff };
     for (const k of Object.keys(articles)) if (!articles[k]) delete articles[k];
-    fs.writeFileSync(file, `${JSON.stringify({ ...watch, savedAt: today, articles }, null, 1)}\n`); console.log(`기록함: ${Object.keys(articles).length}곳`);
+    fs.writeFileSync(file, `${JSON.stringify({ ...watch, savedAt: today, articles }, null, 1)}\n`);
+    if (!failed.length) fs.writeFileSync(statusFile, `${JSON.stringify({ ...status, checkedAt: today, articles: keys.length }, null, 1)}\n`); // 하나라도 확인하지 못했으면 홈의 확인일은 그대로 둠
+    console.log(`기록함: ${Object.keys(articles).length}곳`);
   } else {
     for (const k of changed) console.log(`::error::바뀐 근거 조문: ${k} → ${list(k)}`);
     process.exitCode = changed.length ? 1 : 0;

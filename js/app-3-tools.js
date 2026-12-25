@@ -621,7 +621,7 @@
             const cv = document.createElement('canvas'), scale = 2; cv.width = width * scale; cv.height = height * scale;
             const ctx = cv.getContext('2d'); ctx.scale(scale, scale);
             const rr = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
-            const font = (px, bold) => `${bold ? 'bold ' : ''}${px}px 'Maru Buri', 'Apple SD Gothic Neo', 'Malgun Gothic', serif`;
+            const font = (px, bold) => `${bold ? 'bold ' : ''}${px}px 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
             ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             const s = getSettings();
@@ -2584,59 +2584,27 @@
             const sNow = getSettings();
             const items = weeklyAgenda().filter(it => !(it.type === 'newbie' && sNow.role === 'newbie' && !sNow.newbieCardOff)); // 신규 교사 카드에 이미 보이면 중복 제외
             const reminder = !!getSettings().weeklyReminder;
-            const tone = it => it.days < 0 ? 'text-rose-600 dark:text-rose-400' : it.days <= 6 ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400';
-            // 날짜가 정해진 일(이번 주·다음 주)과 날짜를 안 정한 이번 달 업무를 나눠 보여 줌
-            // 학교 일정은 따로 묶어 3개까지: 일정이 많아도 마감·업무를 밀어내지 않게. 줄인 것은 '외 N개'로 알려 줌
+            // 날짜가 정해진 일을 먼저, 자리가 남으면 날짜를 안 정한 이번 달 업무까지 세 줄. 학교 일정은 따로 묶어 3개까지: 일정이 많아도 마감·업무를 밀어내지 않게. 줄인 것은 '외 N개'로 알려 줌
             const events = items.filter(it => it.type === 'event'), work = items.filter(it => it.type !== 'event');
             const datedAll = work.filter(it => it.days < 30), undatedAll = work.filter(it => it.days >= 30);
-            const dated = datedAll.slice(0, 8), undated = undatedAll.slice(0, Math.max(2, 6 - dated.length)), eventsShown = events.slice(0, 3);
+            const dated = datedAll.slice(0, 8), undated = undatedAll.slice(0, Math.max(0, 3 - dated.length)), eventsShown = events.slice(0, 3);
             const hiddenWork = work.length - dated.length - undated.length, hiddenEvents = events.length - eventsShown.length;
-            const moreBtn = (n, nav, param, text) => n > 0 ? `<button type="button" data-nav="${nav}"${param ? ` data-nav-param="${param}"` : ''} class="w-full min-h-[40px] px-3 text-left text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline">외 ${n}개 · ${text} →</button>` : '';
-            const groupLabel = text => `<p class="pt-2 pb-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">${text}</p>`;
-            const listHTML = list => list.map(it => it.type === 'newbie' ? `
-                                <button type="button" data-on-click="openNewbieItem(${it.idx})" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200/80 dark:border-blue-800/60 text-left">
-                                    <i class="fa-solid fa-seedling text-blue-700 dark:text-blue-300 w-5 text-center"></i>
-                                    <span class="flex-1 min-w-0 truncate text-sm font-bold text-blue-900 dark:text-blue-100">${escapeHTML(it.title)}</span>
-                                    <span class="shrink-0 text-xs font-bold text-blue-700 dark:text-blue-300">${it.when}</span>
-                                </button>` : it.type === 'evidence' ? `
-                                <button type="button" data-nav="attendance" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200/80 dark:border-rose-800/60 text-left">
-                                    <i class="fa-solid fa-file-circle-check text-rose-700 dark:text-rose-300 w-5 text-center"></i>
-                                    <span class="flex-1 min-w-0 truncate text-sm font-bold text-rose-900 dark:text-rose-100">${escapeHTML(it.title)}</span>
-                                    <span class="shrink-0 text-xs font-bold text-rose-700 dark:text-rose-300">${it.when}</span>
-                                </button>` : it.type === 'reply' ? `
-                                <div class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-amber-200/80 dark:border-amber-800/60">
-                                    <input type="checkbox" id="wr-${it.idx}" data-on-change="toggleReplyDeadline(${it.idx})" class="w-5 h-5 shrink-0 accent-blue-600 cursor-pointer">
-                                    <label for="wr-${it.idx}" class="flex-1 min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer truncate">📌 ${escapeHTML(it.title)}</label>
-                                    <span class="shrink-0 text-xs font-bold ${tone(it)}">${it.when}</span>
-                                </div>` : it.type === 'task' ? `
-                                <div class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
-                                    <input type="checkbox" id="wa-${it.m}-${it.idx}" data-on-change="toggleAgendaTask(${it.m}, ${it.idx})" class="w-5 h-5 shrink-0 accent-blue-600 cursor-pointer">
-                                    <label for="wa-${it.m}-${it.idx}" class="flex-1 min-w-0 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer truncate">${escapeHTML(it.title)}</label>
-                                    <span class="shrink-0 text-xs font-bold ${tone(it)}">${it.when}</span>${taskHelpBtn(it.m, it.idx, it.title)}
-                                </div>` : it.type === 'ask' ? `
-                                <button type="button" data-nav="mybox" data-nav-param="ask" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-blue-200/80 dark:border-blue-800/60 text-left">
-                                    <i class="fa-regular fa-circle-question text-blue-700 dark:text-blue-300 w-5 text-center"></i>
-                                    <span class="flex-1 min-w-0 truncate text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHTML(it.title)}</span>
-                                    <span class="shrink-0 text-xs font-bold text-blue-700 dark:text-blue-300">${it.when}</span>
-                                </button>` : it.type === 'run' ? `
-                                <button type="button" data-public-id="${escapeHTML(it.publicId)}" data-act="openSituationRun" data-arg-key="publicId" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/70 dark:border-emerald-800/50 text-left">
-                                    <i class="fa-solid fa-list-check text-emerald-600 dark:text-emerald-300 w-5 text-center"></i>
-                                    <span class="flex-1 min-w-0 truncate text-sm font-bold text-emerald-900 dark:text-emerald-100">${escapeHTML(it.title)}</span>
-                                    <span class="shrink-0 text-xs font-bold text-emerald-700 dark:text-emerald-300">${it.when}</span>
-                                </button>` : `
-                                <button type="button" data-nav="mybox" data-nav-param="${it.pack ? 'pack' : 'calendar'}" class="w-full flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200/70 dark:border-indigo-800/50 text-left">
-                                    <i class="fa-regular fa-calendar text-indigo-600 dark:text-indigo-300 w-5 text-center"></i>
-                                    <span class="flex-1 text-sm font-bold text-indigo-900 dark:text-indigo-100">${escapeHTML(it.title)}</span>
-                                    <span class="shrink-0 text-xs font-bold text-indigo-700 dark:text-indigo-300">${it.when}</span>
-                                </button>`).join('');
+            const when = it => `<small class="${it.days < 0 && it.days > -900 || it.type === 'evidence' ? 'is-late' : it.days <= 6 ? 'is-soon' : ''}">${it.when}</small>`;
+            const link = (attr, it) => `<button type="button" class="home-row" ${attr}><span>${escapeHTML(it.title)}</span>${when(it)}</button>`;
+            const check = (id, attr, it, title) => `<div class="home-row"><input type="checkbox" id="${id}" ${attr} aria-label="${escapeHTML(it.title)} 끝냄으로 표시">${title}${when(it)}</div>`;
+            const row = it => it.type === 'newbie' ? link(`data-on-click="openNewbieItem(${it.idx})"`, it)
+                : it.type === 'evidence' ? link('data-nav="attendance"', it)
+                : it.type === 'ask' ? link('data-nav="mybox" data-nav-param="ask"', it)
+                : it.type === 'run' ? link(`data-public-id="${escapeHTML(it.publicId)}" data-act="openSituationRun" data-arg-key="publicId"`, it)
+                : it.type === 'event' ? link(`data-nav="mybox" data-nav-param="${it.pack ? 'pack' : 'calendar'}"`, it)
+                : it.type === 'reply' ? check(`wr-${it.idx}`, `data-on-change="toggleReplyDeadline(${it.idx})"`, it, `<label for="wr-${it.idx}">${escapeHTML(it.title)}</label>`)
+                : check(`wa-${it.m}-${it.idx}`, `data-on-change="toggleAgendaTask(${it.m}, ${it.idx})"`, it, `<button type="button" data-on-click="openTaskHelp(${it.m}, ${it.idx})">${escapeHTML(it.title)}</button>`); // 이름을 누르면 풀이
+            const more = (n, attr, text) => n > 0 ? `<button type="button" ${attr}>${text ? `${text} 외 ${n}개` : `외 ${n}개 더`}</button>` : '';
             return `
-                            <div class="space-y-1.5" id="weekly-agenda">
-                                ${items.length ? `${listHTML(dated)}${undated.length ? (dated.length ? groupLabel('날짜를 정하지 않은 이번 달 업무') : '') + listHTML(undated) : ''}${moreBtn(hiddenWork, 'year', '', '교사의 1년에서 모두 보기')}${eventsShown.length ? (work.length ? groupLabel('2주 안 학교 일정') : '') + listHTML(eventsShown) + moreBtn(hiddenEvents, 'mybox', 'pack', '학교 일정 모두 보기') : ''}` : `<p class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 text-sm text-slate-500 dark:text-slate-400">이번 주에 남은 연간 업무가 없어요. 교사의 1년에서 업무별 날짜를 정하면 마감이 다가올 때 여기에 먼저 보여요.</p>`}
-                            </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
-                                <p class="editorial-note !mt-0">업무 날짜는 교사의 1년 › 내 달력에 넣기에서 바꿀 수 있어요.</p>
-                                <button type="button" data-act="toggleWeeklyReminder" aria-pressed="${reminder}" class="min-h-[40px] px-3 rounded-lg text-sm font-bold ${reminder ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}"><i class="fa-regular fa-bell mr-1"></i>${reminder ? '마감 알림 켜짐' : '마감 알림 받기'}</button>
-                            </div>`;
+                                <div class="home-rows" id="weekly-agenda">
+                                    ${items.length ? [...dated, ...undated].map(row).join('') + eventsShown.map(row).join('') : '<p class="home-empty">이번 주에 남은 연간 업무가 없어요. 교사의 1년에서 업무별 날짜를 정하면 마감이 다가올 때 여기에 먼저 보여요.</p>'}
+                                    <div class="home-more">${more(hiddenWork, 'data-nav="year"', '')}${more(hiddenEvents, 'data-nav="mybox" data-nav-param="pack"', '학교 일정')}<button type="button" data-act="toggleWeeklyReminder" aria-pressed="${reminder}">${reminder ? '마감 알림 켜짐' : '마감 알림 받기'}</button></div>
+                                </div>`;
         }
         function toggleAgendaTask(month, idx) {
             const state = getChecklist(month);

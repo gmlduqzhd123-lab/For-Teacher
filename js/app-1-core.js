@@ -238,7 +238,7 @@
             }
         };
 
-        const FOOTER_HTML = `<div class="app-footer w-full text-center mt-12 mb-4"><span class="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-4 py-1.5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"><span class="whitespace-nowrap">© 2026 엽쌤. All rights reserved.</span><span>·</span><a href="https://gmlduqzhd123-lab.github.io/YScode/" class="whitespace-nowrap" style="color:inherit;text-decoration:underline;text-underline-offset:3px">엽쌤의 다른 앱 보기 →</a></span></div>`;
+        const FOOTER_HTML = `<div class="app-footer"><span>© 2026 엽쌤. All rights reserved.</span><a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기</a></div>`;
 
         const STRICT_CATEGORY_MAP = {
             "인사·발령": ["전보", "파견", "복직", "퇴직", "면직", "해임", "파면", "인사내신", "승진", "전출", "전입", "호봉", "경력", "근평", "근무성적", "다면평가", "상훈", "모범공무원"],
@@ -1045,52 +1045,52 @@
 
         const MONTHLY_BRIEFING = {
             1: [
-                { icon: 'fa-coins text-amber-600', title: '1월 정근수당 · 연말정산 확인', sub: '나이스 급여명세서 & 연말정산 간소화 서류 제출', action: "openDetail(30)" },
-                { icon: 'fa-calendar-check text-blue-600', title: '1월 학사 마무리 체크리스트', sub: '겨울방학 중 연수 · 새 학년 교육과정 구상', action: "router.navigate('year')" }
+                { title: '1월 정근수당 · 연말정산 확인', sub: '나이스 급여명세서 & 연말정산 간소화 서류 제출', action: "openDetail(30)" },
+                { title: '1월 학사 마무리 체크리스트', sub: '겨울방학 중 연수 · 새 학년 교육과정 구상', action: "router.navigate('year')" }
             ],
             2: [
-                { icon: 'fa-truck-moving text-indigo-600', title: '전입·복직 · 업무분장 인수인계', sub: '새 학교 부임 인사 · 학년 및 부서 업무 파악', action: "openDetail(1)" },
-                { icon: 'fa-wand-magic-sparkles text-emerald-600', title: '신학기 우리 반 1분 초기 세팅', sub: '학교·학반·명렬표 미리 등록하기', action: "openSetupWizard()" }
+                { title: '전입·복직 · 업무분장 인수인계', sub: '새 학교 부임 인사 · 학년 및 부서 업무 파악', action: "openDetail(1)" },
+                { title: '신학기 우리 반 1분 초기 세팅', sub: '학교·학반·명렬표 미리 등록하기', action: "openSetupWizard()" }
             ],
             3: [
-                { icon: 'fa-list-check text-emerald-600', title: '3월 신학기 첫 주 체크리스트', sub: '응급연락망·알레르기 조사 · 시간표 세팅', action: "router.navigate('tools-board')" },
-                { icon: 'fa-comments text-blue-600', title: '1학기 학부모 상담주간 준비', sub: '상담 신청 안내장 발송 & 시간표 자동 배정', action: "router.navigate('counsel')" }
+                { title: '3월 신학기 첫 주 체크리스트', sub: '응급연락망·알레르기 조사 · 시간표 세팅', action: "router.navigate('tools-board')" },
+                { title: '1학기 학부모 상담주간 준비', sub: '상담 신청 안내장 발송 & 시간표 자동 배정', action: "router.navigate('counsel')" }
             ],
             4: [
-                { icon: 'fa-bus text-emerald-600', title: '봄 현장체험학습 사전답사·품의', sub: '안전계획 내부결재 · 차량 계약 · 동의서', action: "openDetail(120)" },
-                { icon: 'fa-chalkboard-user text-blue-600', title: '학부모 공개수업 안내장 발송', sub: '무단 촬영·녹음 금지 안내 포함 양식', action: "router.navigate('tools-doc', 't18')" }
+                { title: '봄 현장체험학습 사전답사·품의', sub: '안전계획 내부결재 · 차량 계약 · 동의서', action: "openDetail(120)" },
+                { title: '학부모 공개수업 안내장 발송', sub: '무단 촬영·녹음 금지 안내 포함 양식', action: "router.navigate('tools-doc', 't18')" }
             ],
             5: [
-                { icon: 'fa-heart-pulse text-rose-600', title: '학생건강체력평가(PAPS) · 체육행사', sub: '측정 결과 통지표 양식 & 야외 안전점검', action: "router.navigate('tools-doc', 't5')" },
-                { icon: 'fa-plane-departure text-amber-600', title: '교외체험학습 신청·보고서 안내', sub: '사전 승인 원칙 및 연간 인정 일수 안내', action: "openDetail(120)" }
+                { title: '학생건강체력평가(PAPS) · 체육행사', sub: '측정 결과 통지표 양식 & 야외 안전점검', action: "router.navigate('tools-doc', 't5')" },
+                { title: '교외체험학습 신청·보고서 안내', sub: '사전 승인 원칙 및 연간 인정 일수 안내', action: "openDetail(120)" }
             ],
             6: [
-                { icon: 'fa-pen-nib text-purple-600', title: '1학기 교과 세특·행특 사전 작성', sub: '나이스 바이트 계산 & 기재금지어 자동 점검', action: "router.navigate('tools-record')" },
-                { icon: 'fa-file-circle-check text-blue-600', title: '1학기 출결 증빙서류 중간 점검', sub: '결석계·체험학습 보고서 누락 확인', action: "openDetail(80)" }
+                { title: '1학기 교과 세특·행특 사전 작성', sub: '나이스 바이트 계산 & 기재금지어 자동 점검', action: "router.navigate('tools-record')" },
+                { title: '1학기 출결 증빙서류 중간 점검', sub: '결석계·체험학습 보고서 누락 확인', action: "openDetail(80)" }
             ],
             7: [
-                { icon: 'fa-check-double text-emerald-600', title: '1학기말 생기부·출결 마감 보드', sub: '동학년 상호 점검 체크리스트 바로 열기', action: "router.navigate('tools-board')" },
-                { icon: 'fa-graduation-cap text-indigo-600', title: '여름방학 직무연수 · 정근수당 확인', sub: '교육연수원 학점 등재 & 7월 급여 확인', action: "openDetail(30)" }
+                { title: '1학기말 생기부·출결 마감 보드', sub: '동학년 상호 점검 체크리스트 바로 열기', action: "router.navigate('tools-board')" },
+                { title: '여름방학 직무연수 · 정근수당 확인', sub: '교육연수원 학점 등재 & 7월 급여 확인', action: "openDetail(30)" }
             ],
             8: [
-                { icon: 'fa-school text-blue-600', title: '2학기 개학 준비 · 전입생 학적 처리', sub: '교실 시설 점검 · 교과서 배부 · 시간표', action: "router.navigate('timetable')" },
-                { icon: 'fa-chair text-emerald-600', title: '2학기 새 자리 배치표 생성', sub: '앞자리·분리 조건 반영해 1초 배치', action: "router.navigate('tools-class')" }
+                { title: '2학기 개학 준비 · 전입생 학적 처리', sub: '교실 시설 점검 · 교과서 배부 · 시간표', action: "router.navigate('timetable')" },
+                { title: '2학기 새 자리 배치표 생성', sub: '앞자리·분리 조건 반영해 1초 배치', action: "router.navigate('tools-class')" }
             ],
             9: [
-                { icon: 'fa-comments text-emerald-600', title: '2학기 학부모 상담주간 운영', sub: '상담 안내문 양식 & 암호화 상담 기록장', action: "router.navigate('counsel')" },
-                { icon: 'fa-shield-halved text-rose-600', title: '학교폭력 예방 · 학급 분위기 다지기', sub: '사안 처리 절차 및 생활지도 기준 확인', action: "openDetail(4)" }
+                { title: '2학기 학부모 상담주간 운영', sub: '상담 안내문 양식 & 암호화 상담 기록장', action: "router.navigate('counsel')" },
+                { title: '학교폭력 예방 · 학급 분위기 다지기', sub: '사안 처리 절차 및 생활지도 기준 확인', action: "openDetail(4)" }
             ],
             10: [
-                { icon: 'fa-medal text-amber-600', title: '가을 체육대회 · 현장체험학습 운영', sub: '물품 품의서 & 현장 안전사고 예방 점검', action: "openDetail(3)" },
-                { icon: 'fa-calculator text-indigo-600', title: '교무실 미니 계산기 (출석·병가·평일수)', sub: '수업일수 2/3 및 체험학습 일수 즉시 계산', action: "openCalcModal()" }
+                { title: '가을 체육대회 · 현장체험학습 운영', sub: '물품 품의서 & 현장 안전사고 예방 점검', action: "openDetail(3)" },
+                { title: '교무실 미니 계산기 (출석·병가·평일수)', sub: '수업일수 2/3 및 체험학습 일수 즉시 계산', action: "openCalcModal()" }
             ],
             11: [
-                { icon: 'fa-file-invoice-dollar text-blue-600', title: '차년도 예산 요구 · 복지포인트 소진', sub: '산출기초 작성법 & 맞춤형 복지 마감 확인', action: "openDetail(53)" },
-                { icon: 'fa-paper-plane text-purple-600', title: '전보 인사내신 · 다면평가 사전 준비', sub: '시도교육청 전보관리원칙 및 제출 기한 점검', action: "openDetail(20)" }
+                { title: '차년도 예산 요구 · 복지포인트 소진', sub: '산출기초 작성법 & 맞춤형 복지 마감 확인', action: "openDetail(53)" },
+                { title: '전보 인사내신 · 다면평가 사전 준비', sub: '시도교육청 전보관리원칙 및 제출 기한 점검', action: "openDetail(20)" }
             ],
             12: [
-                { icon: 'fa-award text-indigo-600', title: '다면평가 · 근무성적평정(근평) 제출', sub: '자기실적평가서 정량·정성 항목 누락 점검', action: "openDetail(22)" },
-                { icon: 'fa-pen-nib text-emerald-600', title: '학년말 생기부 종합의견 · 통합 백업', sub: '생기부 마감 점검 및 내 교직함 암호화 백업', action: "router.navigate('tools-record')" }
+                { title: '다면평가 · 근무성적평정(근평) 제출', sub: '자기실적평가서 정량·정성 항목 누락 점검', action: "openDetail(22)" },
+                { title: '학년말 생기부 종합의견 · 통합 백업', sub: '생기부 마감 점검 및 내 교직함 암호화 백업', action: "router.navigate('tools-record')" }
             ]
         };
 
@@ -1165,18 +1165,20 @@
 
         let EXTRA_TERMS_UPDATED = '';
         let EXTRA_TERMS_VERSION = null;
+        let LAW_STATUS = { checkedAt: '', articles: 0, upcoming: [] };
         async function loadData() {
-            // 시작 자료 6개를 한꺼번에 요청하고(느린 망에서 순서대로 기다리지 않도록), 처리는 기존 순서대로
+            // 시작 자료 7개를 한꺼번에 요청하고(느린 망에서 순서대로 기다리지 않도록), 처리는 기존 순서대로
             const getJSON = url => fetch(url, { cache: 'no-cache' }).then(r => {
                 if (!r.ok) throw new Error(`HTTP ${r.status}`);
                 return r.json();
             });
             const settle = promise => promise.then(value => ({ value }), error => ({ error }));
-            const [mapR, linkR, extraR, termsR, metaR, tasksR] = await Promise.all([
+            const [mapR, linkR, extraR, termsR, metaR, tasksR, lawR] = await Promise.all([
                 'data/legacy-map.json', 'data/public-links.json', 'data/terms-extra.json',
-                'terms.json', 'data/content-meta.json', 'data/year-tasks-extra.json'
+                'terms.json', 'data/content-meta.json', 'data/year-tasks-extra.json', 'data/law-status.json'
             ].map(url => settle(window.earlyData?.[url] || getJSON(url)))); // 먼저 요청해 둔 것(js/font-load.js)이 있으면 이어받음
             window.earlyData = null;
+            if (Array.isArray(lawR.value?.upcoming)) LAW_STATUS = lawR.value; // 홈의 '곧 바뀌는 법령'. 없으면 그 칸을 숨김
             if (mapR.value) LEGACY_TERM_MAP = mapR.value.termIdMap || {}; // 예전 캐시는 묶지 않은 검색을 그대로 표시
             if (linkR.value) PUBLIC_LINKS = linkR.value; // 없으면 숫자 링크만 사용
             // 덧붙이는 용어(data/terms-extra.json, 번호 3001~): 기준 용어(terms.json)는 즐겨찾기 번호 보존을 위해 고정
