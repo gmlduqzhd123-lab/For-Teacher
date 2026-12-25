@@ -462,6 +462,25 @@
             { words: ['시수', '시수표', '수업일수', '주간학습안내', '주안', '주간학습'], terms: [3039, 67], situations: [], courses: [] },
             { words: ['학생회', '학생자치회', '전교회장', '반장 선거', '학급 임원', '임원 선거', '학급회의'], terms: [3040, 69], situations: [], courses: [] },
             // 있는 내용으로 이어 주는 입말
+            { primary: 'situation', words: ['뼈가 부러졌어요', '부러졌어요', '골절', '피가 나요', '이가 부러졌어요', '쓰러졌어요', '기절했어요', '숨을 못 쉬어요', '목에 걸렸어요', '화상', '데었어요', '발목을 삐었어요', '눈을 다쳤어요', '넘어졌어요'], terms: [1002, 10, 50], situations: [1], courses: [], docs: ['t3'] },
+            { primary: 'situation', words: ['싸움이 났어요', '싸움', '싸웠어요', '애들이 싸워요', '아이들이 싸워요', '몸싸움', '주먹질을 했어요'], terms: [4, 2005, 2004], situations: [3], courses: [5], docs: ['t1'] },
+            { words: ['기간제 구하기', '기간제 채용', '기간제 계약', '강사 구하기', '강사비', '시간강사 계약'], terms: [28, 29], situations: [], courses: [] },
+            { words: ['단체보험', '실비 청구', '실손보험', '복지포인트'], terms: [31], situations: [], courses: [] },
+            { words: ['승진하려면', '승진', '승진 점수', '교감 되려면', '교감 승진', '교장 되려면'], terms: [8, 23, 21, 9], situations: [], courses: [], views: ['career'] },
+            { words: ['동료평가', '동료교원평가'], terms: [22, 3012], situations: [], courses: [] },
+            { words: ['기프티콘', '커피 기프티콘', '커피 받아도 되나요'], terms: [3014], situations: [], courses: [] },
+            { words: ['영화', '영화 틀어도 되나요', '영상 시청', '영화 감상'], terms: [3025], situations: [], courses: [] },
+            { words: ['학급문고', '도서관', '책 빌리기'], terms: [48, 3026], situations: [], courses: [] },
+            { words: ['교무회의', '교직원 회의', '직원회의'], terms: [152, 148], situations: [], courses: [] },
+            { words: ['주말 출근', '주말 근무', '휴일 근무'], terms: [3004, 3033], situations: [], courses: [] },
+            { words: ['휴대폰 수거', '핸드폰 수거', '휴대폰 걷기', '교실 분리', '수업 방해 분리'], terms: [150, 3023, 97], situations: [7], courses: [], docs: ['t20'] },
+            { words: ['업무 떠넘기기', '일을 떠넘겨요', '업무 과다'], terms: [3028, 152, 3029], situations: [], courses: [] },
+            { words: ['부장 하기 싫어요', '부장 거절'], terms: [3005, 152], situations: [], courses: [] },
+            { words: ['돌봄 대기', '돌봄 신청', '돌봄 자리'], terms: [137, 45], situations: [], courses: [] },
+            { words: ['cctv', 'cctv 열람', '씨씨티비'], terms: [59, 58], situations: [14], courses: [] },
+            { words: ['전학 서류', '전학 가요', '전학 왔어요', '전입생', '전학생'], terms: [85, 5, 149], situations: [], courses: [] },
+            { words: ['장기결석', '장기 결석', '며칠째 안 와요'], terms: [79, 83, 3019], situations: [6], courses: [] },
+            { words: ['반배정', '반 배정'], terms: [151, 149], situations: [], courses: [], views: ['year'] },
             { words: ['지각했어요', '늦게 왔어요', '지각생'], terms: [81, 83], situations: [], courses: [] },
             { words: ['조퇴 신청', '외출 신청', '외출'], terms: [3001, 1001, 82], situations: [5], courses: [] },
             { words: ['연금 얼마', '연금 언제', '퇴직금'], terms: [37, 36], situations: [], courses: [] },
@@ -484,7 +503,7 @@
             { words: ['수업 컨설팅', '컨설팅'], terms: [102, 115], situations: [], courses: [] },
             { words: ['학급 규칙', '1인 1역', '1인1역', '청소', '청소 당번', '역할 분담'], terms: [149, 151], situations: [], courses: [], views: ['tools-class'] },
             { primary: 'situation', words: ['가정폭력', '아빠가 때려요', '엄마가 때려요', '집에서 맞아요', '굶어요', '밥을 안 줘요', '옷이 더러워요', '집에 가기 싫대요', '방임'], terms: [3007, 3019], situations: [17], courses: [] },
-            { words: ['등교거부', '학교 안 가고 싶대요', '학교 부적응', '숙려제', '학업중단', '대안학교', '위탁교육'], terms: [3019, 51, 84], situations: [6], courses: [] },
+            { words: ['등교거부', '학교 안 가고 싶대요', '학교에 안 가려고 해요', '안 가려고 해요', '학교 가기 싫대요', '학교 부적응', '숙려제', '학업중단', '대안학교', '위탁교육'], terms: [3019, 51, 84], situations: [6], courses: [] },
             { primary: 'situation', words: ['욕을 해요', '거짓말해요', '숙제를 안 해와요', '숙제', '아이가 소리질러요', '수업 태도'], terms: [150, 149], situations: [7], courses: [], docs: ['t20'] },
             { words: ['애가 울어요', '발표를 안 해요', '말을 안 해요', '친구가 없어요', '스마트폰 중독', '게임 중독'], terms: [51, 3022, 3019], situations: [], courses: [], views: ['counsel'] },
             { words: ['담배', '흡연', '전자담배', '칼을 가져왔어요', '위험한 물건'], terms: [3023, 150], situations: [], courses: [] },
@@ -540,6 +559,13 @@
         function compactSearch(value) { return normalizeSearch(value).replace(/\s/g, ''); }
         function canonicalTermId(id) { const mapped = LEGACY_TERM_MAP[String(id)]; return mapped ? Number(mapped.split(':')[1]) : Number(id); }
         function canonicalTerm(item) { return DB.find(term => term.id === canonicalTermId(item.id)) || item; }
+        // 검색어에 이 말이 들어 있는지. 짧은 말이 다른 낱말 속에 우연히 낀 것은 빼기: 앞에 한 글자만 붙은 경우 (과'학대'회 → 학대, 인'성교육' → 성교육)
+        function holdsWord(query, w) {
+            const q = compactSearch(query), starts = new Set(); let at = 0;
+            for (const token of normalizeSearch(query).split(' ')) { starts.add(at); at += token.length; }
+            for (let i = q.indexOf(w); i >= 0; i = q.indexOf(w, i + 1)) if (w.length > 3 || !starts.has(i - 1)) return true;
+            return false;
+        }
         function searchLinks(query) {
             const q = compactSearch(query);
             if (!q) return undefined;
@@ -547,7 +573,7 @@
             if (exacts.length) return mergeSearchLinks(exacts);
             if (q.length < 2) return undefined;
             // 겹친 글자가 긴 연결부터 (예: '아동학대로 신고당했어요' → '아동학대'보다 '신고당했어요')
-            const overlap = word => { const w = compactSearch(word); return w.length >= 2 && (q.includes(w) || (q.length >= 3 && w.includes(q))) ? Math.min(w.length, q.length) : 0; };
+            const overlap = word => { const w = compactSearch(word); return w.length >= 2 && (holdsWord(query, w) || (q.length >= 3 && w.includes(q))) ? Math.min(w.length, q.length) : 0; };
             const partial = SEARCH_LINKS.map(link => ({ link, n: Math.max(...link.words.map(overlap)) })).filter(x => x.n).sort((a, b) => b.n - a.n).map(x => x.link);
             return partial.length ? mergeSearchLinks(partial) : undefined;
         }
@@ -573,7 +599,7 @@
         function fuzzySearch(query) {
             const q = compactSearch(query); if (q.length < 3) return null;
             const stem = q.replace(POLITE_END, '');
-            const near = word => { const w = compactSearch(word); return w.length < 2 ? 0 : Math.max(similarity(q, w), stem.length >= 3 && stem !== q ? similarity(stem, w.replace(POLITE_END, '')) : 0); };
+            const near = word => { const w = compactSearch(word); return w.length < 2 || (q.includes(w) && !holdsWord(query, w)) ? 0 : Math.max(similarity(q, w), stem.length >= 3 && stem !== q ? similarity(stem, w.replace(POLITE_END, '')) : 0); };
             const links = SEARCH_LINKS.map(link => ({ link, s: Math.max(...link.words.map(near)) })).filter(x => x.s >= 0.68).sort((a, b) => b.s - a.s);
             const terms = DB.filter(d => !d._baseId).map(d => ({ id: d.id, s: Math.max(...[d.keyword, ...(d.aliases || [])].map(near)) })).filter(x => x.s >= 0.68).sort((a, b) => b.s - a.s);
             const best = Math.max(links[0]?.s || 0, terms[0]?.s || 0); if (!best) return null;
@@ -918,9 +944,9 @@
         const SOS_CASES = [
             {
                 id: 'injury',
-                badge: '🚑 응급·안전',
+                badge: '응급·안전',
                 title: '학생 부상 · 응급상황 발생',
-                goldenTime: '즉시 보건실·119 호출 → 관리자 보고 → 보호자 안심 통화',
+                first: '즉시 보건실·119 호출 → 관리자 보고 → 보호자 연락',
                 steps: [
                     '학생을 임의로 이동시키지 말고 보건교사 호출 (의식·호흡 이상·골절 의심 시 즉시 119 신고)',
                     '교감 선생님께 발생 시각·장소·현재 상태 구두 보고 및 주변 학생 안정 조치',
@@ -934,9 +960,9 @@
             },
             {
                 id: 'crisis',
-                badge: '🆘 자해·자살',
+                badge: '자해·자살',
                 title: '죽고 싶다는 말 · 자해 흔적',
-                goldenTime: '혼자 두지 않기 → 위급하면 119·112 → 상담교사·관리자 → 보호자',
+                first: '혼자 두지 않기 → 위급하면 119·112 → 상담교사·관리자 → 보호자',
                 steps: [
                     '위급하면 119나 112에 신고하고, 학생 곁에 반드시 어른이 함께 있기',
                     '상담교사·교감·교장에게 바로 알리고, 자살 생각과 계획이 있는지 차분히 직접 묻기',
@@ -949,9 +975,9 @@
             },
             {
                 id: 'abuse',
-                badge: '🏠 학대 의심',
+                badge: '학대 의심',
                 title: '아동학대가 의심될 때',
-                goldenTime: '확인을 기다리지 말고 바로 신고 → 학교장 보고 → 학생 보호',
+                first: '확인을 기다리지 말고 바로 신고 → 학교장 보고 → 학생 보호',
                 steps: [
                     '의심되면 바로 112나 시·군·구 아동학대 담당에 신고 (교직원은 법정 신고의무자)',
                     '신고한 뒤 학교장에게 보고하고, 경찰과 담당 공무원이 올 때까지 학생을 안전하게 보호',
@@ -965,9 +991,9 @@
             },
             {
                 id: 'sexual',
-                badge: '🛡️ 성폭력',
+                badge: '성폭력',
                 title: '학생이 성폭력 피해를 말할 때',
-                goldenTime: '즉시 수사기관 신고 → 비밀 보호 → 병원·해바라기센터',
+                first: '즉시 수사기관 신고 → 비밀 보호 → 병원·해바라기센터',
                 steps: [
                     '학생을 안심시키고 한 말을 그대로 적은 뒤, 즉시 112(또는 117)에 신고 (원하지 않아도 신고해야 함)',
                     '교장·교감에게 알리고, 꼭 필요한 사람 말고는 알지 못하게 하기',
@@ -981,9 +1007,9 @@
             },
             {
                 id: 'bullying',
-                badge: '🛑 학폭 초기',
+                badge: '학폭 초기',
                 title: '학교폭력 신고 · 학생 간 다툼 인지',
-                goldenTime: '즉시 분리 의사 확인(최대 7일) → 48시간 내 교육지원청 보고',
+                first: '즉시 분리 의사 확인(최대 7일) → 48시간 내 교육지원청 보고',
                 steps: [
                     '가해·피해 관련 학생 분리 및 즉시분리(최대 7일, 주말 포함) 의사 확인 후 학폭책임교사·학교장 보고',
                     '초기 사실관계 확인서(누가·언제·어디서·무엇을) 확보 — 단정적 발언이나 성급한 화해·합의 종용 절대 금지',
@@ -997,9 +1023,9 @@
             },
             {
                 id: 'complaint',
-                badge: '📞 특이민원',
+                badge: '특이민원',
                 title: '학부모 강한 항의 · 폭언 민원',
-                goldenTime: '감정 대립 중단 → 녹음·증거 확보 → 사전예약·민원대응팀 이관',
+                first: '감정 대립 중단 → 녹음·증거 확보 → 사전예약·민원대응팀 이관',
                 steps: [
                     '폭언·고성·반복 항의 시 "원활한 상담을 위해 통화가 녹음될 수 있으며, 지금 상태로는 상담이 어렵습니다" 고지 후 종료',
                     '통화 일시·발언 요지·문자 캡처 등 객관적 기록을 남기고 즉시 교감·교장(학교 민원대응팀)에 공유',
@@ -1012,9 +1038,9 @@
             },
             {
                 id: 'absent',
-                badge: '🔍 미등교 확인',
+                badge: '미등교 확인',
                 title: '연락 없는 미등교 · 소재 미확인',
-                goldenTime: '1교시 시작 직후 보호자 연락 → 학생 직접 통화·안전 확인',
+                first: '1교시 시작 직후 보호자 연락 → 학생 직접 통화·안전 확인',
                 steps: [
                     '등교 시각까지 연락 없이 결석한 경우 1교시 직후 보호자에게 전화·문자로 학생 소재와 건강 상태 확인',
                     '보호자와도 연락이 닿지 않거나 학대·안전 우려가 있으면 즉시 교감·학적담당에게 보고',
@@ -1028,9 +1054,9 @@
             },
             {
                 id: 'sickleave',
-                badge: '🏥 긴급 복무',
+                badge: '긴급 복무',
                 title: '교사 당일 긴급 병가 · 조퇴',
-                goldenTime: '교감·학년부장 유선 보고 우선 → 보결 배정 → 나이스 복무 상신',
+                first: '교감·학년부장 유선 보고 우선 → 보결 배정 → 나이스 복무 상신',
                 steps: [
                     '출근 전 급병 발생 시 나이스보다 먼저 교감 선생님과 동학년 부장님께 전화로 상황을 보고',
                     '오늘 시간표와 자습·보결 학습지 위치를 동학년 선생님께 공유해 수업 공백 최소화',
@@ -1050,7 +1076,7 @@
             ],
             2: [
                 { title: '전입·복직 · 업무분장 인수인계', sub: '새 학교 부임 인사 · 학년 및 부서 업무 파악', action: "openDetail(1)" },
-                { title: '신학기 우리 반 1분 초기 세팅', sub: '학교·학반·명렬표 미리 등록하기', action: "openSetupWizard()" }
+                { title: '신학기 우리 반 정보 넣기', sub: '학교·학반·명렬표 미리 등록하기', action: "openSetupWizard()" }
             ],
             3: [
                 { title: '3월 신학기 첫 주 체크리스트', sub: '응급연락망·알레르기 조사 · 시간표 세팅', action: "router.navigate('tools-board')" },
@@ -1074,7 +1100,7 @@
             ],
             8: [
                 { title: '2학기 개학 준비 · 전입생 학적 처리', sub: '교실 시설 점검 · 교과서 배부 · 시간표', action: "router.navigate('timetable')" },
-                { title: '2학기 새 자리 배치표 생성', sub: '앞자리·분리 조건 반영해 1초 배치', action: "router.navigate('tools-class')" }
+                { title: '2학기 새 자리 배치표 생성', sub: '앞자리·분리 조건 반영해 배치', action: "router.navigate('tools-class')" }
             ],
             9: [
                 { title: '2학기 학부모 상담주간 운영', sub: '상담 안내문 양식 & 암호화 상담 기록장', action: "router.navigate('counsel')" },
