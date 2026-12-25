@@ -110,7 +110,7 @@
             const el = document.getElementById('persist-status'); if (!el) return;
             if (!navigator.storage?.persisted) { el.innerHTML = '이 브라우저는 오래 보관 요청을 지원하지 않아요. 백업을 자주 받아 두세요.'; return; }
             let ok = false; try { ok = await navigator.storage.persisted(); } catch (_) {}
-            el.innerHTML = ok ? '✅ 이 브라우저가 자료를 지우지 않고 보관하도록 허용했어요.' : `⚠️ 저장 공간이 부족하거나 오래 열지 않으면 브라우저가 자료를 정리할 수 있어요. 홈 화면에 앱으로 설치하면 더 안전해요. <button type="button" data-on-click="retryPersist()" class="font-bold underline">오래 보관 요청</button>`;
+            el.innerHTML = ok ? '이 브라우저가 자료를 지우지 않고 보관하도록 허용했어요.' : `저장 공간이 부족하거나 오래 열지 않으면 브라우저가 자료를 정리할 수 있어요. 홈 화면에 앱으로 설치하면 더 안전해요. <button type="button" data-on-click="retryPersist()" class="font-bold underline">오래 보관 요청</button>`;
         }
         function saveBadgeHTML(keys) { return `<span class="save-badge" data-save-badge="${keys.join(',')}" aria-live="polite"></span>`; }
         function refreshSaveBadges() {
@@ -523,34 +523,34 @@
             { words: ['교실이 추워요', '교실 수리', '전등', '컴퓨터 고장', '전자칠판 고장', '인터넷 안 돼요', '비품'], terms: [57, 43, 42], situations: [], courses: [] }
         ];
         const QUICK_CONVERSATIONAL_CHIPS = [
-            { label: '🩹 학생이 다쳤어요', query: '학생이 다쳤어요' },
-            { label: '🛒 물건 살 때(품의)', query: '물건 살 때' },
-            { label: '🤒 아파서 못가요(병가)', query: '아파서 못가요' },
-            { label: '📞 학부모 강한 항의', query: '학부모 항의' },
-            { label: '🚨 아이들이 싸웠어요(학폭)', query: '학폭' },
-            { label: '🏫 애가 안 왔어요(미등교)', query: '애가 안 왔어요' },
-            { label: '🚌 현장체험학습 준비', query: '현장체험학습 준비' },
-            { label: '✍️ 생기부 뭐 써요', query: '생기부 뭐 써요' },
-            { label: '📄 공문 어떻게 써요', query: '공문 어떻게 써요' }
+            { label: '학생이 다쳤어요', query: '학생이 다쳤어요' },
+            { label: '물건 살 때(품의)', query: '물건 살 때' },
+            { label: '아파서 못가요(병가)', query: '아파서 못가요' },
+            { label: '학부모 강한 항의', query: '학부모 항의' },
+            { label: '아이들이 싸웠어요(학폭)', query: '학폭' },
+            { label: '애가 안 왔어요(미등교)', query: '애가 안 왔어요' },
+            { label: '현장체험학습 준비', query: '현장체험학습 준비' },
+            { label: '생기부 뭐 써요', query: '생기부 뭐 써요' },
+            { label: '공문 어떻게 써요', query: '공문 어떻게 써요' }
         ];
         const ROLE_PRESETS = {
             'role:newbie': {
-                label: '🌱 신규·저경력 필수',
+                label: '신규·저경력 필수',
                 ids: [1, 3, 4, 5, 6, 10, 20, 31, 32, 33, 50, 56, 59, 60, 61, 62, 63, 65, 68, 74, 80, 120, 226, 260, 1002],
                 categories: ['교직생활', '복무·휴가']
             },
             'role:homeroom': {
-                label: '🏫 학급담임 핵심',
+                label: '학급담임 핵심',
                 ids: [4, 5, 10, 50, 51, 52, 68, 73, 74, 80, 120, 260],
                 categories: ['학적·출결', '학생생활', '학교폭력', '학부모', '상담', '수업', '평가', '현장체험학습', '기초학력']
             },
             'role:admin': {
-                label: '📂 부장·업무담당',
+                label: '부장·업무담당',
                 ids: [1, 3, 6, 9, 11, 20, 21, 22, 23, 28, 29, 39, 53, 54, 55, 56, 58, 59, 60, 61, 65, 66, 67],
                 categories: ['학교조직·행정', '학교회계·예산', '교육과정', '인사·발령', '승진·전직', '시설·물품', '연구·연수', '연구대회']
             },
             'role:specialist': {
-                label: '🩺 비교과·특수·전담',
+                label: '비교과·특수·전담',
                 ids: [10, 44, 45, 46, 47, 48, 49, 50, 51, 52],
                 categories: ['보건·안전', '급식', '상담', '특수교육', '체육', '늘봄·방과후', 'AI·에듀테크']
             }
@@ -724,7 +724,7 @@
             const ok = saveSetting('pinnedTerms', serialized);
             if (ok) {
                 const item = DB.find(d => d.id === cid);
-                showToast(added ? `📌 '${item?.keyword || '용어'}' 항목을 홈 화면 고정핀에 추가했습니다.` : '고정핀에서 해제했습니다.', added ? 'success' : 'info');
+                showToast(added ? `'${item?.keyword || '용어'}' 항목을 홈 화면 고정핀에 추가했습니다.` : '고정핀에서 해제했습니다.', added ? 'success' : 'info');
                 if (isModalOpen() && currentDetailId === cid) openDetail(cid, false);
                 if (router.current === 'home') renderHome(document.getElementById('app-view'));
             }
@@ -736,19 +736,19 @@
             if (!item) return;
             applyTermEnrichment(item);
             const lines = [
-                `📌 [교직백서 핵심요약] ${item.keyword} (${item.category})`,
-                `💡 쉽게 말하면: ${item.simple}`
+                `[교직백서 핵심요약] ${item.keyword} (${item.category})`,
+                `쉽게 말하면: ${item.simple}`
             ];
-            if (item.metrics && item.metrics.length) lines.push(`📊 핵심 기준: ${item.metrics.join(' · ')}`);
-            if (item.systemPath) lines.push(`🖥️ 시스템 경로: ${item.systemPath}`);
+            if (item.metrics && item.metrics.length) lines.push(`핵심 기준: ${item.metrics.join(' · ')}`);
+            if (item.systemPath) lines.push(`시스템 경로: ${item.systemPath}`);
             if (item.steps && item.steps.length) {
-                lines.push('✅ 처리 순서:');
+                lines.push('처리 순서:');
                 item.steps.forEach((st, idx) => lines.push(`  ${idx + 1}) ${st}`));
             }
-            if (item.docs && item.docs.length) lines.push(`📂 필수 서류: ${item.docs.join(', ')}`);
-            if (item.tip) lines.push(`🍯 실무 팁: ${item.tip}`);
+            if (item.docs && item.docs.length) lines.push(`필수 서류: ${item.docs.join(', ')}`);
+            if (item.tip) lines.push(`실무 팁: ${item.tip}`);
             const note = getTermNote(item.id);
-            if (note) lines.push(`📝 우리 학교 메모: ${note}`);
+            if (note) lines.push(`우리 학교 메모: ${note}`);
             copyText(lines.join('\n'), `'${item.keyword}' 1장 요약 카드를 복사했습니다! 메신저에 바로 붙여넣으세요.`);
         }
 
@@ -784,7 +784,7 @@
                 window.speechSynthesis.speak(utter);
                 const btn = document.getElementById('tts-detail-btn');
                 if (btn) btn.innerHTML = '<i class="fa-solid fa-stop text-rose-500 text-sm"></i><span class="text-xs font-bold ml-1 hidden sm:inline text-rose-500">중지</span>';
-                showToast(`🔊 '${item.keyword}' 설명을 음성으로 읽어 드립니다.`, 'info');
+                showToast(`'${item.keyword}' 설명을 음성으로 읽어 드립니다.`, 'info');
                 return true;
             } catch (_) {
                 showToast('음성 재생 중 오류가 발생했습니다.', 'error');
@@ -805,7 +805,7 @@
                 rec.lang = 'ko-KR';
                 rec.interimResults = false;
                 rec.maxAlternatives = 1;
-                showToast('🎙️ 말씀해 주세요 (예: "학생이 다쳤어요", "물건 살 때")...', 'info');
+                showToast('말씀해 주세요 (예: "학생이 다쳤어요", "물건 살 때")...', 'info');
                 rec.onresult = (event) => {
                     const transcript = event.results?.[0]?.[0]?.transcript?.trim() || '';
                     if (!transcript) return;
@@ -819,7 +819,7 @@
                             handleSearch();
                         }
                     }
-                    showToast(`🎙️ "${transcript}" 검색 결과입니다.`);
+                    showToast(`"${transcript}" 검색 결과입니다.`);
                 };
                 rec.onerror = () => showToast('음성을 인식하지 못했습니다. 다시 시도하거나 텍스트로 입력해 주세요.', 'info');
                 rec.start();
@@ -933,7 +933,7 @@
             if (!res) return '';
             return `<div class="p-3.5 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
-                    <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-extrabold shrink-0">🧮 즉시 계산</span>
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-extrabold shrink-0">즉시 계산</span>
                     <span class="font-extrabold text-slate-900 dark:text-white">${escapeHTML(res.title)}</span>
                     <span class="${res.warn ? 'text-rose-600 dark:text-rose-400 font-extrabold' : 'text-indigo-700 dark:text-indigo-300 font-semibold'}">· ${escapeHTML(res.sub)}</span>
                 </div>
@@ -1268,10 +1268,10 @@
         };
         function officeGuideHTML(query, withHome = true) {
             const office = currentOffice();
-            if (!office) return `<p class="text-[11px] text-slate-500 dark:text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>교육청마다 세부 기준이 달라요. <button type="button" data-on-click="closeModalIfOpen(); router.navigate('mybox')" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">나의 교직함에서 소속 교육청</button>을 고르면 우리 교육청 자료를 바로 찾아 드려요.</p>`;
+            if (!office) return `<p class="office-guide">교육청마다 세부 기준이 달라요. <button type="button" data-on-click="closeModalIfOpen(); router.navigate('mybox')">나의 교직함에서 소속 교육청</button>을 고르면 우리 교육청 자료를 바로 찾아 드려요.</p>`;
             const host = new URL(office.url).hostname.replace(/^www\./, '');
             const search = `https://www.google.com/search?q=${encodeURIComponent(`site:${host} ${query}`)}`;
-            return `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="font-bold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-location-dot mr-1 text-blue-600 dark:text-blue-400"></i>${escapeHTML(office.name)}</span><a href="${escapeHTML(search)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold hover:underline">'${escapeHTML(query)}' 찾기 ↗</a>${withHome ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold hover:underline">홈페이지 ↗</a>` : ''}</div>`;
+            return `<p class="office-guide">${escapeHTML(office.name)} <a href="${escapeHTML(search)}" target="_blank" rel="noopener noreferrer">'${escapeHTML(query)}' 찾기 ↗</a>${withHome ? ` <a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer">홈페이지 ↗</a>` : ''}</p>`;
         }
         function encodeSharePayload(obj) {
             try { return btoa( Array.from(new TextEncoder().encode(JSON.stringify(obj)), b => String.fromCharCode(b)).join('') ); }
@@ -1295,11 +1295,11 @@
         }
 
         const REVIEW_STATUS = {
-            reviewed: { icon: '✅', label: '공식 근거와 대조 완료', tone: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800/60' },
-            stale: { icon: '🔁', label: '공식 근거와 대조 완료 · 다시 확인할 때가 됨', tone: 'text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700/60' },
-            'old-guide': { icon: '📅', label: '지난 학년도 지침 기준 · 새 지침 확인 필요', tone: 'text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700/60' },
-            'needs-update': { icon: '⚠️', label: '지침 변경 확인 중', tone: 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800/60' },
-            'needs-review': { icon: '📝', label: '검수 전 · 실무 경험 기반 정리', tone: 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/50' }
+            reviewed: { label: '공식 근거와 대조 완료', tone: 'is-ok' },
+            stale: { label: '공식 근거와 대조 완료 · 다시 확인할 때가 됨', tone: 'is-warn' },
+            'old-guide': { label: '지난 학년도 지침 기준 · 새 지침 확인 필요', tone: 'is-warn' },
+            'needs-update': { label: '지침 변경 확인 중', tone: 'is-late' },
+            'needs-review': { label: '검수 전 · 실무 경험 기반 정리', tone: 'is-warn' }
         };
         // 검수 기록: data/content-meta.json (콘텐츠 버전이 맞을 때만 사용). 'reviewed'는 근거와 확인일이 모두 있어야 인정
         const REVIEW_STALE_DAYS = 183;
@@ -1327,13 +1327,13 @@
         }
         function reviewNoticeHTML(publicId) {
             const { notice } = reviewInfo(publicId); if (!notice) return '';
-            return `<div role="note" class="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 text-xs sm:text-sm leading-relaxed text-blue-900 dark:text-blue-100"><b><i class="fa-regular fa-calendar mr-1.5" aria-hidden="true"></i>곧 바뀌어요</b> · ${escapeHTML(notice)}</div>`;
+            return `<p role="note" class="notice-soon"><b>곧 바뀌어요</b> ${escapeHTML(notice)}</p>`;
         }
         function reviewLabel(publicId) {
             const info = reviewInfo(publicId); const st = REVIEW_STATUS[info.status];
             const office = currentOffice();
             const when = info.checkedAt ? `최종 확인 ${info.checkedAt}` : (info.dataDate ? `내용 기준일 ${info.dataDate}` : '확인일 없음');
-            return `${st.icon} ${reviewStatusText(info)} · ${when} · ${office ? `${office.name} 지침 대조 권장` : '시도교육청별 지침 확인 권장'}`;
+            return `${reviewStatusText(info)} · ${when} · ${office ? `${office.name} 지침 대조 권장` : '시도교육청별 지침 확인 권장'}`;
         }
         function reviewDetailsHTML(publicId, title = reviewLabel(publicId)) {
             return `<details class="mb-3 text-xs">
@@ -1346,9 +1346,9 @@
             const id = `term:${item.id}`; const info = reviewInfo(id);
             if (info.status === 'needs-review') return reviewPanelHTML(id);
             const st = REVIEW_STATUS[info.status];
-            return `<details class="term-review group rounded-2xl">
-                        <summary class="min-h-[44px] flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-2 rounded-2xl border ${st.tone} text-xs font-bold cursor-pointer list-none"><span>${st.icon} ${reviewStatusText(info)}</span>${info.checkedAt ? `<span class="font-normal whitespace-nowrap">· 최종 확인 ${escapeHTML(info.checkedAt)}</span>` : ''}<span class="ml-auto font-normal whitespace-nowrap">근거 보기 ▾</span></summary>
-                        <div class="mt-2">${reviewPanelHTML(id)}</div>
+            return `<details class="term-review">
+                        <summary class="${st.tone}"><span>${reviewStatusText(info)}</span>${info.checkedAt ? `<small>${escapeHTML(info.checkedAt)} 확인</small>` : ''}<em>근거 보기</em></summary>
+                        <div>${reviewPanelHTML(id)}</div>
                     </details>`;
         }
         function reviewPanelHTML(publicId) {
@@ -1356,17 +1356,17 @@
             const office = currentOffice();
             // 검수 전 항목은 한 줄 안내만 (모든 용어에 큰 경고 상자가 뜨지 않게)
             if (info.status === 'needs-review') return `
-                    <p role="note" aria-label="내용 확인 정보" class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400"><span class="font-bold text-amber-700 dark:text-amber-300">${st.icon} ${st.label}</span>${info.dataDate ? ` · 내용 기준일 ${escapeHTML(info.dataDate)}` : ''} · 실제 처리 전 아래 근거 법령과 ${office ? `${escapeHTML(office.name)} 지침` : '소속 교육청 지침'}을 확인하세요.</p>`;
+                    <p role="note" aria-label="내용 확인 정보" class="text-xs leading-relaxed text-slate-500 dark:text-slate-400"><span class="font-bold text-amber-700 dark:text-amber-300">${st.label}</span>${info.dataDate ? ` · 내용 기준일 ${escapeHTML(info.dataDate)}` : ''} · 실제 처리 전 아래 근거 법령과 ${office ? `${escapeHTML(office.name)} 지침` : '소속 교육청 지침'}을 확인하세요.</p>`;
             return `
-                    <section aria-label="내용 확인 정보" class="p-3.5 rounded-2xl border ${st.tone} text-xs space-y-2">
+                    <section aria-label="내용 확인 정보" class="review-panel ${st.tone}">
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span class="font-extrabold">${st.icon} ${reviewStatusText(info)}</span>
+                            <span class="font-extrabold">${reviewStatusText(info)}</span>
                             <span class="whitespace-nowrap">최종 확인일 <b>${escapeHTML(info.checkedAt || '아직 없음')}</b></span>
                             ${info.dataDate ? `<span class="whitespace-nowrap">내용 기준일 <b>${escapeHTML(info.dataDate)}</b></span>` : ''}
                             ${info.scope ? `<span class="break-keep">적용 범위 <b>${escapeHTML(info.scope)}</b></span>` : ''}
                         </div>
-                        ${info.sources.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="font-bold">대조한 근거</span>${info.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-800 border border-current/20 font-semibold hover:underline">${escapeHTML(src.title)} ↗</a>`).join('')}</div>` : ''}
-                        <p class="leading-relaxed opacity-90">${info.oldYear ? `${info.oldYear}학년도 지침으로 정리한 내용이에요. 새 지침에서 날짜·금액·서식이 바뀌었을 수 있으니 소속 교육청 공지를 먼저 확인하세요.` : REVIEW_DONE.includes(info.status) ? '위 근거와 대조한 날짜 기준입니다. 이후 개정 여부는 근거 링크에서 확인하세요.' : '아직 공식 근거와 한 줄씩 대조하지 않은 내용입니다. 실제 처리 전 아래 근거 법령과 소속 교육청 지침을 확인하세요.'} ${office ? `${escapeHTML(office.name)} 기준 확인 권장.` : '시도교육청별로 다를 수 있습니다.'}</p>
+                        ${info.sources.length ? `<div class="review-sources"><b>대조한 근거</b>${info.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" >${escapeHTML(src.title)} ↗</a>`).join('')}</div>` : ''}
+                        <p>${info.oldYear ? `${info.oldYear}학년도 지침으로 정리한 내용이에요. 새 지침에서 날짜·금액·서식이 바뀌었을 수 있으니 소속 교육청 공지를 먼저 확인하세요.` : REVIEW_DONE.includes(info.status) ? '위 근거와 대조한 날짜 기준입니다. 이후 개정 여부는 근거 링크에서 확인하세요.' : '아직 공식 근거와 한 줄씩 대조하지 않은 내용입니다. 실제 처리 전 아래 근거 법령과 소속 교육청 지침을 확인하세요.'} ${office ? `${escapeHTML(office.name)} 기준 확인 권장.` : '시도교육청별로 다를 수 있습니다.'}</p>
                     </section>`;
         }
         // 검수 우선 목록(data/content-meta.json reviewPriority): 많이 찾고 틀리면 곤란한 용어부터 공식 근거와 대조
@@ -1387,7 +1387,7 @@
                         <details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
                             <summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">검수 우선 ${q.length}개 (${done}개 완료) · 대조표 받기</summary>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어를 열어 확인일, 적용 범위와 대조한 근거를 볼 수 있어요. 수정이 필요한 내용은 &lsquo;틀린 내용 신고&rsquo;로 알려 주세요.</p>
-                            <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><span aria-hidden="true">${REVIEW_STATUS[x.info.status].icon}</span><button type="button" data-id="${x.item.id}" data-on-click="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
+                            <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><button type="button" data-id="${x.item.id}" data-on-click="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
                             <div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="exportReviewSheet" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-file-csv"></i> 대조표 엑셀(CSV)</button><button type="button" data-act="printReviewSheet" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 대조표 인쇄</button></div>
                         </details>`;
         }

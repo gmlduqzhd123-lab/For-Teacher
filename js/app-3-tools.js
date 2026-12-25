@@ -42,7 +42,6 @@
         function saveTermNoteFromForm(id) { saveTermNote(id, document.getElementById('term-custom-note')?.value); }
         function termKeyword(id) { return DB.find(d => d.id === id)?.keyword || ''; }
         function reportTermError(id) { openFeedback('error', termKeyword(id), `term:${id}`); }
-        function searchTermKeyword(id) { router.navigate('search', termKeyword(id)); }
         function closeSituationRun() { closeSetupWizard(); if (router.current === 'situations') updateSituationsGrid(document.getElementById('situation-search-input')?.value.trim() || ''); }
         function clearAppointDate() { document.getElementById('newbie-date').value = ''; setAppointDate(); }
         function copyStartCourseLink(id) { copyText(`${location.origin}${location.pathname}#view=start&param=${id}`, '코스 주소를 복사했습니다. 동료에게 보내 보세요.'); }
@@ -118,7 +117,7 @@
                                 <p id="tpl-editor-title" class="text-xs font-bold text-slate-700 dark:text-slate-200">새 양식 만들기</p>
                                 <input id="tpl-title" type="text" maxlength="40" placeholder="양식 이름 (예: 우유 급식 신청 안내)" class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 outline-none">
                                 <textarea id="tpl-content" rows="8" placeholder="내용을 입력하세요. 바꿔 넣을 부분은 [학생이름] 처럼 대괄호로 감싸세요." class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 outline-none resize-y"></textarea>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">자동 입력되는 빈칸: <b>[오늘]</b> [학교명] [담임] [학년반] — 학교명·담임·학년반은 '학급 세팅'에서 설정해요.</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">자동 입력되는 빈칸: <b>[오늘]</b> [학교명] [담임] [학년반] — 학교명·담임·학년반은 '학급 세팅'에서 설정해요.</p>
                                 <div class="flex gap-2"><button data-act="saveTpl" class="min-h-[40px] flex-1 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg">저장</button><button data-act="closeTplEditor" class="min-h-[40px] px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg">취소</button></div>
                             </div>
                             <div id="doc-inputs-container" class="space-y-3"></div>
@@ -127,9 +126,9 @@
                             <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="text-sm font-bold text-slate-900 dark:text-white">완성된 텍스트</span>
-                                    <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-700 p-0.5 text-[11px] font-bold">
+                                    <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-700 p-0.5 text-xs font-bold">
                                         <button type="button" id="doc-style-full" data-act="setDocOutputStyle" data-arg="full" class="min-h-[40px] px-2.5 py-1 rounded-md ${docOutputStyle === 'full' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'}">문서 원문</button>
-                                        <button type="button" id="doc-style-short" data-act="setDocOutputStyle" data-arg="short" class="min-h-[40px] px-2.5 py-1 rounded-md ${docOutputStyle === 'short' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'}">📱 하이톡·문자 요약</button>
+                                        <button type="button" id="doc-style-short" data-act="setDocOutputStyle" data-arg="short" class="min-h-[40px] px-2.5 py-1 rounded-md ${docOutputStyle === 'short' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'}">하이톡·문자 요약</button>
                                     </div>
                                 </div>
                                 <div class="flex gap-2">
@@ -142,7 +141,7 @@
                             <p id="doc-counter" class="mt-2 text-xs text-slate-500 dark:text-slate-400 text-right">0자</p>
                             <p id="doc-sms-info" class="hidden mt-1 text-xs text-slate-600 dark:text-slate-300 text-right"></p>
                             <div class="mt-3 flex flex-wrap items-center justify-end gap-2 text-xs">
-                                <label for="doc-reply-date" class="font-bold text-slate-600 dark:text-slate-300">📌 회신·제출 마감</label>
+                                <label for="doc-reply-date" class="font-bold text-slate-600 dark:text-slate-300">회신·제출 마감</label>
                                 <input id="doc-reply-date" type="date" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
                                 <button type="button" data-act="addReplyDeadline" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold">이번 주 할 일에 넣기</button>
                             </div>
@@ -218,7 +217,7 @@
             } else {
                 container.innerHTML = Array.from(vars).map(v => {
                     const auto = AUTO_VARS[v.replace(/\s/g, '')]; const val = auto ? (auto() || '') : '';
-                    return `<div><label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">${escapeHTML(v)}${auto ? ' <span class="text-[10px] text-blue-500">자동</span>' : ''}</label><input type="text" data-var="${escapeHTML(v)}" value="${escapeHTML(val)}" data-on-input="updateDocOutput()" class="doc-var-input w-full p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm outline-none" placeholder="${escapeHTML(v)} 입력"></div>`;
+                    return `<div><label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">${escapeHTML(v)}${auto ? ' <span class="text-xs text-blue-500">자동</span>' : ''}</label><input type="text" data-var="${escapeHTML(v)}" value="${escapeHTML(val)}" data-on-input="updateDocOutput()" class="doc-var-input w-full p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm outline-none" placeholder="${escapeHTML(v)} 입력"></div>`;
                 }).join('');
                 updateDocOutput();
             }
@@ -303,7 +302,7 @@
             if (sms) {
                 const bytes = smsBytes(t);
                 sms.classList.toggle('hidden', docOutputStyle !== 'short' || !t.trim());
-                sms.innerHTML = `📱 문자 기준 ${bytes.toLocaleString()}바이트 · ${smsLengthLabel(bytes)}${bytes > 90 ? ' <button type="button" data-act="makeDocSmsShort" class="min-h-[40px] ml-1 font-bold text-blue-700 dark:text-blue-300 hover:underline">단문으로 줄이기</button>' : ''}`;
+                sms.innerHTML = `문자 기준 ${bytes.toLocaleString()}바이트 · ${smsLengthLabel(bytes)}${bytes > 90 ? ' <button type="button" data-act="makeDocSmsShort" class="min-h-[40px] ml-1 font-bold text-blue-700 dark:text-blue-300 hover:underline">단문으로 줄이기</button>' : ''}`;
             }
             out.innerHTML = `${t.length.toLocaleString()}자 (공백 제외 ${noSpace.toLocaleString()}자) · 나이스 기준 ${neisBytes(t).toLocaleString()}바이트${left ? ` · <span class="text-rose-500 font-bold whitespace-nowrap inline-block">채우지 않은 빈칸 ${left}개</span>` : ''}`;
         }
@@ -377,7 +376,7 @@
                                     <button type="button" data-act="resetTimer" class="min-h-[44px] px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-bold"><i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>리셋</button>
                                 </div>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-4">끝나면 알림음이 울려요 (기기 소리를 켜 두세요)</p>
+                            <p class="text-xs text-slate-400 mt-4">끝나면 알림음이 울려요 (기기 소리를 켜 두세요)</p>
                         </div>
                         <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col">
                             <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
@@ -424,7 +423,7 @@
                                     </div>
                                     <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">떨어뜨려 앉힐 학생 <span class="font-normal whitespace-nowrap">(한 줄에 한 묶음, '-'로 연결)</span>
                                         <textarea rows="5" data-on-change="setSeatOpt('separate', this.value)" placeholder="김학생-이학생&#10;박학생-최학생-정학생" class="${field} mt-1 resize-none">${escapeHTML(o.separate)}</textarea>
-                                        <span class="block mt-1 font-normal text-[11px] text-slate-400">앞뒤·옆·대각선으로 붙지 않게 배치해요.</span>
+                                        <span class="block mt-1 font-normal text-xs text-slate-400">앞뒤·옆·대각선으로 붙지 않게 배치해요.</span>
                                     </label>
                                 </div>
                             </details>
@@ -435,7 +434,7 @@
                         </div>
                         <!-- 재미용 기능: 업무 도구 사이에서 눈에 덜 띄도록 접어 둠 -->
                         <details class="self-start bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 text-sm">
-                            <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-slate-500 dark:text-slate-400">🤫 쉬어 가기 · 엽쌤의 조퇴 사유 뽑기</summary>
+                            <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-slate-500 dark:text-slate-400">쉬어 가기 · 엽쌤의 조퇴 사유 뽑기</summary>
                             <div class="px-4 pb-4 text-center">
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">"금요일 오후, 완벽한 변명거리" (농담용)</p>
                                 <div id="leave-reason-display" class="w-full bg-slate-50 dark:bg-slate-900 p-3 rounded-xl mb-3 font-bold text-base h-14 flex items-center justify-center overflow-hidden text-slate-700 dark:text-slate-200"><span>?</span></div>
@@ -610,7 +609,7 @@
                 const isSel = selectedSeatIdx === flatIdx;
                 const selCls = isSel ? (big ? 'ring-4 ring-amber-300 bg-amber-500/30 border-amber-300 scale-105' : 'ring-2 ring-amber-400 bg-amber-50 dark:bg-amber-900/40 border-amber-400 scale-105') : '';
                 return `<button type="button" data-on-click="swapSeatSelect(${flatIdx})" title="클릭하여 다른 자리와 1:1 맞바꾸기" aria-pressed="${isSel}" class="min-h-[40px] ${baseBoxCls} ${selCls} cursor-pointer select-none transition rounded-xl flex items-center justify-center font-bold text-center break-all p-1 ${res.pairMode && ci % 2 === 1 && ci < res.cols - 1 ? (big ? 'mr-3 sm:mr-8' : 'mr-4') : ''}" style="${boxStyle}">${escapeHTML(n)}</button>`;
-            }).join('')}</div>`).join('')}<p class="text-[11px] ${big ? 'text-slate-400' : 'text-slate-400 dark:text-slate-500'} mt-1">💡 두 자리를 차례로 클릭하면 1:1로 자리를 맞바꿀 수 있어요.</p></div>`;
+            }).join('')}</div>`).join('')}<p class="text-xs ${big ? 'text-slate-400' : 'text-slate-400 dark:text-slate-500'} mt-1">두 자리를 차례로 클릭하면 1:1로 자리를 맞바꿀 수 있어요.</p></div>`;
         }
 
         function exportSeatsImage() {
@@ -651,7 +650,7 @@
             const display = document.getElementById('leave-reason-display'); let count = 0; display.innerHTML = `<span class="slot-machine-spin">돌아가는 중...</span>`;
             randomLeaveInterval = setInterval(() => {
                 display.innerHTML = `<span class="slot-machine-spin">${reasons[Math.floor(Math.random() * reasons.length)]}</span>`;
-                if(count++ > 15) { clearInterval(randomLeaveInterval); randomLeaveInterval = null; display.innerHTML = `<span class="text-indigo-600 dark:text-indigo-300 font-extrabold text-lg animate-fade-in">${reasons[Math.floor(Math.random() * reasons.length)]}</span>`; showToast('사유가 결정되었습니다! 결재를 올려볼까요? 😉'); }
+                if(count++ > 15) { clearInterval(randomLeaveInterval); randomLeaveInterval = null; display.innerHTML = `<span class="text-indigo-600 dark:text-indigo-300 font-extrabold text-lg animate-fade-in">${reasons[Math.floor(Math.random() * reasons.length)]}</span>`; showToast('사유가 결정되었습니다! 결재를 올려볼까요? '); }
             }, 50);
         }
 
@@ -807,7 +806,7 @@
                         <div><span class="text-xs font-bold px-2.5 py-1 rounded-full bg-violet-50 dark:bg-violet-900/40 text-violet-800 dark:text-violet-200">공유받은 묶음</span><h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white mt-1.5">${escapeHTML(bundle.name)}</h3><p class="text-xs text-slate-600 dark:text-slate-300 mt-1">가져올 것만 골라 주세요. 미리 보기만 하고 닫아도 아무것도 바뀌지 않아요.</p></div>
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    ${bundle.board ? `<label class="block p-3 rounded-xl border border-slate-200 dark:border-slate-700"><span class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><input id="bp-board" type="checkbox" checked class="w-4 h-4"> 태스크 보드 · ${escapeHTML(bundle.board.title)} (${bundle.board.items.length}개)</span><ul class="mt-1.5 pl-6 list-disc text-xs text-slate-600 dark:text-slate-300 max-h-28 overflow-y-auto">${bundle.board.items.map(it => `<li>${escapeHTML(it.title)}</li>`).join('')}</ul><span class="block mt-1 text-[11px] text-rose-700 dark:text-rose-300">가져오면 지금 내 보드를 바꿔요.</span></label>` : ''}
+                    ${bundle.board ? `<label class="block p-3 rounded-xl border border-slate-200 dark:border-slate-700"><span class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><input id="bp-board" type="checkbox" checked class="w-4 h-4"> 태스크 보드 · ${escapeHTML(bundle.board.title)} (${bundle.board.items.length}개)</span><ul class="mt-1.5 pl-6 list-disc text-xs text-slate-600 dark:text-slate-300 max-h-28 overflow-y-auto">${bundle.board.items.map(it => `<li>${escapeHTML(it.title)}</li>`).join('')}</ul><span class="block mt-1 text-xs text-rose-700 dark:text-rose-300">가져오면 지금 내 보드를 바꿔요.</span></label>` : ''}
                     ${bundle.tpls.length || bundle.builtin.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1"><p class="text-sm font-bold text-slate-900 dark:text-white">양식</p>${bundle.tpls.map((t, i) => `<label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input type="checkbox" class="bp-tpl w-4 h-4" value="${i}" checked> [내 양식으로 추가] ${escapeHTML(t.title)}</label>`).join('')}${bundle.builtin.map(id => `<p class="text-xs text-slate-700 dark:text-slate-200">· [기본 양식] ${escapeHTML(DOC_TEMPLATES.find(t => t.id === id)?.title || id)} — <button type="button" data-id="${escapeHTML(id)}" data-on-click="closeSetupWizard(); router.navigate('tools-doc', this.dataset.id)" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">열기</button></p>`).join('')}</div>` : ''}
                     ${bundle.dates.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1"><p class="text-sm font-bold text-slate-900 dark:text-white">일정 → 이번 주 할 일</p>${bundle.dates.map((d, i) => `<label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input type="checkbox" class="bp-date w-4 h-4" value="${i}" checked> ${escapeHTML(d.title)} · ${fmt(d.date)}</label>`).join('')}</div>` : ''}
                     <div class="flex justify-end gap-2"><button type="button" data-act="closeSetupWizard" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold">닫기</button><button type="button" id="bp-import" class="px-4 py-2 rounded-xl bg-violet-700 text-white text-sm font-bold">고른 것 가져오기</button></div>
@@ -910,7 +909,7 @@
                                     <div class="flex justify-between items-start mb-2"><h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-cube text-blue-500"></i> ${tool.name}</h3><a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center text-xs bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 px-2 py-1 rounded font-bold">바로가기</a></div>
                                     <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-4">${tool.desc}</p>
                                     <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700 relative group">
-                                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase block mb-1">추천 프롬프트 예시</span>
+                                        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block mb-1">추천 프롬프트 예시</span>
                                         <p class="text-sm italic pr-8 text-slate-700 dark:text-slate-300">"${tool.prompt}"</p>
                                         <button data-on-click="copyEdutechPrompt(${i})" class="min-h-[40px] min-w-[40px] absolute top-2 right-2 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-slate-500 hover:text-blue-500 shadow-sm transition" aria-label="프롬프트 복사"><i class="fa-solid fa-copy"></i></button>
                                     </div>
@@ -1020,7 +1019,7 @@
             }, { passive: true });
         }
 
-        // 검색어가 있으면 분류 버튼 숫자를 '이 검색어의 결과 수'로 (0개 분류는 흐리게), 없으면 전체 용어 수만
+        // 검색어가 있으면 분류 버튼 숫자를 '이 검색어의 결과 수'로 (0개 분류는 숨김), 없으면 전체 용어 수만
         function updateFilterCounts(query, allResults = null) {
             const buttons = document.querySelectorAll('#search-filters button[data-label]'); if (!buttons.length) return;
             const total = new Set(DB.map(item => canonicalTermId(item.id))).size;
@@ -1030,7 +1029,7 @@
                 if (!all) { button.textContent = cat === '전체' ? `${label} (${total})` : label; button.classList.remove('is-empty'); return; }
                 const n = cat === '전체' ? all.length : all.filter(item => matchesCategoryOrRole(item, cat)).length;
                 button.textContent = `${label} ${n}`;
-                button.classList.toggle('is-empty', n === 0 && cat !== currentCategoryFilter);
+                button.classList.toggle('is-empty', n === 0 && cat !== currentCategoryFilter); // 결과가 없는 분류는 숨김 (CSS)
             });
             // 결과가 있는 분류를 앞으로, 0개 분류는 뒤로 (검색어가 없으면 원래 순서)
             const bar = document.getElementById('search-filters');
@@ -1320,7 +1319,7 @@
                         <div class="flex items-center justify-between gap-1.5 mb-2">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-xs font-semibold px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300">${escapeHTML(item.category)}</span>
-                                ${hasNote ? '<span class="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-md"><i class="fa-regular fa-note-sticky mr-1" aria-hidden="true"></i>내 메모</span>' : ''}
+                                ${hasNote ? '<span class="text-xs font-bold px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-md"><i class="fa-regular fa-note-sticky mr-1" aria-hidden="true"></i>내 메모</span>' : ''}
                             </div>
                             <button data-on-click="event.stopPropagation(); toggleBookmark(${item.id})" class="min-w-[40px] min-h-[40px] -mr-2.5 -mt-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 shrink-0" aria-label="즐겨찾기"><i class="fa-${bookmarks.includes(item.id) ? 'solid text-amber-500 dark:text-amber-400' : 'regular'} fa-bookmark"></i></button>
                         </div>
@@ -1328,7 +1327,7 @@
                         <p class="text-sm text-slate-700 dark:text-slate-200 mb-2">${highlightText(item.simple, query)}</p>
                         <p class="st-desc text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-2.5">${highlightText(item._shortDesc || item.description, query)}</p>
                     </div>
-                    ${topMetric ? `<div class="st-foot pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400"><span class="truncate font-semibold">${escapeHTML(topMetric)}</span><span class="shrink-0 text-blue-600 dark:text-blue-400 font-bold">상세 →</span></div>` : ''}
+                    ${topMetric ? `<div class="st-foot pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"><span class="truncate font-semibold">${escapeHTML(topMetric)}</span><span class="shrink-0 text-blue-600 dark:text-blue-400 font-bold">상세 →</span></div>` : ''}
                 </div>`;
             }).join('');
             loadMoreBtn.classList.toggle('hidden', otherTerms.length <= searchDisplayLimit);
@@ -1383,206 +1382,58 @@
             if(pushHash) { const h = `#term=${encodeURIComponent(`term:${item.id}`)}`; if (window.location.hash !== h) goHash(h); }
             const office = currentOffice();
             const customNote = getTermNote(item.id);
-            const stars = '★'.repeat(Math.max(1, Math.min(3, item.difficulty || 1))) + '☆'.repeat(3 - Math.max(1, Math.min(3, item.difficulty || 1)));
+            const level = ['하', '중', '상'][Math.max(1, Math.min(3, item.difficulty || 1)) - 1];
             const lawUrl = `https://www.law.go.kr/lsSc.do?menuId=1&query=${encodeURIComponent(item.legalBasis?.query || item.keyword)}`;
 
+            const sec = (title, inner, side = '') => `<section><div class="term-head"><h3>${title}</h3>${side}</div>${inner}</section>`;
+            const list = items => `<ul>${items.map(x => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
+            const calcKind = { '복무·휴가': 'duty', '현장체험학습': 'trip', '학적·출결': 'att' }[item.category];
             content.innerHTML = `
-                <div class="mb-4 pb-4 border-b border-slate-100 dark:border-slate-700">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="whitespace-nowrap text-xs font-bold px-3 py-1 bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400 rounded-lg">${escapeHTML(item.category)}</span>
-                            <span class="whitespace-nowrap text-[11px] font-bold px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg" title="실무 난이도">난이도 ${stars}</span>
-                            ${customNote ? '<span class="whitespace-nowrap text-[11px] font-bold px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-lg"><i class="fa-regular fa-note-sticky mr-1" aria-hidden="true"></i>내 메모</span>' : ''}
-                        </div>
-                        <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 shrink-0">
-                            <button type="button" id="tts-detail-btn" data-on-click="speakTermDetail(${item.id})" class="whitespace-nowrap shrink-0 px-2.5 py-2 bg-slate-100 dark:bg-slate-700 rounded-xl hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center" title="설명 음성으로 듣기" aria-label="설명 음성으로 듣기"><i class="fa-solid fa-volume-high text-sm"></i><span class="text-xs font-bold ml-1 hidden sm:inline">듣기</span></button>
-                            <button type="button" data-on-click="copyTermSummary(${item.id})" class="whitespace-nowrap shrink-0 px-2.5 py-2 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 rounded-xl hover:bg-blue-100 transition flex items-center" title="카톡·메신저 전달용 1장 요약 복사" aria-label="메신저용 요약 복사"><i class="fa-regular fa-copy text-sm"></i><span class="text-xs font-bold ml-1">요약복사</span></button>
-                            <button data-on-click="toggleBookmark(${item.id})" class="shrink-0 p-2.5 bg-slate-100 dark:bg-slate-700 rounded-xl hover:text-amber-500 dark:hover:text-amber-400 transition" aria-label="즐겨찾기"><i class="fa-${isBookmarked ? 'solid text-amber-500 dark:text-amber-400' : 'regular'} fa-bookmark text-base"></i></button>
-                            <details class="search-tools-menu relative"><summary class="shrink-0 p-2.5 bg-slate-100 dark:bg-slate-700 rounded-xl cursor-pointer list-none flex items-center" aria-label="더보기: 홈 고정·공유" title="더보기"><i class="fa-solid fa-ellipsis text-base" aria-hidden="true"></i></summary>
-                                <div class="search-tools-pop absolute right-0 z-20 mt-1 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex flex-col gap-1 min-w-[180px]">
-                                    <button type="button" data-on-click="togglePinTerm(${item.id})" class="min-h-[44px] w-full text-left px-3 rounded-lg text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"><i class="fa-solid fa-thumbtack mr-1.5 ${isTermPinned(item.id) ? 'text-amber-500' : 'opacity-60'}" aria-hidden="true"></i>${isTermPinned(item.id) ? '홈 고정 해제' : '홈 화면에 고정'}</button>
-                                    <button type="button" data-on-click="shareKeyword(${item.id})" class="min-h-[44px] w-full text-left px-3 rounded-lg text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"><i class="fa-solid fa-share-nodes mr-1.5" aria-hidden="true"></i>공유하기</button>
-                                </div>
-                            </details>
-                            <button data-on-click="closeModal(true)" class="shrink-0 p-2.5 bg-slate-100 dark:bg-slate-700 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition" aria-label="닫기"><i class="fa-solid fa-xmark text-base"></i></button>
-                        </div>
-                    </div>
-                    <h2 id="modal-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">${escapeHTML(item.keyword)}</h2>
-                    ${item.aliases && item.aliases.length ? `<p class="text-xs text-slate-400 dark:text-slate-500 mt-1">별칭·유의어: ${item.aliases.map(escapeHTML).join(', ')}</p>` : ''}
-                </div>
-                <div class="space-y-5 text-sm text-slate-700 dark:text-slate-300">
-                    ${item._baseId ? `<button data-on-click="openDetail(${item._baseId})" class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition"><i class="fa-solid fa-link"></i> '${escapeHTML((DB.find(d => d.id === item._baseId) || {}).keyword || '')}' 항목과 같은 내용이에요. 기본 항목 보기 →</button>` : ''}
-
-                    ${item.metrics && item.metrics.length ? `
-                    <div class="flex flex-wrap gap-2" aria-label="핵심 기준 요약">
-                        ${item.metrics.map(m => `<span class="px-3 py-1.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-800 dark:text-indigo-200 text-xs font-extrabold">${escapeHTML(m)}</span>`).join('')}
-                    </div>` : ''}
-
-                    <div class="p-4 bg-blue-50/60 dark:bg-slate-900/60 rounded-2xl border border-blue-100 dark:border-slate-800">
-                        <span class="ui-label text-blue-700 dark:text-blue-300 mb-1"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>쉽게 말하면</span>
-                        <p class="font-semibold text-slate-900 dark:text-slate-100">${escapeHTML(item.simple)}</p>
-                    </div>
-                    ${item.partner ? `
-                    <div class="px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700 text-sm">
-                        <span class="ui-label text-emerald-800 dark:text-emerald-300 mb-1"><i class="fa-solid fa-comments" aria-hidden="true"></i>누구에게 물어볼까요? <span class="font-normal text-slate-600 dark:text-slate-400">(보통 이렇게 나뉘어요 · 학교마다 업무분장이 달라요)</span></span>
-                        <p class="text-slate-800 dark:text-slate-100"><b>교내</b> ${escapeHTML(item.partner.school)}</p>
-                        <p class="text-slate-700 dark:text-slate-300"><b>교육청·외부</b> ${escapeHTML(item.partner.external)}</p>
-                        ${schoolContactHTML(`${item.keyword} ${item.category} ${item.partner.school}`)}
-                        ${askNoteButtonHTML(item.keyword, item.partner.school)}
-                    </div>` : ''}
-
-                    ${reviewNoticeHTML(`term:${canonicalTermId(item.id)}`)}
-                    <div>
-                        <span class="ui-label text-slate-600 dark:text-slate-300 mb-1.5"><i class="fa-solid fa-book-open" aria-hidden="true"></i>상세 실무 설명</span>
-                        <p class="leading-relaxed text-slate-800 dark:text-slate-200">${escapeHTML(item.description)}</p>
-                    </div>
-
-                    ${item.tip ? `
-                    <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-amber-900 dark:text-amber-200">
-                        <h3 class="font-extrabold text-xs mb-1.5 flex items-center gap-1.5 text-amber-800 dark:text-amber-300"><i class="fa-solid fa-lightbulb"></i> 엽쌤의 실무 팁</h3>
-                        <p class="font-medium leading-relaxed text-xs sm:text-sm">${escapeHTML(item.tip)}</p>
-                    </div>` : ''}
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        ${item.systemPath ? `
-                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between gap-2">
+                <div class="term">
+                    <header>
+                        <div class="term-bar">
+                            <p>${escapeHTML(item.category)} · 난이도 ${level}${customNote ? ' · 내 메모 있음' : ''}</p>
                             <div>
-                                <div class="flex items-center justify-between gap-2 mb-1">
-                                    <span class="text-[11px] font-extrabold text-blue-600 dark:text-blue-400"><i class="fa-solid fa-desktop mr-1"></i>나이스 · K-에듀파인 경로</span>
-                                    <button type="button" data-sys-path="${escapeHTML(item.systemPath)}" data-on-click="copyText(this.dataset.sysPath, '시스템 경로를 복사했습니다.')" class="text-[11px] font-bold text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 underline">복사</button>
-                                </div>
-                                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug break-keep">${escapeHTML(item.systemPath)}</p>
-                            </div>
-                        </div>` : ''}
-
-                    </div>
-
-                    ${(item.steps && item.steps.length) ? `
-                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 space-y-3">
-                        <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 block"><i class="fa-solid fa-list-ol text-blue-500 mr-1.5"></i>처리 순서</span>
-                        <div class="space-y-2.5">
-                            ${item.steps.map((st, idx) => `
-                                <div class="flex items-start gap-2.5 text-xs">
-                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                                    <span class="text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHTML(st)}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                        ${(item.docs && item.docs.length) ? `
-                        <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70">
-                            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1.5"><i class="fa-regular fa-folder-open mr-1"></i>필수 구비 · 증빙 서류</span>
-                            <div class="flex flex-wrap gap-1.5">
-                                ${item.docs.map(doc => `<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300">${escapeHTML(doc)}</span>`).join('')}
-                            </div>
-                        </div>` : ''}
-                    </div>` : ''}
-
-                    ${termReviewBlockHTML(item)}
-
-                    ${(item.toolLinks && item.toolLinks.length) ? `
-                    <div>
-                        <span class="ui-label text-slate-600 dark:text-slate-300 mb-2"><i class="fa-solid fa-link" aria-hidden="true"></i>관련 실무 도구 · 양식 바로가기</span>
-                        <div class="flex flex-wrap gap-2">
-                            ${item.toolLinks.map(tl => `
-                                <button type="button" data-view="${escapeHTML(tl.view)}" data-param="${escapeHTML(tl.param || '')}" data-on-click="closeModal(false); router.navigate(this.dataset.view, this.dataset.param)" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                                    <i class="fa-solid ${escapeHTML(tl.icon || 'fa-arrow-up-right-from-square')}"></i>
-                                    <span>${escapeHTML(tl.label)} →</span>
-                                </button>
-                            `).join('')}
-                            ${['학적·출결', '복무·휴가', '현장체험학습'].includes(item.category) ? `<button type="button" data-on-click="closeModal(true); openCalcModal('${item.category === '복무·휴가' ? 'duty' : item.category === '현장체험학습' ? 'trip' : 'att'}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-calculator"></i><span>${item.category === '복무·휴가' ? '복무 신청 도우미 열기' : '실무 일수 계산기 열기'} →</span></button>` : ''}
-                        </div>
-                    </div>` : ''}
-
-                    ${['학적·출결', '복무·휴가', '현장체험학습'].includes(item.category) ? `
-                    <details class="p-3.5 rounded-2xl bg-indigo-50/40 dark:bg-slate-900 border border-indigo-200/70 dark:border-slate-700 text-xs">
-                        <summary class="font-extrabold text-indigo-800 dark:text-indigo-300 cursor-pointer select-none whitespace-nowrap"><i class="fa-solid fa-calculator mr-1.5"></i>이 창에서 바로 일수·시간 계산하기</summary>
-                        <div class="pt-3 mt-2.5 border-t border-indigo-200/60 dark:border-slate-700 space-y-2.5">
-                            ${item.category === '복무·휴가' ? `
-                                <div class="grid grid-cols-3 gap-2">
-                                    <label class="font-bold text-slate-600 dark:text-slate-300">병가 일수<input id="inl-sick-d" type="number" min="0" value="4" data-on-input="updateInlineSick()" class="mt-1 w-full p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold"></label>
-                                    <label class="font-bold text-slate-600 dark:text-slate-300">시간<input id="inl-sick-h" type="number" min="0" value="5" data-on-input="updateInlineSick()" class="mt-1 w-full p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold"></label>
-                                    <label class="font-bold text-slate-600 dark:text-slate-300">분<input id="inl-sick-m" type="number" min="0" value="30" data-on-input="updateInlineSick()" class="mt-1 w-full p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold"></label>
-                                </div>
-                                <p id="inl-calc-out" class="font-extrabold text-indigo-700 dark:text-indigo-300">${escapeHTML(calcSickLeave6(4,5,30).usedLabel + ' · ' + calcSickLeave6(4,5,30).remainLabel)}</p>
-                            ` : `
-                                <div class="grid grid-cols-2 gap-2">
-                                    <label class="font-bold text-slate-600 dark:text-slate-300">연간 수업일수<input id="inl-att-t" type="number" min="1" value="190" data-on-input="updateInlineAttendance()" class="mt-1 w-full p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold"></label>
-                                    <label class="font-bold text-slate-600 dark:text-slate-300">현재 결석일수<input id="inl-att-a" type="number" min="0" value="0" data-on-input="updateInlineAttendance()" class="mt-1 w-full p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold"></label>
-                                </div>
-                                <p id="inl-calc-out" class="font-extrabold text-indigo-700 dark:text-indigo-300">수료 기준 출석 127일 이상 (결석 허용 최대 63일 · 잔여 여유 63일)</p>
-                            `}
-                        </div>
-                    </details>` : ''}
-
-                    ${item.vsGroup ? `
-                    <div class="p-4 rounded-2xl bg-purple-50/50 dark:bg-slate-900 border border-purple-200/70 dark:border-slate-700 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-purple-800 dark:text-purple-300"><i class="fa-solid fa-scale-balanced mr-1.5"></i>${escapeHTML(item.vsGroup.title)}</span>
-                            <span class="text-[10px] font-bold text-purple-600 dark:text-purple-400 shrink-0 whitespace-nowrap">클릭 시 이동</span>
-                        </div>
-                        <div class="space-y-2">
-                            ${item.vsGroup.rows.map(row => {
-                                const isCurrent = row.id === item.id;
-                                return `
-                                <div data-on-click="${isCurrent ? '' : `openDetail(${row.id})`}" class="p-3 rounded-xl border ${isCurrent ? 'bg-white dark:bg-slate-800 border-purple-400 dark:border-purple-500 ring-1 ring-purple-400/30' : 'bg-white/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-purple-400 cursor-pointer'} transition">
-                                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                                        <span class="text-xs font-extrabold whitespace-nowrap ${isCurrent ? 'text-purple-700 dark:text-purple-300' : 'text-slate-800 dark:text-slate-100'}">${escapeHTML(row.kw)} ${isCurrent ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900/50 text-[10px] text-purple-700 dark:text-purple-300 whitespace-nowrap">현재 용어</span>' : ''}</span>
-                                        <span class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">${escapeHTML(row.timing)}</span>
+                                <button type="button" id="tts-detail-btn" data-on-click="speakTermDetail(${item.id})" title="설명 음성으로 듣기" aria-label="설명 음성으로 듣기"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
+                                <button type="button" data-on-click="copyTermSummary(${item.id})" title="메신저로 보낼 요약 복사" aria-label="메신저용 요약 복사"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
+                                <button type="button" data-on-click="toggleBookmark(${item.id})" title="즐겨찾기" aria-label="즐겨찾기" aria-pressed="${isBookmarked}"><i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-bookmark" aria-hidden="true"></i></button>
+                                <details class="search-tools-menu relative"><summary aria-label="더보기: 고정·공유" title="더보기"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
+                                    <div class="search-tools-pop term-pop">
+                                        <button type="button" data-on-click="togglePinTerm(${item.id})">${isTermPinned(item.id) ? '내 고정핀에서 빼기' : '내 고정핀에 넣기'}</button>
+                                        <button type="button" data-on-click="shareKeyword(${item.id})">공유하기</button>
                                     </div>
-                                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHTML(row.point)}</p>
-                                </div>`;
-                            }).join('')}
-                        </div>
-                    </div>` : ''}
-
-                    ${(item.faq && item.faq.length) ? `
-                    <div class="space-y-2">
-                        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block">❓ 선생님 단골 질문 Q&amp;A</span>
-                        ${item.faq.map(f => `
-                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
-                                <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100"><span class="text-rose-500 mr-1">Q.</span>${escapeHTML(f.q)}</p>
-                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"><span class="font-extrabold text-blue-600 dark:text-blue-400 mr-1">A.</span>${escapeHTML(f.a)}</p>
+                                </details>
+                                <button type="button" data-on-click="closeModal(true)" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                             </div>
-                        `).join('')}
-                    </div>` : ''}
-
-                    ${item.legalBasis ? `
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div class="space-y-0.5">
-                            <span class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block"><i class="fa-solid fa-gavel mr-1"></i>근거 법령 및 공식 지침</span>
-                            <p class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHTML(item.legalBasis.law)}</p>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(item.legalBasis.guide)}</p>
                         </div>
-                        <a href="${escapeHTML(lawUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0 text-center">국가법령정보센터 원문 ↗</a>
-                    </div>` : ''}
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
-                        <span class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block">우리 교육청 기준 확인</span>
-                        ${officeGuideHTML(OFFICE_GUIDE_QUERIES[item.category] || `${item.keyword} 지침`, false)}
-                    </div>
-
-                    ${item.situations && item.situations.length > 0 ? `<div><span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block mb-2">🏫 언제 쓰나요?</span><div class="space-y-2">${item.situations.map(sit => `<div class="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center gap-2"><i class="fa-solid fa-circle-check text-blue-500 dark:text-blue-400 text-xs"></i> <span class="font-medium text-slate-800 dark:text-slate-200">${escapeHTML(sit)}</span></div>`).join('')}</div></div>` : ''}
-                    ${item.related && item.related.length > 0 ? `<div><span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block mb-2">🔗 관련 교직어</span><div class="flex flex-wrap gap-2">${item.related.map(rel => { const found = DB.find(d => d.keyword === rel); return found ? `<button data-on-click="openDetail(${found.id})" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-xl text-xs font-semibold hover:text-blue-600 dark:hover:text-blue-400 text-slate-800 dark:text-slate-200 transition">${escapeHTML(rel)}</button>` : ''; }).join('')}</div></div>` : ''}
-                    ${item.tags && item.tags.length > 0 ? `<div><span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block mb-2">🏷 관련 태그</span><div class="flex flex-wrap gap-1.5">${item.tags.map(t => `<span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold rounded-lg border border-slate-200 dark:border-slate-600">#${escapeHTML(t)}</span>`).join('')}</div></div>` : ''}
-
-                    <div class="p-4 rounded-2xl bg-emerald-50/50 dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-700 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <label for="term-custom-note" class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 whitespace-nowrap"><i class="fa-solid fa-pen-to-square mr-1"></i>우리 학교 기준 메모장</label>
-                            <span class="text-[10px] font-semibold text-slate-400 whitespace-nowrap">이 기기에 저장 · 백업 포함</span>
-                        </div>
-                        <textarea id="term-custom-note" rows="2" maxlength="1000" placeholder="예: 우리 학교 교외체험학습은 연 20일 한도(3일 전 신청) / 행정실 품의는 매월 20일 마감 등 학교별 특이사항을 적어 두세요." class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 resize-y">${escapeHTML(customNote)}</textarea>
-                        <div class="flex justify-end gap-2">
-                            ${customNote ? `<button type="button" data-on-click="saveTermNote(${item.id}, '')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold">메모 지우기</button>` : ''}
-                            <button type="button" data-on-click="saveTermNoteFromForm(${item.id})" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">메모 저장</button>
-                        </div>
-                    </div>
-
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
-                        <div><i class="fa-solid fa-triangle-exclamation mr-1"></i> 지침은 시도교육청별로 다를 수 있습니다. <button type="button" data-on-click="reportTermError(${item.id})" class="ml-1 font-bold text-rose-600 dark:text-rose-400 underline">내용이 틀렸나요?</button></div>
-                        <div class="flex items-center gap-3 shrink-0">
-                            ${office ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-700 dark:text-amber-300 hover:underline">${escapeHTML(office.name)} 바로가기 ↗</a>` : `<button type="button" data-on-click="closeModal(true); openSetupWizard()" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline">소속 교육청 설정</button>`}
-                            <button data-on-click="searchTermKeyword(${item.id})" class="font-bold underline hover:text-blue-600 transition">탐험 시작</button>
-                        </div>
-                    </div>
+                        <h2 id="modal-title">${escapeHTML(item.keyword)}</h2>
+                        ${item.aliases && item.aliases.length ? `<p class="term-sub">다른 이름: ${item.aliases.map(escapeHTML).join(', ')}</p>` : ''}
+                        <p class="term-lead">${escapeHTML(item.simple)}</p>
+                        ${item._baseId ? `<button type="button" class="term-link" data-on-click="openDetail(${item._baseId})">'${escapeHTML((DB.find(d => d.id === item._baseId) || {}).keyword || '')}'와 같은 내용이에요. 기본 항목 보기</button>` : ''}
+                    </header>
+                    ${reviewNoticeHTML(`term:${canonicalTermId(item.id)}`)}
+                    ${item.metrics && item.metrics.length ? sec('먼저 확인할 것', list(item.metrics)) : ''}
+                    ${sec('설명', `<p>${escapeHTML(item.description)}</p>`)}
+                    ${item.steps && item.steps.length ? sec('처리 순서', `<ol>${item.steps.map(st => `<li>${escapeHTML(st)}</li>`).join('')}</ol>${item.docs && item.docs.length ? `<p class="term-sub"><b>준비할 서류</b> ${item.docs.map(escapeHTML).join(', ')}</p>` : ''}`) : ''}
+                    ${item.tip ? sec('엽쌤의 실무 팁', `<p>${escapeHTML(item.tip)}</p>`) : ''}
+                    ${item.partner ? sec('누구에게 물어볼까요?', `<p><b>교내</b> ${escapeHTML(item.partner.school)}</p><p><b>교육청·외부</b> ${escapeHTML(item.partner.external)}</p>${schoolContactHTML(`${item.keyword} ${item.category} ${item.partner.school}`)}<p class="term-sub">학교마다 업무분장이 달라요.</p>${askNoteButtonHTML(item.keyword, item.partner.school)}`) : ''}
+                    ${item.systemPath ? sec('나이스·K-에듀파인 경로', `<p>${escapeHTML(item.systemPath)}</p>`, `<button type="button" class="term-link" data-sys-path="${escapeHTML(item.systemPath)}" data-on-click="copyText(this.dataset.sysPath, '시스템 경로를 복사했습니다.')">복사</button>`) : ''}
+                    ${(item.toolLinks && item.toolLinks.length) || calcKind ? sec('관련 도구와 양식', `<div class="term-links">${(item.toolLinks || []).map(tl => `<button type="button" class="term-link" data-view="${escapeHTML(tl.view)}" data-param="${escapeHTML(tl.param || '')}" data-on-click="closeModal(false); router.navigate(this.dataset.view, this.dataset.param)">${escapeHTML(tl.label)}</button>`).join('')}${calcKind ? `<button type="button" class="term-link" data-on-click="closeModal(true); openCalcModal('${calcKind}')">${calcKind === 'duty' ? '복무 신청 도우미' : calcKind === 'trip' ? '체험학습 일수 계산기' : '출석일수 계산기'}</button>` : ''}</div>${calcKind ? `
+                    <details class="term-calc"><summary>이 창에서 바로 계산하기</summary>${calcKind === 'duty' ? `
+                        <div><label>병가 일수<input id="inl-sick-d" type="number" min="0" value="4" data-on-input="updateInlineSick()"></label><label>시간<input id="inl-sick-h" type="number" min="0" value="5" data-on-input="updateInlineSick()"></label><label>분<input id="inl-sick-m" type="number" min="0" value="30" data-on-input="updateInlineSick()"></label></div>
+                        <p id="inl-calc-out">${escapeHTML(calcSickLeave6(4,5,30).usedLabel + ' · ' + calcSickLeave6(4,5,30).remainLabel)}</p>` : `
+                        <div><label>연간 수업일수<input id="inl-att-t" type="number" min="1" value="190" data-on-input="updateInlineAttendance()"></label><label>현재 결석일수<input id="inl-att-a" type="number" min="0" value="0" data-on-input="updateInlineAttendance()"></label></div>
+                        <p id="inl-calc-out">수료 기준 출석 127일 이상 (결석 허용 최대 63일 · 잔여 여유 63일)</p>`}</details>` : ''}`) : ''}
+                    ${item.vsGroup ? sec(escapeHTML(item.vsGroup.title), `<dl class="term-vs">${item.vsGroup.rows.map(row => `<div><dt>${row.id === item.id ? `<b aria-current="true">${escapeHTML(row.kw)}</b>` : `<button type="button" class="term-link" data-on-click="openDetail(${row.id})">${escapeHTML(row.kw)}</button>`}<span>${escapeHTML(row.timing)}</span></dt><dd>${escapeHTML(row.point)}</dd></div>`).join('')}</dl>`) : ''}
+                    ${item.faq && item.faq.length ? sec('자주 묻는 질문', `<dl class="term-faq">${item.faq.map(f => `<dt>${escapeHTML(f.q)}</dt><dd>${escapeHTML(f.a)}</dd>`).join('')}</dl>`) : ''}
+                    ${item.situations && item.situations.length ? sec('이럴 때 써요', list(item.situations)) : ''}
+                    ${sec('근거와 확인', `${item.legalBasis ? `<p><b>${escapeHTML(item.legalBasis.law)}</b></p><p class="term-sub">${escapeHTML(item.legalBasis.guide)}</p><a class="term-link" href="${escapeHTML(lawUrl)}" target="_blank" rel="noopener noreferrer">국가법령정보센터 원문 ↗</a>` : ''}${termReviewBlockHTML(item)}${officeGuideHTML(OFFICE_GUIDE_QUERIES[item.category] || `${item.keyword} 지침`, false)}`)}
+                    ${(item.related || []).some(rel => DB.some(d => d.keyword === rel)) ? sec('관련 교직어', `<div class="term-links">${item.related.map(rel => { const found = DB.find(d => d.keyword === rel); return found ? `<button type="button" class="term-link" data-on-click="openDetail(${found.id})">${escapeHTML(rel)}</button>` : ''; }).join('')}</div>`) : ''}
+                    ${sec('<label for="term-custom-note">우리 학교 기준 메모</label>', `<textarea id="term-custom-note" rows="2" maxlength="1000" placeholder="예: 교외체험학습은 연 20일까지, 3일 전 신청">${escapeHTML(customNote)}</textarea><div class="term-note"><span>이 기기에 저장되고 백업에 들어가요.</span>${customNote ? `<button type="button" class="term-link" data-on-click="saveTermNote(${item.id}, '')">지우기</button>` : ''}<button type="button" class="ui-btn" data-on-click="saveTermNoteFromForm(${item.id})">메모 저장</button></div>`)}
+                    <footer>
+                        <p>지침은 시도교육청별로 다를 수 있어요. ${office ? `<a class="term-link" href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(office.name)} ↗</a>` : `<button type="button" class="term-link" data-on-click="closeModal(true); openSetupWizard()">소속 교육청 고르기</button>`}</p>
+                        <button type="button" class="term-link" data-on-click="reportTermError(${item.id})">틀린 내용 알리기</button>
+                    </footer>
                 </div>
             `;
             modal.classList.remove('hidden'); document.body.style.overflow = 'hidden';
@@ -1815,7 +1666,7 @@
                         <button type="button" data-on-click="resetSituationRun('${escapeHTML(publicId)}')" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-rose-600">처음부터 다시</button>
                         <button type="button" data-on-click="copySituationLog('${escapeHTML(publicId)}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">처리 경과 복사</button>
                     </div>
-                    <p class="text-[11px] text-slate-400 dark:text-slate-500">체크한 시각만 이 기기에 저장됩니다. 경과를 복사해 보고서·기록에 붙여 넣을 때 학생 이름은 직접 채워 주세요.</p>
+                    <p class="text-xs text-slate-400 dark:text-slate-500">체크한 시각만 이 기기에 저장됩니다. 경과를 복사해 보고서·기록에 붙여 넣을 때 학생 이름은 직접 채워 주세요.</p>
                 </div>`;
             m.classList.remove('hidden');
         }
@@ -1993,11 +1844,11 @@
             return `
                     <section class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-3" aria-label="신규 교사 30일 코스">
                         <div class="flex flex-wrap items-end justify-between gap-2">
-                            <div><h3 class="text-base font-bold text-slate-900 dark:text-white">📅 날짜에 맞춘 30일 코스</h3><p class="text-xs text-slate-600 dark:text-slate-300">첫 출근일을 넣으면 날짜에 맞춰 <b>오늘 할 것 1개</b>를 홈 '이번 주 할 일'에 띄워요. 마감 알림을 켜 두면 앱을 열 때 알려 줘요.</p></div>
+                            <div><h3 class="text-base font-bold text-slate-900 dark:text-white">날짜에 맞춘 30일 코스</h3><p class="text-xs text-slate-600 dark:text-slate-300">첫 출근일을 넣으면 날짜에 맞춰 <b>오늘 할 것 1개</b>를 홈 '이번 주 할 일'에 띄워요. 마감 알림을 켜 두면 앱을 열 때 알려 줘요.</p></div>
                             <div class="flex flex-wrap items-center gap-2"><label for="newbie-date" class="text-xs font-bold text-slate-600 dark:text-slate-300">첫 출근일</label><input id="newbie-date" type="date" value="${escapeHTML(date)}" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100"><button type="button" data-act="setAppointDate" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">${date ? '바꾸기' : '켜기'}</button>${date ? `<button type="button" data-on-click="clearAppointDate()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">끄기</button>` : ''}</div>
                         </div>
                         ${plan ? `
-                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">${plan.dayNo < 1 ? `첫 출근까지 ${1 - plan.dayNo}일 남았어요.` : plan.finished ? '🎉 30일 코스를 모두 마쳤어요!' : plan.todayItem ? `${plan.dayNo}일째 · 오늘 할 것: <button type="button" data-on-click="openNewbieItem(${plan.todayItem.idx})" class="text-blue-700 dark:text-blue-300 underline">${escapeHTML(plan.todayItem.info.title)}</button>` : `${plan.dayNo}일째 · 오늘은 쉬어 가요${plan.next ? ` (다음: ${plan.next.day}일째 ${escapeHTML(plan.next.info.title)})` : ''}`}</p>
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">${plan.dayNo < 1 ? `첫 출근까지 ${1 - plan.dayNo}일 남았어요.` : plan.finished ? '30일 코스를 모두 마쳤어요!' : plan.todayItem ? `${plan.dayNo}일째 · 오늘 할 것: <button type="button" data-on-click="openNewbieItem(${plan.todayItem.idx})" class="text-blue-700 dark:text-blue-300 underline">${escapeHTML(plan.todayItem.info.title)}</button>` : `${plan.dayNo}일째 · 오늘은 쉬어 가요${plan.next ? ` (다음: ${plan.next.day}일째 ${escapeHTML(plan.next.info.title)})` : ''}`}</p>
                         <ol class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${plan.items.map(x => `<li class="flex items-center gap-2 text-xs ${x.done ? 'text-slate-500 dark:text-slate-400' : x.day <= plan.dayNo ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-300'}"><input type="checkbox" ${x.done ? 'checked' : ''} data-on-change="toggleNewbieItem(${x.idx})" aria-label="${escapeHTML(x.info.title)} 완료" class="w-4 h-4 shrink-0 accent-emerald-600"><span class="w-12 shrink-0 font-bold">${x.day}일째</span><button type="button" data-on-click="openNewbieItem(${x.idx})" class="text-left hover:underline">${escapeHTML(x.info.title)}</button></li>`).join('')}</ol>` : ''}
                     </section>`;
         }
@@ -2009,7 +1860,7 @@
                 const on = active && active.id === c.id;
                 return `<button type="button" data-on-click="chooseStartCourse('${c.id}')" aria-pressed="${!!on}" class="text-left p-3 sm:p-4 rounded-2xl border ${on ? 'border-blue-600 ring-2 ring-blue-500/20 bg-blue-50/60 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400'} transition">
                     <span class="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white"><i class="fa-solid ${c.icon} text-blue-600 dark:text-blue-400"></i>${c.label}</span>
-                    <span class="block text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">${c.who}</span>
+                    <span class="block text-xs sm:text-xs text-slate-500 dark:text-slate-400 mt-1">${c.who}</span>
                     <span class="mt-3 flex items-center gap-2"><span class="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden"><span class="block h-full bg-blue-600" style="width:${pct}%"></span></span><span class="text-xs font-bold text-slate-600 dark:text-slate-300">${pr.done}/${pr.total}</span></span>
                 </button>`;
             }).join('');
@@ -2020,7 +1871,7 @@
                     <input type="checkbox" ${done ? 'checked' : ''} data-on-change="toggleStartCourseItem('${active.id}', ${i})" aria-label="${escapeHTML(info.title)} 완료" class="w-5 h-5 shrink-0 accent-emerald-600 cursor-pointer">
                     <span class="w-7 text-xs font-extrabold text-slate-400 shrink-0">${String(n + 1).padStart(2, '0')}</span>
                     <button type="button" data-on-click="openStartCourseItem('${active.id}', ${i})" class="flex-1 min-w-0 text-left group">
-                        <span class="flex flex-wrap items-center gap-x-2"><span class="text-sm font-bold ${done ? 'text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-white'} group-hover:text-blue-600">${escapeHTML(info.title)}</span><span class="text-[11px] font-semibold text-slate-400 whitespace-nowrap"><i class="fa-solid ${info.icon} mr-0.5"></i>${info.kind}</span></span>
+                        <span class="flex flex-wrap items-center gap-x-2"><span class="text-sm font-bold ${done ? 'text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-white'} group-hover:text-blue-600">${escapeHTML(info.title)}</span><span class="text-xs font-semibold text-slate-400 whitespace-nowrap"><i class="fa-solid ${info.icon} mr-0.5"></i>${info.kind}</span></span>
                         <span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(it.why)}</span>
                     </button>
                     <span class="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">›</span>
@@ -2109,7 +1960,7 @@
                     <div>
                         <p class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">보낼 내용 (개인정보 가림 ${map.length}곳)</p>
                         <pre id="ai-masked" class="${field} whitespace-pre-wrap break-words max-h-40 overflow-y-auto font-sans">${escapeHTML(masked || '(글이 비어 있어요. 먼저 초안을 써 주세요.)')}</pre>
-                        <p class="text-[11px] text-amber-700 dark:text-amber-300 mt-1">학급 명단에 없는 이름·별명, 주소 등은 자동으로 가려지지 않아요. 보내기 전에 위 내용을 꼭 확인하세요.</p>
+                        <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">학급 명단에 없는 이름·별명, 주소 등은 자동으로 가려지지 않아요. 보내기 전에 위 내용을 꼭 확인하세요.</p>
                     </div>
                     <div id="ai-result-box" class="hidden">
                         <p class="text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-1">다듬은 글</p>
@@ -2134,8 +1985,8 @@
                     <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 space-y-2">
                         <label for="ai-key-input" class="block text-xs font-bold text-blue-900 dark:text-blue-200">내 Anthropic API 키</label>
                         <input id="ai-key-input" type="password" autocomplete="off" placeholder="sk-ant-..." class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
-                        <label class="flex items-center gap-2 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap"><input id="ai-key-remember" type="checkbox" class="w-4 h-4 shrink-0"> 이 기기에 기억하기 (끄면 창 닫을 때 삭제)</label>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">키는 <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="underline font-bold">Anthropic 콘솔</a>에서 만들 수 있고 사용량만큼 요금이 청구됩니다. 키는 이 기기에만 저장되며 백업 파일에 들어가지 않습니다. 공용 컴퓨터에서는 기억하기를 켜지 마세요.</p>
+                        <label class="flex items-center gap-2 text-xs sm:text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap"><input id="ai-key-remember" type="checkbox" class="w-4 h-4 shrink-0"> 이 기기에 기억하기 (끄면 창 닫을 때 삭제)</label>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">키는 <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="underline font-bold">Anthropic 콘솔</a>에서 만들 수 있고 사용량만큼 요금이 청구됩니다. 키는 이 기기에만 저장되며 백업 파일에 들어가지 않습니다. 공용 컴퓨터에서는 기억하기를 켜지 마세요.</p>
                         <button type="button" data-act="saveAiKeyFromForm" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">키 저장</button>
                     </div>`;
         }
@@ -2241,7 +2092,7 @@
             return `
                     <div id="usage-card" class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-chart-simple text-teal-500"></i> 내 사용 통계 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">이 기기에만 저장</span></h3>
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-chart-simple text-teal-500"></i> 내 사용 통계 <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">이 기기에만 저장</span></h3>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" data-act="toggleUsageStats" aria-pressed="${on}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${on ? 'bg-teal-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${on ? '집계 켜짐' : '집계 꺼짐'}</button>
                                 <button type="button" data-on-click="clearUsageStats()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">지우기</button>
@@ -2253,11 +2104,11 @@
                             <div>
                                 <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">많이 연 화면 (${escapeHTML(st.since)}부터)</h4>
                                 <ul class="space-y-1.5">${views.map(([v, n]) => `<li class="text-xs"><div class="flex justify-between gap-2 mb-0.5"><span class="font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHTML(viewNames[v] || v)}</span><span class="text-slate-500">${n}회</span></div><div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden"><div class="h-full bg-teal-500" style="width:${Math.round(n / max * 100)}%"></div></div></li>`).join('') || '<li class="text-xs text-slate-400">아직 없음</li>'}</ul>
-                                ${events.length ? `<p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400">${events.map(([k, n]) => `${USAGE_EVENT_LABELS[k]} ${n}회`).join(' · ')}</p>` : ''}
+                                ${events.length ? `<p class="mt-3 text-xs text-slate-500 dark:text-slate-400">${events.map(([k, n]) => `${USAGE_EVENT_LABELS[k]} ${n}회`).join(' · ')}</p>` : ''}
                             </div>
                             <div>
                                 <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">찾았지만 결과가 없던 말</h4>
-                                ${zero.length ? `<ul class="flex flex-wrap gap-1.5">${zero.map(([q, r]) => `<li><button type="button" data-q="${escapeHTML(q)}" data-on-click="openFeedback('request', this.dataset.q)" title="이 용어 추가 요청하기" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-xs font-semibold hover:underline">${escapeHTML(q)} <span class="opacity-60">${r.n}</span></button></li>`).join('')}</ul><p class="mt-2 text-[11px] text-slate-400">누르면 그 말을 넣어 용어 추가 요청 창이 열려요.</p>` : '<p class="text-xs text-slate-400">아직 없음</p>'}
+                                ${zero.length ? `<ul class="flex flex-wrap gap-1.5">${zero.map(([q, r]) => `<li><button type="button" data-q="${escapeHTML(q)}" data-on-click="openFeedback('request', this.dataset.q)" title="이 용어 추가 요청하기" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-xs font-semibold hover:underline">${escapeHTML(q)} <span class="opacity-60">${r.n}</span></button></li>`).join('')}</ul><p class="mt-2 text-xs text-slate-400">누르면 그 말을 넣어 용어 추가 요청 창이 열려요.</p>` : '<p class="text-xs text-slate-400">아직 없음</p>'}
                             </div>
                         </div>
                         <div class="flex justify-end"><button type="button" data-act="shareUsageSummary" class="px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-800 dark:text-teal-200 text-xs font-bold">요약을 개발자에게 보내기 (선택)</button></div>` : `<p class="text-xs text-slate-400">${on ? '앱을 쓰면 여기에 쌓입니다.' : '집계가 꺼져 있습니다.'}</p>`}
@@ -2360,7 +2211,7 @@
                             <button data-on-click="randomMapCenter()" class="min-h-[40px] px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs rounded-xl font-bold transition">랜덤 중심</button>
                         </div>
                         <div data-on-click="openDetail(${centerItem.id})" class="mb-12 p-6 rounded-3xl bg-blue-600 text-white shadow-xl cursor-pointer hover:scale-105 transition max-w-xs mx-auto z-10">
-                            <span class="text-[10px] font-bold uppercase block mb-1">${escapeHTML(centerItem.category)}</span>
+                            <span class="text-xs font-bold uppercase block mb-1">${escapeHTML(centerItem.category)}</span>
                             <h3 class="text-xl font-bold">${escapeHTML(centerItem.keyword)}</h3>
                         </div>
                         <div class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase mb-4">연결된 연관 개념 (클릭하여 이동)</div>
@@ -2478,7 +2329,7 @@
                                     <div>
                                         <div class="flex items-center justify-between mb-4">
                                             <span class="text-xs font-extrabold px-3 py-1 rounded-full ${isCurrent ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${m}월</span>
-                                            ${isCurrent ? '<span class="text-xs font-bold text-blue-600 dark:text-blue-400">현재 달 ✨</span>' : ''}
+                                            ${isCurrent ? '<span class="text-xs font-bold text-blue-600 dark:text-blue-400">현재 달 </span>' : ''}
                                         </div>
                                         <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">${m}월 주요 업무</h3>
                                         <div class="space-y-1 max-h-80 overflow-y-auto pr-1">
@@ -2487,7 +2338,7 @@
                                                 <div class="text-sm text-slate-700 dark:text-slate-300">
                                                     <div class="flex items-start gap-1"><label class="flex-1 min-w-0 flex items-start gap-2.5 min-h-[40px] py-1.5 cursor-pointer group">
                                                         <input type="checkbox" ${checkedState[idx] ? 'checked' : ''} data-on-change="toggleYearChecklist(${m}, ${idx})" class="w-5 h-5 mt-0.5 rounded text-blue-600 border-slate-300 dark:border-slate-600 focus:ring-blue-500 cursor-pointer shrink-0">
-                                                        <span class="font-medium ${checkedState[idx] ? 'line-through text-slate-400 dark:text-slate-500' : 'group-hover:text-blue-600 dark:group-hover:text-blue-400 transition'}">${escapeHTML(task.title)} ${task.common ? '<span class="ml-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded text-[11px] font-bold" title="학교마다 시기가 다를 수 있는 일반 예시">예시</span>' : ''}${task.isPeak ? '<span class="ml-1 bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-1.5 py-0.5 rounded text-[11px] font-black">집중</span>' : ''}</span>
+                                                        <span class="font-medium ${checkedState[idx] ? 'line-through text-slate-400 dark:text-slate-500' : 'group-hover:text-blue-600 dark:group-hover:text-blue-400 transition'}">${escapeHTML(task.title)} ${task.common ? '<span class="ml-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded text-xs font-bold" title="학교마다 시기가 다를 수 있는 일반 예시">예시</span>' : ''}${task.isPeak ? '<span class="ml-1 bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-1.5 py-0.5 rounded text-xs font-black">집중</span>' : ''}</span>
                                                     </label>${taskHelpBtn(m, idx, task.title)}</div>
                                                     ${task.linkToDoc && !checkedState[idx] ? `<button type="button" data-doc="${escapeHTML(task.linkToDoc)}" data-on-click="router.navigate('tools-doc', this.dataset.doc)" class="ml-[30px] min-h-[36px] px-2 -mt-1 rounded-lg text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline">양식 바로가기 →</button>` : ''}
                                                 </div>
@@ -2518,8 +2369,8 @@
                                     <tr class="border-t border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300"><td class="p-2 font-bold">${m}월</td><td class="p-2">${escapeHTML(task.title)}</td><td class="p-2"><input type="date" value="${getTaskDate(sy, m, idx)}" data-on-change="setTaskDate(${sy}, ${m}, ${idx}, this.value)" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></td></tr>`).join('')}</tbody>
                             </table>
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">기본값은 각 달 1일이에요. 우리 학교·교육청 학사일정에 맞춰 바꾸면 기기에 저장돼요.</p>` : ''}
-                        <p class="text-[11px] text-slate-400 dark:text-slate-500">가져오는 방법 — 구글 캘린더(PC): 설정 → 가져오기/내보내기 → 파일 선택 · 아이폰: 받은 파일을 열고 '모두 추가' · 갤럭시: 파일을 열어 삼성 캘린더에 추가</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">기본값은 각 달 1일이에요. 우리 학교·교육청 학사일정에 맞춰 바꾸면 기기에 저장돼요.</p>` : ''}
+                        <p class="text-xs text-slate-400 dark:text-slate-500">가져오는 방법 — 구글 캘린더(PC): 설정 → 가져오기/내보내기 → 파일 선택 · 아이폰: 받은 파일을 열고 '모두 추가' · 갤럭시: 파일을 열어 삼성 캘린더에 추가</p>
                     </div>
                     </details>
                 </div>
@@ -2630,7 +2481,7 @@
             if (!due.length) return;
             const title = `오늘 챙길 일 ${due.length}개`;
             const body = due.slice(0, 3).map(it => `${it.title}(${it.when})`).join(', ');
-            showToast(`🗓 ${title} · ${body}`, 'info');
+            showToast(`${title} · ${body}`, 'info');
             if ('Notification' in window && Notification.permission === 'granted') {
                 const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: `agenda-${day}` };
                 const plain = () => { try { new Notification(title, opts); } catch (_) {} };
