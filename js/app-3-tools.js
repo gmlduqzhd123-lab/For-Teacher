@@ -1380,7 +1380,7 @@
             currentDetailId = item.id;
             document.title = `${item.keyword} | 교직백서 1000`;
 
-            if(pushHash) { const h = `#term=${encodeURIComponent(`term:${item.id}`)}`; if (window.location.hash !== h) window.location.hash = h; }
+            if(pushHash) { const h = `#term=${encodeURIComponent(`term:${item.id}`)}`; if (window.location.hash !== h) goHash(h); }
             const office = currentOffice();
             const customNote = getTermNote(item.id);
             const stars = '★'.repeat(Math.max(1, Math.min(3, item.difficulty || 1))) + '☆'.repeat(3 - Math.max(1, Math.min(3, item.difficulty || 1)));

@@ -172,6 +172,24 @@ for (const viewport of viewports) {
     return issues;
   });
   failures.push(...homeIssues.map(issue => `${viewport.width}px: ${issue}`));
+  // '뒤로': 열린 창만 닫히고 화면은 그대로, 창에서 다른 화면으로 갔다가 뒤로 오면 원래 화면. 글자 크기 설정은 홈에도 적용
+  const backIssues = await page.evaluate(async () => {
+    const issues = [], wait = ms => new Promise(done => setTimeout(done, ms)), closed = id => document.getElementById(id).classList.contains('hidden');
+    const back = async () => { history.back(); await wait(120); };
+    router.navigate('year'); await wait(30); router.navigate('home'); await wait(30);
+    for (const [name, open, id] of [['SOS', () => openSosModal(), 'setup-wizard-modal'], ['list', () => openHomeSheet('records'), 'setup-wizard-modal'], ['menu', () => openMobileMenu(), 'mobile-menu-modal'], ['palette', () => openCommandPalette(), 'command-palette-modal']]) {
+      open(); await wait(30); await back();
+      if (router.current !== 'home' || !closed(id)) issues.push(`Back must close only the ${name} window`);
+    }
+    openSosModal(); await wait(30); closeSetupWizard(); await wait(120); // 닫기 단추로 닫으면 '뒤로' 칸이 남지 않아야 함
+    openHomeSheet('records'); await wait(30); closeSetupWizard(); router.navigate('counsel'); await wait(60); await back();
+    if (router.current !== 'home') issues.push(`Back from a screen opened in a window must return home (now ${router.current})`);
+    await back(); if (router.current !== 'year') issues.push(`closed windows must not leave extra Back steps (now ${router.current})`);
+    router.navigate('home'); const px = () => parseFloat(getComputedStyle(document.querySelector('.home-row')).fontSize), base = px();
+    setFontScale('120'); if (px() < base * 1.15) issues.push('font size setting must reach the home screen'); setFontScale('100');
+    return issues;
+  });
+  failures.push(...backIssues.map(issue => `${viewport.width}px: ${issue}`));
   // 우리 학교 팩·물어볼 것·오늘 우리 반: 저장 → 홈에 보임 → 담당자 표시까지, 일정이 많아도 마감이 가려지지 않는지
   const schoolIssues = await page.evaluate(() => {
     const issues = [], day = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };

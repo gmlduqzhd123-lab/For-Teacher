@@ -50,7 +50,7 @@
                 this.current = view; this.param = param || null;
                 Usage.view(view);
                 const h = buildHash(view, this.param);
-                if (window.location.hash !== h) window.location.hash = h; // hashchange에서는 상태가 같으므로 재렌더링 생략
+                if (window.location.hash !== h) goHash(h); // hashchange에서는 상태가 같으므로 재렌더링 생략
                 dismissStaleToast(); this.render(); scrollViewTop(); focusViewHeading();
             },
             init() {

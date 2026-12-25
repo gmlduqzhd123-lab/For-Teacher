@@ -264,6 +264,28 @@
             Usage.event('feedback_send');
             closeSetupWizard();
         }
+        // 휴대폰 '뒤로': 창(긴급 상황·목록·전체 메뉴·빠른 이동·전체 화면)이 열려 있으면 화면은 그대로 두고 창만 닫음.
+        // 창을 열 때 방문 기록을 한 칸 더하고(sheetEntry), 창을 닫으면 그 칸을 도로 뺌. 창에서 다른 화면으로 가면 그 칸을 새 화면으로 바꿈(goHash)
+        const BACK_CLOSES = { 'setup-wizard-modal': () => closeSetupWizard(), 'mobile-menu-modal': () => closeMobileMenu(), 'command-palette-modal': () => closeCommandPalette(), 'present-overlay': () => closePresent() };
+        const openSheets = () => Object.keys(BACK_CLOSES).filter(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+        let sheetEntry = false, sheetPopping = false;
+        function goHash(h) {
+            if (sheetEntry) { sheetEntry = false; history.replaceState(null, '', h); }
+            else window.location.hash = h;
+        }
+        (() => {
+            const watch = new MutationObserver(() => {
+                if (openSheets().length) { if (!sheetEntry && !sheetPopping) { rememberSearchResults(); sheetEntry = true; history.pushState({ ...history.state, sheet: true }, ''); } return; }
+                if (!sheetEntry) return;
+                setTimeout(() => { if (!sheetEntry || openSheets().length) return; sheetEntry = false; sheetPopping = true; history.back(); }, 0);
+            });
+            Object.keys(BACK_CLOSES).forEach(id => { const el = document.getElementById(id); if (el) watch.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+            window.addEventListener('popstate', () => {
+                if (sheetPopping) { sheetPopping = false; if (openSheets().length && !sheetEntry) { sheetEntry = true; history.pushState({ ...history.state, sheet: true }, ''); } return; }
+                if (!sheetEntry) return;
+                sheetEntry = false; openSheets().forEach(id => BACK_CLOSES[id]());
+            });
+        })();
         function closeSetupWizard() {
             const m = document.getElementById('setup-wizard-modal');
             if (m) m.classList.add('hidden');
@@ -322,43 +344,23 @@
             currentSosIdx = Math.max(0, Math.min(SOS_CASES.length - 1, Number(idx) || 0));
             const cur = SOS_CASES[currentSosIdx];
             c.innerHTML = `
-                <div class="space-y-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 text-xs font-extrabold mb-1.5">🚨 당황하지 마세요 · 골든타임 1초 대응</span>
-                            <h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">위급 상황 SOS 퀵 가이드</h3>
-                        </div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5" role="group" aria-label="상황 고르기">
-                        ${SOS_CASES.map((sc, i) => `<button type="button" data-on-click="openSosModal(${i})" aria-pressed="${i === currentSosIdx}" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${i === currentSosIdx ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${escapeHTML(sc.badge)}</button>`).join('')}
-                    </div>
-                    <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-slate-900 border border-rose-200 dark:border-slate-700 space-y-3">
-                        <div>
-                            <h4 class="text-base font-extrabold text-slate-900 dark:text-white">${escapeHTML(cur.title)}</h4>
-                            <p class="text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5">⏱️ 핵심 원칙: ${escapeHTML(cur.goldenTime)}</p>
-                        </div>
-                        ${cur.calls ? `<div class="flex flex-wrap gap-2">${cur.calls.map(([tel, label]) => `<a href="tel:${tel}" class="min-h-[44px] inline-flex items-center gap-1.5 px-4 rounded-xl bg-rose-600 text-white text-sm font-extrabold"><i class="fa-solid fa-phone" aria-hidden="true"></i>${escapeHTML(label)}</a>`).join('')}</div>` : ''}
-                        <div class="space-y-2">
-                            ${cur.steps.map((st, si) => `
-                                <div class="flex items-start gap-2.5 text-xs">
-                                    <span class="w-5 h-5 rounded-full bg-rose-600 text-white font-extrabold flex items-center justify-center shrink-0 mt-0.5">${si + 1}</span>
-                                    <span class="text-slate-800 dark:text-slate-200 font-medium leading-relaxed">${escapeHTML(st)}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                        <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-rose-200/70 dark:border-slate-700 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-phone-volume text-rose-500 mr-1"></i>${escapeHTML(cur.scriptLabel || '학부모 · 관리자 첫 연락 대본')}</span>
-                                <button type="button" data-on-click="copySosScript(${currentSosIdx})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">대본 복사</button>
-                            </div>
-                            <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHTML(cur.script)}</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2 pt-1">
-                            <button type="button" data-on-click="closeSetupWizard(); router.navigate('situations', '${escapeHTML(cur.situationId)}')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">상세 상황 가이드 →</button>
-                            ${cur.docId ? `<button type="button" data-on-click="closeSetupWizard(); router.navigate('tools-doc', '${escapeHTML(cur.docId)}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">관련 안내문·양식 열기 →</button>` : ''}
-                            <button type="button" data-on-click="closeSetupWizard(); openDetail(${cur.termId})" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">관련 법령·용어 상세 →</button>
-                        </div>
+                <div class="sos">
+                    <div class="home-sheet-head"><h3 id="setup-wizard-title">긴급 상황</h3><button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button></div>
+                    <div class="sos-cases" role="group" aria-label="상황 고르기">${SOS_CASES.map((sc, i) => `<button type="button" data-on-click="openSosModal(${i})" aria-pressed="${i === currentSosIdx}">${escapeHTML(sc.badge)}</button>`).join('')}</div>
+                    <section>
+                        <h4>${escapeHTML(cur.title)}</h4>
+                        ${cur.calls ? `<div class="sos-calls">${cur.calls.map(([tel, label]) => `<a href="tel:${tel}"><i class="fa-solid fa-phone" aria-hidden="true"></i>${escapeHTML(label)}</a>`).join('')}</div>` : ''}
+                        <p class="sos-first">${escapeHTML(cur.first)}</p>
+                        <ol>${cur.steps.map(st => `<li>${escapeHTML(st)}</li>`).join('')}</ol>
+                    </section>
+                    <section class="sos-script">
+                        <div><h5>${escapeHTML(cur.scriptLabel || '보호자·관리자에게 처음 연락할 때 할 말')}</h5><button type="button" data-on-click="copySosScript(${currentSosIdx})">복사</button></div>
+                        <p>${escapeHTML(cur.script)}</p>
+                    </section>
+                    <div class="sos-more">
+                        <button type="button" data-on-click="closeSetupWizard(); router.navigate('situations', '${escapeHTML(cur.situationId)}')">자세한 순서 보기</button>
+                        ${cur.docId ? `<button type="button" data-on-click="closeSetupWizard(); router.navigate('tools-doc', '${escapeHTML(cur.docId)}')">안내문 양식</button>` : ''}
+                        <button type="button" data-on-click="closeSetupWizard(); openDetail(${cur.termId})">관련 법령·용어</button>
                     </div>
                 </div>`;
             m.classList.remove('hidden');
@@ -633,7 +635,7 @@
         }
 
         const MENU_PAGES = [
-            ['home', '홈', '1초 실행 도구 · 오늘의 안내 · 주요 일정'],
+            ['home', '홈', '검색 · 이번 주 할 일 · 곧 바뀌는 법령'],
             ['search', '검색', '대표 교직 용어 · 일상어·초성 검색 지원'],
             ['situations', '상황 가이드', '돌발 상황별 대응 순서 · 통화 스크립트 · 양식 연결'],
             ['navigator', '업무 순서', '업무별로 먼저 할 일과 처리 순서 확인'],
@@ -660,19 +662,19 @@
             const q = normalizeSearch(query);
             const qComp = compactSearch(query);
             const all = [
-                { badge: '1초 실행', icon: 'fa-table-columns', color: 'text-amber-600', title: '오늘 우리 반 (전체화면 한 화면)', sub: '날짜·지금 교시·오늘 시간표·타이머·칠판 안내를 전자칠판에 한 번에', run: () => openPresent('today') },
+                { badge: '전체 화면', icon: 'fa-table-columns', color: 'text-amber-600', title: '오늘 우리 반 (전체화면 한 화면)', sub: '날짜·지금 교시·오늘 시간표·타이머·칠판 안내를 전자칠판에 한 번에', run: () => openPresent('today') },
                 { badge: '우리 학교', icon: 'fa-people-roof', color: 'text-emerald-600', title: '우리 학교 팩 · 학사일정 파일 가져오기', sub: '업무 담당(누구에게 묻나)과 학교 일정을 넣고 링크로 나누기', run: () => router.navigate('mybox', 'pack') },
                 { badge: '우리 학교', icon: 'fa-seedling', color: 'text-indigo-600', title: '새 학년 준비 (명단·시간표·학사일정 바꾸기)', sub: '작년 반 자료를 백업하고 새 반으로 차례로 바꾸기', run: () => openYearPrep() },
                 { badge: '우리 학교', icon: 'fa-circle-question', color: 'text-blue-600', title: '물어볼 것 노트', sub: '처음 하는 업무의 질문을 모아 담당자별로 한 번에 묻기', run: () => router.navigate('mybox', 'ask') },
-                { badge: '1초 실행', icon: 'fa-stopwatch', color: 'text-rose-500', title: '수업 타이머 (전체화면 바로 열기)', sub: '교실 TV용 큰 숫자 타이머 · 1/3/5/10분 프리셋', run: () => openPresent('timer') },
-                { badge: '1초 실행', icon: 'fa-dice', color: 'text-amber-500', title: '발표자 뽑기 (전체화면 바로 열기)', sub: '우리 반 명렬표 연동 무작위 발표자 추첨', run: () => openPresent('pick') },
-                { badge: '1초 실행', icon: 'fa-chair', color: 'text-emerald-500', title: '자리 배치표 (전체화면 바로 열기)', sub: '칠판 기준 자리표 확대 · 즉시 다시 섞기', run: () => openPresent('seats') },
-                { badge: '1초 실행', icon: 'fa-chalkboard', color: 'text-amber-600', title: '칠판 알림 메모 (전체화면 바로 열기)', sub: '오늘의 준비물·과제·아침 자습 안내를 TV에 크게 표시', run: () => openPresent('memo') },
-                { badge: '1초 실행', icon: 'fa-clock', color: 'text-indigo-500', title: '현재 교시·시계 (전체화면 바로 열기)', sub: '시종 시간표 연동 현재 교시와 남은 시간 표시', run: () => openPresent('clock') },
-                { badge: '긴급 SOS', icon: 'fa-kit-medical', color: 'text-rose-600', title: '위급 상황 SOS 퀵 가이드 (부상·자해·학대·성폭력·학폭·민원)', sub: '골든타임 3단계 조치 및 학부모 첫 통화 대본 1초 복사', run: () => openSosModal() },
+                { badge: '전체 화면', icon: 'fa-stopwatch', color: 'text-rose-500', title: '수업 타이머 (전체화면 바로 열기)', sub: '교실 TV용 큰 숫자 타이머 · 1/3/5/10분 프리셋', run: () => openPresent('timer') },
+                { badge: '전체 화면', icon: 'fa-dice', color: 'text-amber-500', title: '발표자 뽑기 (전체화면 바로 열기)', sub: '우리 반 명렬표 연동 무작위 발표자 추첨', run: () => openPresent('pick') },
+                { badge: '전체 화면', icon: 'fa-chair', color: 'text-emerald-500', title: '자리 배치표 (전체화면 바로 열기)', sub: '칠판 기준 자리표 확대 · 즉시 다시 섞기', run: () => openPresent('seats') },
+                { badge: '전체 화면', icon: 'fa-chalkboard', color: 'text-amber-600', title: '칠판 알림 메모 (전체화면 바로 열기)', sub: '오늘의 준비물·과제·아침 자습 안내를 TV에 크게 표시', run: () => openPresent('memo') },
+                { badge: '전체 화면', icon: 'fa-clock', color: 'text-indigo-500', title: '현재 교시·시계 (전체화면 바로 열기)', sub: '시종 시간표 연동 현재 교시와 남은 시간 표시', run: () => openPresent('clock') },
+                { badge: '긴급 SOS', icon: 'fa-kit-medical', color: 'text-rose-600', title: '긴급 상황 SOS (부상·자해·학대·성폭력·학폭·민원)', sub: '전화 버튼, 먼저 할 일, 첫 통화 대본 1초 복사', run: () => openSosModal() },
                 { badge: '실무 계산기', icon: 'fa-calculator', color: 'text-indigo-600', title: '교무실 미니 계산기 3종 (출석일수 2/3 · 병가 6일 · 평일수)', sub: '수료 기준 출석일수와 진단서 기준 병가 누계를 즉시 계산', run: () => openCalcModal() },
-                { badge: '사용법 안내', icon: 'fa-circle-question', color: 'text-blue-600', title: '처음 오신 선생님을 위한 30초 사용법 가이드', sub: '일상어 검색, SOS 대본, 전자칠판 모드, 암호화 백업 핵심 요약', run: () => openGuideModal() },
-                { badge: '학급 설정', icon: 'fa-wand-magic-sparkles', color: 'text-indigo-600', title: '1분 학급 초기 세팅 마법사', sub: '학교·학반·교사명·교육청·학생 명렬표 한 번에 등록', run: () => openSetupWizard() },
+                { badge: '사용법 안내', icon: 'fa-circle-question', color: 'text-blue-600', title: '처음 오신 선생님을 위한 사용법', sub: '일상어 검색, SOS 대본, 전자칠판 모드, 암호화 백업 핵심 요약', run: () => openGuideModal() },
+                { badge: '학급 설정', icon: 'fa-wand-magic-sparkles', color: 'text-indigo-600', title: '우리 반 정보 넣기', sub: '학교·학반·교사명·교육청·학생 명렬표 한 번에 등록', run: () => openSetupWizard() },
                 { badge: '백업/복원', icon: 'fa-shield-halved', color: 'text-indigo-600', title: '전체 데이터 통합 암호화 백업·복원', sub: '마이박스 > 일반 설정 + 생기부 초안 + 상담 기록 원클릭 백업', run: () => router.navigate('mybox') },
                 { badge: '글자 크기', icon: 'fa-text-height', color: 'text-slate-600', title: '화면 글자 크기 배율 전환 (100% / 110% / 120%)', sub: '현재 배율을 다음 단계로 즉시 변경합니다', run: () => cycleFontScale() }
             ];
