@@ -86,6 +86,8 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 - `data/terms-extra.json`에 용어를 넣고 `version`을 올린 뒤, `data/content-meta.json`에 근거(`sources`)와 확인 기록(`items`)을 함께 적습니다. `extraTermsVersion`도 같은 수로 맞춥니다.
 - 근거는 법령이나 교육부·교육청 등 공식 기관 자료만 씁니다. 받아 주는 주소는 `scripts/usability-check.mjs`에 있습니다. 근거 조문을 넣은 뒤에는 `node scripts/law-check.mjs --save`를 실행합니다.
 - **관련 도구와 양식**은 `js/app-1-core.js`의 `TERM_TOOLS`에 용어마다 직접 적은 것만 보입니다. 붙일 것이 없으면 `NO_TOOLS`에 번호를 넣습니다. 둘 중 한 곳에 없으면 검사에서 멈춥니다. 링크 이름은 상황 가이드·업무 순서·양식의 실제 제목에서 저절로 만들어집니다.
+- **누구에게 물어볼까요?**는 `js/app-1-core.js`의 `TERM_ASK`에서 용어마다 정합니다. 부서 이름은 지역마다 다르므로 '교육지원청 학적 담당'처럼 적습니다. 물어볼 곳이 없으면 빈칸으로 두면 그 줄이 숨습니다.
+- 전화번호는 공식 페이지에서 확인한 **전국 번호**만 넣고, 새 번호는 `scripts/usability-check.mjs`의 `known`에도 더합니다. 2026-12-25에 확인한 근거: 1395 [정책브리핑](https://www.korea.kr/multi/visualNewsView.do?newsId=148929752), 1588-4321 [인사혁신처](https://www.mpm.go.kr/mpm/info/compens/compens02), 126 [국세청](https://www.nts.go.kr), 1600-7440 [교육부 인증센터](https://www.epki.go.kr/faq/view.do?m=0504&boardSeq=100874). (1600-8787은 경기도교육청 번호라 쓰지 않음)
 - **관련 교직어**는 `js/app-1-core.js`의 `SEARCH_LINKS`에서 함께 묶인 용어가 나옵니다. 묶인 것이 없으면 같은 분류에서 고르므로, 꼭 보여 줄 용어가 있으면 `related`에 이름을 적습니다.
 - 선생님이 쓸 만한 말은 `SEARCH_LINKS`에 넣고 `scripts/search-cases.json`에 기대하는 결과를 적습니다.
 

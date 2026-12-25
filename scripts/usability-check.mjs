@@ -222,6 +222,15 @@ for (const query of ['학생이 다쳤어요', '다침']) assert(search.rankTerm
   const listed = [...Object.keys(TERM_TOOLS).map(Number), ...NO_TOOLS].sort((a, b) => a - b);
   assert.deepEqual(listed, [...terms.terms, ...extraTerms.terms].map(t => t.id).sort((a, b) => a - b), '도구 링크를 정하지 않았거나 두 번 적은 용어 (js/app-1-core.js TERM_TOOLS·NO_TOOLS)');
 }
+{ // 문의처: 용어마다 TERM_ASK에 한 번씩, 전화번호는 공식 페이지에서 확인한 전국 번호만 (근거: docs/DEVELOPING.md)
+  const TERM_ASK = new Function(`${between('const TERM_ASK = [', 'function termAsk')}; return TERM_ASK;`)();
+  assert.deepEqual(TERM_ASK.flatMap(r => r[2]).sort((a, b) => a - b), [...terms.terms, ...extraTerms.terms].map(t => t.id).sort((a, b) => a - b), '문의처를 정하지 않았거나 두 번 적은 용어 (js/app-1-core.js TERM_ASK)');
+  const known = ['109', '112', '117', '119', '126', '1388', '1395', '1588-4321', '1600-7440'];
+  for (const [school, external] of TERM_ASK) {
+    assert.ok(school || external, '교내와 교육청·외부가 모두 비어 있음');
+    for (const [n] of `${school} ${external}`.matchAll(/\d[\d-]*/g)) assert.ok(known.includes(n), `확인하지 않은 전화번호: ${n}`);
+  }
+}
 // 일상어 검색 연결: 용어 번호는 실제 용어(terms.json), 상황·코스 번호는 public-links.json에 있어야 함 (예전 번호가 남아 엉뚱한 용어로 연결되는 것 방지)
 {
   const SEARCH_LINKS = new Function(`${between('const SEARCH_LINKS =', 'const QUICK_CONVERSATIONAL_CHIPS')}; return SEARCH_LINKS;`)();
