@@ -126,7 +126,7 @@ for (const entry of metadata.reviewPriority || []) {
 }
 const sourceIds = new Set(metadata.sources.map(src => src.id));
 assert.equal(sourceIds.size, metadata.sources.length);
-for (const src of metadata.sources) assert.match(src.url, /^https:\/\/(www\.law\.go\.kr|www\.moe\.go\.kr|gogo\.sen\.go\.kr|www\.mohw\.go\.kr|www\.goe\.go\.kr|www\.keris\.or\.kr|star\.moe\.go\.kr|www\.sports\.or\.kr|www\.kdca\.go\.kr|health\.kdca\.go\.kr|school\.cbe\.go\.kr|www\.cbe\.go\.kr|www\.gbe\.kr|dbedu\.sen\.go\.kr)\//);
+for (const src of metadata.sources) assert.match(src.url, /^https:\/\/(www\.law\.go\.kr|www\.moe\.go\.kr|gogo\.sen\.go\.kr|www\.mohw\.go\.kr|www\.goe\.go\.kr|www\.keris\.or\.kr|star\.moe\.go\.kr|www\.sports\.or\.kr|www\.kdca\.go\.kr|health\.kdca\.go\.kr|school\.cbe\.go\.kr|www\.cbe\.go\.kr|www\.gbe\.kr|dbedu\.sen\.go\.kr|www\.epki\.go\.kr|okep\.moe\.go\.kr)\//);
 for (const item of Object.values(metadata.items)) {
   assert.ok(['needs-review', 'reviewed', 'needs-update'].includes(item.reviewStatus));
   if (item.changedAt !== undefined) { assert.match(item.changedAt, /^\d{4}-\d{2}-\d{2}$/); assert.ok(['fix', 'add'].includes(item.changeType)); assert.ok(item.change && item.change.length <= 60); }

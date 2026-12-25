@@ -1243,6 +1243,159 @@
       "title": "초·중등교육법 제17조(학생자치활동)",
       "kind": "법률",
       "url": "https://www.law.go.kr/법령/초·중등교육법"
+    },
+    {
+      "id": "law-discipline",
+      "title": "국가공무원법 제78·79·80·83조의2(징계 사유·종류·효력·시효)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/국가공무원법"
+    },
+    {
+      "id": "law-discipline-edu",
+      "title": "교육공무원법 제50·51조(징계위원회·징계의결 요구)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/교육공무원법"
+    },
+    {
+      "id": "rule-discipline",
+      "title": "교육공무원 징계양정 등에 관한 규칙 제4조(징계의 감경)",
+      "kind": "교육부령",
+      "url": "https://www.law.go.kr/법령/교육공무원징계양정등에관한규칙"
+    },
+    {
+      "id": "law-appeal",
+      "title": "교원의 지위 향상 및 교육활동 보호를 위한 특별법 제9·10조(소청심사)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법"
+    },
+    {
+      "id": "goe-autonomy-2026",
+      "title": "경기도교육청 2026학년도 초등 학교자율시간 운영 안내",
+      "kind": "교육청 자료",
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2025/10/d57c08a1-82ff-4dfc-850a-300808142bc4.pdf",
+      "schoolYear": 2026
+    },
+    {
+      "id": "goe-elementary-curriculum-2026",
+      "title": "경기도교육청 2026학년도 초등학교 교육과정 설계·운영 안내(범교과 학습 주제 기준 시수)",
+      "kind": "교육청 자료",
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2025/12/cd841786-00c9-4a57-b4f6-8af918b375aa.pdf",
+      "schoolYear": 2026
+    },
+    {
+      "id": "law-gifted",
+      "title": "영재교육 진흥법 제2·5·7·8조",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/영재교육진흥법"
+    },
+    {
+      "id": "decree-gifted",
+      "title": "영재교육 진흥법 시행령 제11·12조(대상자 선정)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/영재교육진흥법시행령"
+    },
+    {
+      "id": "law-goods-disposal",
+      "title": "공유재산 및 물품 관리법 제60·75·76·78조(재물조사·불용·매각·양여)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/공유재산및물품관리법"
+    },
+    {
+      "id": "decree-goods-disposal",
+      "title": "공유재산 및 물품 관리법 시행령 제59·77조(정기재물조사·불용 결정)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/공유재산및물품관리법시행령"
+    },
+    {
+      "id": "epki-faq",
+      "title": "교육행정전자서명 인증서 사용자의 자주하는 질문(2025년)",
+      "kind": "교육부 자료",
+      "url": "https://www.epki.go.kr/boardCnts/view.do?m=0402&boardID=1000004&boardSeq=1104464&lev=0"
+    },
+    {
+      "id": "epki-renew",
+      "title": "교육부 전자서명인증센터 인증서 갱신 안내",
+      "kind": "교육부 자료",
+      "url": "https://www.epki.go.kr/sub/info.do?m=020401&s=epki"
+    },
+    {
+      "id": "epki-apply",
+      "title": "교육부 전자서명인증센터 인증서 발급/재발급 신청절차 안내",
+      "kind": "교육부 자료",
+      "url": "https://www.epki.go.kr/sub/info.do?m=020201&s=epki"
+    },
+    {
+      "id": "law-egov-sign",
+      "title": "전자정부법 제29조(행정전자서명의 인증)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/전자정부법"
+    },
+    {
+      "id": "law-school-aid",
+      "title": "초·중등교육법 제60조의5(교육비 지원)·제60조의6(신청)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/초·중등교육법"
+    },
+    {
+      "id": "decree-school-aid",
+      "title": "초·중등교육법 시행령 제104조의2(교육비 지원 대상)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/초·중등교육법시행령"
+    },
+    {
+      "id": "law-basic-aid",
+      "title": "국민기초생활 보장법 제12조(교육급여)·제12조의2",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/국민기초생활보장법"
+    },
+    {
+      "id": "education-benefit-2026",
+      "title": "교육부 2026년 교육급여 운영방안 안내(경기도교육청 게시)",
+      "kind": "교육부 자료",
+      "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/02/11042944-a2ef-4c5e-bcda-332e594c0824.pdf",
+      "schoolYear": 2026
+    },
+    {
+      "id": "law-neutral-edu",
+      "title": "교육기본법 제6조(교육의 중립성)·제14조(교원)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/교육기본법"
+    },
+    {
+      "id": "law-neutral-official",
+      "title": "국가공무원법 제65조(정치 운동의 금지)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/국가공무원법"
+    },
+    {
+      "id": "law-election",
+      "title": "공직선거법 제9조(공무원의 중립의무)·제60조(선거운동을 할 수 없는 자)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/공직선거법"
+    },
+    {
+      "id": "law-abroad-school",
+      "title": "재외국민의 교육지원 등에 관한 법률 제2·21조(한국학교 교원)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/재외국민의교육지원등에관한법률"
+    },
+    {
+      "id": "reg-dispatch",
+      "title": "교육공무원 임용령 제7조의3(파견근무)",
+      "kind": "대통령령",
+      "url": "https://www.law.go.kr/법령/교육공무원임용령"
+    },
+    {
+      "id": "okep-portal",
+      "title": "교육부 재외교육기관포털",
+      "kind": "교육부 자료",
+      "url": "https://okep.moe.go.kr/root/index.do"
+    },
+    {
+      "id": "law-income-tax-50",
+      "title": "소득세법 제50조(기본공제. 2027. 1. 1. 시행 개정법의 부칙 제20조 포함)",
+      "kind": "법률",
+      "url": "https://www.law.go.kr/법령/소득세법"
     }
   ],
   "items": {
@@ -3452,16 +3605,17 @@
     },
     "term:3017": {
       "reviewStatus": "reviewed",
-      "checkedAt": "2026-12-24",
+      "checkedAt": "2026-12-25",
       "scope": "근로소득자 전국 공통. 제출 일정은 학교 행정실 안내 적용",
       "sourceIds": [
-        "law-income-tax"
+        "law-income-tax",
+        "law-income-tax-50"
       ],
-      "changedAt": "2026-12-24",
-      "changeType": "add",
-      "change": "새 용어",
+      "changedAt": "2026-12-25",
+      "changeType": "fix",
+      "change": "부양가족 소득 기준이 언제부터 바뀌는지 확인",
       "notice": {
-        "text": "2027년 1월 1일부터 시행되는 소득세법은 부양가족의 소득 기준을 100만 원에서 300만 원(월급만 있으면 총급여 500만 원에서 750만 원)으로 올렸어요. 이번 연말정산에 적용되는지는 국세청 안내를 확인하세요.",
+        "text": "2027년 2월에 하는 이번 연말정산은 부양가족 소득 기준이 그대로 100만 원(월급만 있으면 총급여 500만 원)이에요. 300만 원(총급여 750만 원)으로 오른 기준은 2027년에 번 소득부터, 곧 2028년 초 연말정산부터 적용돼요.",
         "until": "2027-02-28"
       },
       "recheckBy": "2027-01-03"
@@ -3840,6 +3994,132 @@
       "changeType": "add",
       "change": "새 상황 가이드",
       "recheckBy": "2027-08-21"
+    },
+    "term:3041": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "공립 교원 공통 법령. 비위별 징계 수준은 교육공무원 징계양정 등에 관한 규칙의 별표 확인",
+      "sourceIds": [
+        "law-discipline",
+        "law-discipline-edu",
+        "rule-discipline",
+        "law-appeal"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-09-19"
+    },
+    "term:3042": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "2022 개정 교육과정 공통. 심의·승인·기록 방법은 경기도교육청 2026학년도 안내 기준이며 다른 지역은 소속 교육청 확인",
+      "sourceIds": [
+        "review-curriculum-2022",
+        "goe-autonomy-2026"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-03-21"
+    },
+    "term:3043": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "주제는 2022 개정 교육과정 공통. 시간은 경기도교육청 2026학년도 초등 안내 기준이며 다른 지역은 소속 교육청 확인",
+      "sourceIds": [
+        "review-curriculum-2022",
+        "goe-elementary-curriculum-2026"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-03-28"
+    },
+    "term:3044": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "전국 공통 법령. 모집 시기, 분야와 서류는 기관별 공고 확인",
+      "sourceIds": [
+        "law-gifted",
+        "decree-gifted"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-08-08"
+    },
+    "term:3045": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "공립학교 공통 법령. 사립·국립학교와 세부 절차는 소속 학교 행정실 확인",
+      "sourceIds": [
+        "law-goods-disposal",
+        "decree-goods-disposal"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-08-15"
+    },
+    "term:3046": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "교육부 인증센터 안내 기준(2025년 자료). 접수 담당자는 인증센터 누리집의 인증담당자 안내에서 확인",
+      "sourceIds": [
+        "epki-faq",
+        "epki-renew",
+        "epki-apply",
+        "law-egov-sign"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-08-22"
+    },
+    "term:3047": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "전국 공통. 금액은 2026년 기준이며 2027년 금액은 새 안내 확인",
+      "sourceIds": [
+        "law-school-aid",
+        "decree-school-aid",
+        "law-basic-aid",
+        "education-benefit-2026"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-04-04"
+    },
+    "term:3048": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "공립 교원 공통 법령. 구체적인 행동이 되는지는 선거관리위원회나 소속 교육청 확인",
+      "sourceIds": [
+        "law-neutral-edu",
+        "law-neutral-official",
+        "law-election"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-08-29"
+    },
+    "term:3049": {
+      "reviewStatus": "reviewed",
+      "checkedAt": "2026-12-25",
+      "scope": "전국 공통 법령. 선발 인원·자격·대우는 해마다 공고 확인",
+      "sourceIds": [
+        "law-leave-kinds",
+        "reg-dispatch",
+        "law-abroad-school",
+        "okep-portal"
+      ],
+      "changedAt": "2026-12-25",
+      "changeType": "add",
+      "change": "새 용어",
+      "recheckBy": "2027-09-05"
     }
   },
   "reviewPriority": [
@@ -3985,6 +4265,6 @@
     }
   ],
   "reviewPriorityNote": "많이 찾고 틀리면 곤란한 용어 20개. 앱의 나의 교직함 › 내용 검수 현황에서 대조표를 내려받아 확인한 뒤, node scripts/content-review.mjs mark 로 기록합니다.",
-  "extraTermsUpdatedAt": "2026-12-24",
-  "extraTermsVersion": 4
+  "extraTermsUpdatedAt": "2026-12-25",
+  "extraTermsVersion": 5
 }
