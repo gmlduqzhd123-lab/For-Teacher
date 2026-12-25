@@ -80,3 +80,16 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 - 홈은 남색 띠(문구·검색·긴급) → 분야별 바로가기 5개 → 이번 주 할 일 | 곧 바뀌는 법령 순서입니다. 상자나 색 배경을 더하지 말고 선과 간격으로 나눕니다.
 - 홈에 새 바로가기를 늘리는 대신 `homeSheet()`의 목록 창(기록과 문서·이달의 브리핑·내 고정핀·처음 세팅할 것)이나 `index.html`의 전체 메뉴에 넣습니다.
 - '곧 바뀌는 법령'과 '근거 법령 조문 N곳 확인'은 `data/law-status.json`에서 나옵니다. 확인일과 조문 수는 `node scripts/law-check.mjs --save`가 적고, 시행일이 지난 법령은 저절로 빠집니다.
+
+## 새 용어를 넣을 때
+
+- `data/terms-extra.json`에 용어를 넣고 `version`을 올린 뒤, `data/content-meta.json`에 근거(`sources`)와 확인 기록(`items`)을 함께 적습니다. `extraTermsVersion`도 같은 수로 맞춥니다.
+- 근거는 법령이나 교육부·교육청 등 공식 기관 자료만 씁니다. 받아 주는 주소는 `scripts/usability-check.mjs`에 있습니다. 근거 조문을 넣은 뒤에는 `node scripts/law-check.mjs --save`를 실행합니다.
+- **관련 도구와 양식**은 분류마다 정해 둔 링크가 저절로 붙습니다. 그 용어와 맞지 않으면 `enrich.toolLinks`에 직접 적고, 붙일 것이 없으면 빈 목록(`[]`)을 적습니다.
+- **관련 교직어**는 `js/app-1-core.js`의 `SEARCH_LINKS`에서 함께 묶인 용어가 나옵니다. 묶인 것이 없으면 같은 분류에서 고르므로, 꼭 보여 줄 용어가 있으면 `related`에 이름을 적습니다.
+- 선생님이 쓸 만한 말은 `SEARCH_LINKS`에 넣고 `scripts/search-cases.json`에 기대하는 결과를 적습니다.
+
+## 휴대폰 뒤로 버튼
+
+- 창을 연 상태에서 '뒤로'를 누르면 창만 닫힙니다(`js/app-6-shell.js`의 `BACK_CLOSES`). 새 창을 만들면 여기에 닫는 방법을 넣습니다.
+- 주소의 `#` 뒤를 바꿀 때는 `location.hash`에 바로 쓰지 말고 `goHash()`를 씁니다.
