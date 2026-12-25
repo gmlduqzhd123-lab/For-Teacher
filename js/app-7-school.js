@@ -52,12 +52,12 @@
         function schoolContactHTML(text) {
             const list = schoolContactsFor(text);
             if (!list.length) return '';
-            return `<p class="mt-1 text-sm text-emerald-900 dark:text-emerald-100"><b><i class="fa-solid fa-school mr-1" aria-hidden="true"></i>우리 학교</b> ${list.map(c => `${escapeHTML(c.duty)} → <b>${escapeHTML(c.who)}</b>`).join(' · ')}</p>`;
+            return `<p><b>우리 학교</b> ${list.map(c => `${escapeHTML(c.duty)} → <b>${escapeHTML(c.who)}</b>`).join(' · ')}</p>`;
         }
         // '물어볼 것에 담기' 버튼: 글과 (찾은) 담당자를 데이터 속성에 실어 보냄
         function askNoteButtonHTML(text, whoHint = '') {
             const who = (schoolContactsFor(`${text} ${whoHint}`)[0] || {}).who || whoHint;
-            return `<button type="button" data-act="openAskNoteInput" data-text="${escapeHTML(String(text).slice(0, 200))}" data-who="${escapeHTML(String(who).slice(0, 40))}" class="mt-2 min-h-[40px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-xs font-bold text-emerald-800 dark:text-emerald-200"><i class="fa-regular fa-circle-question mr-1" aria-hidden="true"></i>물어볼 것에 담기</button>`;
+            return `<button type="button" data-act="openAskNoteInput" data-text="${escapeHTML(String(text).slice(0, 200))}" data-who="${escapeHTML(String(who).slice(0, 40))}" class="ui-btn mt-2">물어볼 것에 담기</button>`;
         }
 
         // 홈 '이번 주 할 일'에 들어갈 학교 일정 (오늘부터 13일 안)
@@ -175,10 +175,10 @@
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">팩 이름<input id="sp-name" maxlength="60" value="${escapeHTML(p.name || getSettings().schoolName || '')}" placeholder="예: 햇살초 2027학년도" class="${f}"></label>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">누구에게 묻나 (업무 = 담당)
                         <textarea id="sp-contacts" rows="6" class="${f} font-mono" placeholder="학적·전입·전출 = 교무부 김OO 선생님&#10;방과후·돌봄 = 방과후 담당 이OO&#10;급식·알레르기 = 영양교사&#10;학교폭력 = 생활교육부장">${escapeHTML(p.contacts.map(ct => `${ct.duty} = ${ct.who}`).join('\n'))}</textarea></label>
-                    <p class="text-[11px] text-amber-800 dark:text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>이름·부서 정도만 적고 전화번호 같은 개인 연락처는 넣지 마세요. 링크를 받은 사람은 그대로 볼 수 있어요.</p>
+                    <p class="text-xs text-amber-800 dark:text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>이름·부서 정도만 적고 전화번호 같은 개인 연락처는 넣지 마세요. 링크를 받은 사람은 그대로 볼 수 있어요.</p>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">학교 일정 (날짜 일정 · 여러 날이면 시작~끝)
                         <textarea id="sp-events" rows="6" class="${f} font-mono" placeholder="2027-03-02 입학식·시업식&#10;2027-04-12~2027-04-16 학부모 상담주간&#10;2027-05-20 현장체험학습">${escapeHTML(p.events.map(e => `${eventRange(e)} ${e.title}`).join('\n'))}</textarea></label>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">학교 달력(.ics) 파일이 있으면 교직함의 [학사일정 파일 가져오기]로 한 번에 넣을 수 있어요.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">학교 달력(.ics) 파일이 있으면 교직함의 [학사일정 파일 가져오기]로 한 번에 넣을 수 있어요.</p>
                     <div class="flex justify-end gap-2"><button type="button" data-act="closeSetupWizard" class="ui-btn">취소</button><button type="button" data-act="saveSchoolPackEditor" class="ui-btn-primary">저장</button></div>
                 </div>`;
             m.classList.remove('hidden');

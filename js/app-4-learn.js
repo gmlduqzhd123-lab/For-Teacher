@@ -60,15 +60,15 @@
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">교직 커리어맵</h2><p class="text-sm text-slate-500 dark:text-slate-400">교사의 다양한 성장 경로와 직위별 발전 방향을 확인하세요.</p></div>
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between">
-                            <div><span class="text-[10px] font-bold px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg mb-3 inline-block">수업 전문성</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">수업전문가 / 수석교사</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">교실 수업 개선을 주도하고 후배 교사의 멘토가 되는 현장 전문가 경로</p></div>
+                            <div><span class="text-xs font-bold px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg mb-3 inline-block">수업 전문성</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">수업전문가 / 수석교사</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">교실 수업 개선을 주도하고 후배 교사의 멘토가 되는 현장 전문가 경로</p></div>
                             <button data-act="openCareerInfo" data-arg="수석교사" class="w-full py-3 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl text-xs font-bold transition hover:bg-blue-100 dark:hover:bg-blue-900/60">제도 상세 안내 보기 →</button>
                         </div>
                         <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between">
-                            <div><span class="text-[10px] font-bold px-3 py-1 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-lg mb-3 inline-block">교육행정 및 지원</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">교육전문직 (장학사)</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">교육청 및 직속기관에서 교육 정책 기획 및 학교 지원 업무 수행</p></div>
+                            <div><span class="text-xs font-bold px-3 py-1 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-lg mb-3 inline-block">교육행정 및 지원</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">교육전문직 (장학사)</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">교육청 및 직속기관에서 교육 정책 기획 및 학교 지원 업무 수행</p></div>
                             <button data-act="openCareerInfo" data-arg="장학사" class="w-full py-3 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-xl text-xs font-bold transition hover:bg-indigo-100 dark:hover:bg-indigo-900/60">제도 상세 안내 보기 →</button>
                         </div>
                         <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between">
-                            <div><span class="text-[10px] font-bold px-3 py-1 bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 rounded-lg mb-3 inline-block">학교 경영</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">교감 / 교장</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">학교 행정의 총괄 관리자로서 교육 비전을 실현하는 리더십 경로</p></div>
+                            <div><span class="text-xs font-bold px-3 py-1 bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 rounded-lg mb-3 inline-block">학교 경영</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">교감 / 교장</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">학교 행정의 총괄 관리자로서 교육 비전을 실현하는 리더십 경로</p></div>
                             <button data-act="openCareerInfo" data-arg="교감" class="w-full py-3 bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 rounded-xl text-xs font-bold transition hover:bg-purple-100 dark:hover:bg-purple-900/60">제도 상세 안내 보기 →</button>
                         </div>
                     </div>
@@ -104,7 +104,7 @@
                             ${wrongItems.length ? `<div class="flex gap-2"><button data-act="clearWrongs" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">비우기</button><button data-on-click="startQuiz(20, 'review')" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow"><i class="fa-solid fa-rotate"></i> 틀린 문제만 다시 풀기</button></div>` : ''}
                         </div>
                         ${wrongItems.length ? `<div class="flex flex-wrap gap-2">${wrongItems.slice(0, 40).map(it => `<button data-on-click="openDetail(${it.id})" class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:underline">${escapeHTML(it.keyword)}</button>`).join('')}${wrongItems.length > 40 ? `<span class="text-xs text-slate-400 self-center">외 ${wrongItems.length - 40}개</span>` : ''}</div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">다시 풀어서 맞히면 오답 노트에서 빠져요. 틀린 용어는 '오늘의 교직카드'에도 먼저 나와요.</p>` : `<p class="text-xs text-slate-400 dark:text-slate-500">아직 틀린 문제가 없어요. 퀴즈를 풀면 틀린 용어가 여기에 모입니다.</p>`}
+                        <p class="text-xs text-slate-500 dark:text-slate-400">다시 풀어서 맞히면 오답 노트에서 빠져요. 틀린 용어는 '오늘의 교직카드'에도 먼저 나와요.</p>` : `<p class="text-xs text-slate-400 dark:text-slate-500">아직 틀린 문제가 없어요. 퀴즈를 풀면 틀린 용어가 여기에 모입니다.</p>`}
                     </div>
                 </div>
             ` + FOOTER_HTML;
@@ -177,7 +177,7 @@
                 wrongs.push(q.id);
                 Storage.set('quiz_wrongs', [...new Set(wrongs)]);
                 showToast(`오답! 정답은 '${q.keyword}' · 오답 노트에 담았어요`, 'error');
-            } else if (removeWrong(q.id)) showToast('정답! 오답 노트에서 뺐어요 🎉');
+            } else if (removeWrong(q.id)) showToast('정답! 오답 노트에서 뺐어요 ');
             else showToast('정답입니다!');
             quizState.index++; quizState.options = null; router.render();
         }
@@ -269,7 +269,7 @@
                             </div>
                         </div>
                         <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex gap-3">
-                            <button data-on-click="markCardLearned(${item.id})" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition shadow-sm">${review ? '이제 알아요 ✨' : (isLearned ? '✨ 이미 학습 완료' : '알고 있었어요 ✨')}</button>
+                            <button data-on-click="markCardLearned(${item.id})" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition shadow-sm">${review ? '이제 알아요 ' : (isLearned ? '이미 학습 완료' : '알고 있었어요 ')}</button>
                             <button data-on-click="openDetail(${item.id})" class="px-5 py-3 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition">상세보기</button>
                         </div>
                     </div>
@@ -308,7 +308,7 @@
                 <div class="space-y-6 animate-fade-in">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">나의 교직함</h2><p class="text-sm text-slate-500 dark:text-slate-400">즐겨찾기·학급 설정·백업을 한곳에서 관리해요.</p></div>
-                        ${setupDone ? '' : `<button type="button" data-mybox-only="mine" data-act="openSetupWizard" class="min-h-[44px] px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold rounded-xl shadow self-start"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>1분 학급·명단 세팅 열기</button>`}
+                        ${setupDone ? '' : `<button type="button" data-mybox-only="mine" data-act="openSetupWizard" class="min-h-[44px] px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold rounded-xl shadow self-start"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>우리 반 정보 넣기</button>`}
                     </div>
 
                     <div class="${card}">
@@ -318,7 +318,7 @@
 
                     <div class="${card}">
                         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-emerald-500"></i> 우리 학교 기준 메모한 교직어 (${getAllTermNotes().length}개)</h3>
-                        ${getAllTermNotes().length > 0 ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${getAllTermNotes().map(({ item, note }) => `<div data-on-click="openDetail(${item.id})" class="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-700 cursor-pointer hover:border-emerald-500 transition"><div class="flex items-center justify-between mb-1"><span class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHTML(item.keyword)}</span><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">${escapeHTML(item.category)}</span></div><p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHTML(note)}</p></div>`).join('')}</div>` : `<p class="text-xs text-slate-400 dark:text-slate-500 py-3 text-center">용어 상세창 하단 '우리 학교 기준 메모장'에 기록한 메모가 여기에 모입니다.</p>`}
+                        ${getAllTermNotes().length > 0 ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${getAllTermNotes().map(({ item, note }) => `<div data-on-click="openDetail(${item.id})" class="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-700 cursor-pointer hover:border-emerald-500 transition"><div class="flex items-center justify-between mb-1"><span class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHTML(item.keyword)}</span><span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${escapeHTML(item.category)}</span></div><p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHTML(note)}</p></div>`).join('')}</div>` : `<p class="text-xs text-slate-400 dark:text-slate-500 py-3 text-center">용어 상세창 하단 '우리 학교 기준 메모장'에 기록한 메모가 여기에 모입니다.</p>`}
                     </div>
 
                     <div class="${card}">
@@ -353,7 +353,7 @@
 
 ${schoolPackCardHTML(card)}${askNotesCardHTML(card)}${recentChangesCardHTML(card)}
 ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-settings-card" class="${card}">
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-violet-500"></i> AI 문장 도우미 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">선택 기능 · 기본 꺼짐</span></h3>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-violet-500"></i> AI 문장 도우미 <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">선택 기능 · 기본 꺼짐</span></h3>
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">본인의 Anthropic API 키를 넣으면 생기부 문장 도우미와 문서 양식에 <b>AI로 다듬기</b> 버튼이 생깁니다. 학급 명단의 이름, 학교·교사 이름, 전화번호·이메일·주민번호는 가린 뒤 보내고, 보내기 전에 보낼 내용을 보여 줍니다. 키는 이 기기에만 저장되고 백업 파일에는 들어가지 않습니다.</p>
                         <div class="flex flex-wrap items-center gap-2"><label for="ai-model-select" class="text-sm font-bold text-slate-700 dark:text-slate-200">사용할 모델</label><select id="ai-model-select" data-on-change="saveSetting('aiModel', this.value); showToast('AI 모델을 바꿨어요.')" class="min-h-[40px] px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">${Object.entries(AI_MODELS).map(([k, m]) => `<option value="${k}" ${(getSettings().aiModel || 'standard') === k ? 'selected' : ''}>${m.label}</option>`).join('')}</select><span class="text-xs text-slate-600 dark:text-slate-300">${escapeHTML((AI_MODELS[getSettings().aiModel] || AI_MODELS.standard).note)}</span></div>
                         ${aiGetKey() ? `<div class="flex flex-wrap items-center gap-2"><span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">켜짐 · ${aiKeyRemembered() ? '이 기기에 기억 중' : '브라우저를 닫으면 지워짐'}</span><button type="button" data-act="forgetAiKey" class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 text-xs font-bold">키 지우고 끄기</button></div>` : aiKeyFormHTML()}
@@ -363,9 +363,9 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-amber-500"></i> 내용 검수 현황</h3>
                         <div class="flex flex-wrap gap-2"><button type="button" data-act="openFeedback" data-arg="error" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 text-xs font-bold">틀린 내용 신고</button><button type="button" data-act="openFeedback" data-arg="request" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold">용어·가이드 추가 요청</button></div>
                         ${(() => { const r = reviewSummary(); const checked = r.reviewed + r.stale + r['old-guide'], pct = r.total ? Math.round(checked / r.total * 100) : 0; return r.total ? `
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어·상황 가이드·업무 순서 ${r.total}개 중 공식 근거와 대조를 마친 항목은 <b>${checked}개(${pct}%)</b>입니다. 항목마다 다시 확인할 날을 나눠 두었고, 날짜가 지나면 🔁, 지난 학년도 지침을 근거로 쓰면 📅로 표시합니다. 처리 전에 소속 교육청의 최신 지침을 꼭 확인해 주세요.</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어·상황 가이드·업무 순서 ${r.total}개 중 공식 근거와 대조를 마친 항목은 <b>${checked}개(${pct}%)</b>입니다. 항목마다 다시 확인할 날을 나눠 두었고, 날짜가 지나면 , 지난 학년도 지침을 근거로 쓰면 로 표시합니다. 처리 전에 소속 교육청의 최신 지침을 꼭 확인해 주세요.</p>
                         <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden" aria-hidden="true"><div class="bg-emerald-500 h-full" style="width:${pct}%"></div></div>
-                        <div class="flex flex-wrap gap-2 text-xs font-bold"><span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">✅ 대조 완료 ${r.reviewed}</span>${r.stale ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200">🔁 재확인 필요 ${r.stale}</span>` : ''}${r['old-guide'] ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200">📅 지난 학년도 지침 ${r['old-guide']}</span>` : ''}<span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300">⚠️ 변경 확인 중 ${r['needs-update']}</span><span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300">📝 검수 전 ${r['needs-review']}</span></div>` : `<p class="text-xs text-slate-500 dark:text-slate-400">검수 기록을 불러오지 못했습니다. 인터넷에 연결된 상태에서 다시 열어 주세요.</p>`; })()}
+                        <div class="flex flex-wrap gap-2 text-xs font-bold"><span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">대조 완료 ${r.reviewed}</span>${r.stale ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200">재확인 필요 ${r.stale}</span>` : ''}${r['old-guide'] ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200">지난 학년도 지침 ${r['old-guide']}</span>` : ''}<span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300">변경 확인 중 ${r['needs-update']}</span><span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300">검수 전 ${r['needs-review']}</span></div>` : `<p class="text-xs text-slate-500 dark:text-slate-400">검수 기록을 불러오지 못했습니다. 인터넷에 연결된 상태에서 다시 열어 주세요.</p>`; })()}
                         ${reviewQueueHTML()}
                     </div>
 
@@ -423,9 +423,9 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                                 <button data-act="backupData" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm"><i class="fa-solid fa-download mr-1"></i> 일반 데이터 백업</button>
                                 <label class="px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition shadow-sm"><i class="fa-solid fa-upload mr-1"></i> 일반 백업 파일 불러오기<input type="file" accept=".json,application/json" data-on-change="restoreData(event)" class="hidden"></label>
                             </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">일반 백업에는 개인정보 보호를 위해 상담 기록이 포함되지 않습니다.</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">일반 백업에는 개인정보 보호를 위해 상담 기록이 포함되지 않습니다.</p>
                         </div>
-                        <p class="text-[11px] text-slate-400 dark:text-slate-500">교직어 데이터: ${escapeHTML(DATA_META.source)}${DATA_META.updatedAt ? ` · ${escapeHTML(DATA_META.updatedAt)} 기준` : ''} · 직접 작성 ${DATA_META.curated}개 / 전체 ${DB.length}개</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500">교직어 데이터: ${escapeHTML(DATA_META.source)}${DATA_META.updatedAt ? ` · ${escapeHTML(DATA_META.updatedAt)} 기준` : ''} · 직접 작성 ${DATA_META.curated}개 / 전체 ${DB.length}개</p>
                     </div>
 
                     <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col md:flex-row gap-4 md:items-center justify-between">
@@ -782,7 +782,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
                     </div>
                     <div id="qr-send-box" class="mx-auto w-full max-w-[360px] rounded-xl overflow-hidden border border-slate-200"></div>
                     <div class="flex items-center justify-center gap-3 text-sm font-bold text-slate-700 dark:text-slate-200"><button type="button" id="qr-prev" aria-label="이전 장" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700">‹</button><span id="qr-count" aria-live="polite">1 / ${n}</span><button type="button" id="qr-next" aria-label="다음 장" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700">›</button><button type="button" id="qr-play" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700">일시정지</button></div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">QR 안의 자료는 비밀번호로 암호화되어 있어요. 화면 밝기를 높이면 더 잘 읽혀요.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 text-center">QR 안의 자료는 비밀번호로 암호화되어 있어요. 화면 밝기를 높이면 더 잘 읽혀요.</p>
                 </div>`;
             let i = 0, playing = true;
             const show = () => { const box = document.getElementById('qr-send-box'); if (!box || m.classList.contains('hidden')) { stopQrTransfer(); return; } box.innerHTML = qrFrameSvg(frames[i]); document.getElementById('qr-count').textContent = `${i + 1} / ${n}`; };

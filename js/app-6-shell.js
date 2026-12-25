@@ -95,7 +95,7 @@
         }
 
         // ====================================================
-        // 3. 글자 크기 배율 (100% / 110% / 120%) · 1분 학급 세팅 마법사 · 빠른 실행 팔레트 (Ctrl+K)
+        // 3. 글자 크기 배율 (100% / 110% / 120%) · 우리 반 정보 창 · 빠른 실행 팔레트 (Ctrl+K)
         // ====================================================
         function applyFontScale() {
             const scale = ['100', '110', '120'].includes(String(getSettings().fontScale)) ? String(getSettings().fontScale) : '100';
@@ -130,7 +130,7 @@
                 <div>
                     <div class="flex items-start justify-between gap-4 mb-5">
                         <div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold mb-2 whitespace-nowrap">🪄 1분 학급 초기 세팅</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold mb-2 whitespace-nowrap">우리 반 정보</span>
                             <h3 id="setup-wizard-title" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">우리 반 학급·명단 통합 세팅</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">입력한 내용은 서버로 전송되지 않고 선생님의 기기(브라우저)에만 안전하게 저장됩니다.</p>
                         </div>
@@ -156,7 +156,7 @@
                     <div class="mb-5">
                         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                             <label for="wiz-names" class="text-xs font-bold text-slate-600 dark:text-slate-300">우리 반 학생 명렬표 <span class="font-normal text-slate-400 whitespace-nowrap">(뽑기·자리배치·생기부·상담 연동)</span></label>
-                            <button type="button" data-act="fillSampleClassNamesInWizard" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 whitespace-nowrap">✨ 예시 명렬표 채우기</button>
+                            <button type="button" data-act="fillSampleClassNamesInWizard" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 whitespace-nowrap">예시 명렬표 채우기</button>
                         </div>
                         <textarea id="wiz-names" rows="4" placeholder="줄바꿈 또는 쉼표(,)로 구분해 입력해 주세요. (예: 1.강하늘, 2.김바다, 3.박별...)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">${escapeHTML(names.join(', '))}</textarea>
                     </div>
@@ -377,16 +377,16 @@
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold mb-1.5">🧮 헷갈리는 일수·시간 1초 자동 계산</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold mb-1.5">헷갈리는 일수·시간 1초 자동 계산</span>
                             <h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">교무실 실무 계산기 · 복무 도우미</h3>
                         </div>
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <div class="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
-                        <button type="button" data-act="openCalcModal" data-arg="att" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'att' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">📅 수업일수 2/3 출석</button>
-                        <button type="button" data-act="openCalcModal" data-arg="sick" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'sick' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">🏥 병가 6일(48시간) 누계</button>
-                        <button type="button" data-act="openCalcModal" data-arg="trip" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'trip' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">🚌 체험학습 평일 일수</button>
-                        <button type="button" data-act="openCalcModal" data-arg="duty" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'duty' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">🗂️ 복무 신청 도우미</button>
+                        <button type="button" data-act="openCalcModal" data-arg="att" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'att' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">수업일수 2/3 출석</button>
+                        <button type="button" data-act="openCalcModal" data-arg="sick" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'sick' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">병가 6일(48시간) 누계</button>
+                        <button type="button" data-act="openCalcModal" data-arg="trip" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'trip' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">체험학습 평일 일수</button>
+                        <button type="button" data-act="openCalcModal" data-arg="duty" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'duty' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">복무 신청 도우미</button>
                     </div>
                     ${currentCalcTab === 'att' ? `
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
@@ -443,21 +443,21 @@
             if (currentCalcTab === 'att') {
                 const res = calcAttendance23(document.getElementById('calc-att-total')?.value, document.getElementById('calc-att-absent')?.value);
                 box.innerHTML = `
-                    <p class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">✅ 수료 최소 출석일수: <span class="underline">${res.requiredDays}일</span> 이상 (최대 결석 허용: ${res.maxAbsentDays}일)</p>
-                    <p class="text-slate-700 dark:text-slate-300 font-semibold">${res.remainAllowance >= 0 ? `현재 결석 ${res.currentAbsent}일 반영 시 수료 마지노선까지 ${res.remainAllowance}일 여유가 있습니다.` : `⚠️ 수료 기준 출석일수보다 ${Math.abs(res.remainAllowance)}일 부족합니다(유급·미수료 주의).`}</p>
+                    <p class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">수료 최소 출석일수: <span class="underline">${res.requiredDays}일</span> 이상 (최대 결석 허용: ${res.maxAbsentDays}일)</p>
+                    <p class="text-slate-700 dark:text-slate-300 font-semibold">${res.remainAllowance >= 0 ? `현재 결석 ${res.currentAbsent}일 반영 시 수료 마지노선까지 ${res.remainAllowance}일 여유가 있습니다.` : `수료 기준 출석일수보다 ${Math.abs(res.remainAllowance)}일 부족합니다(유급·미수료 주의).`}</p>
                 `;
             } else if (currentCalcTab === 'duty') {
                 refreshDutyHelper(box);
             } else if (currentCalcTab === 'sick') {
                 const res = calcSickLeave6(document.getElementById('calc-sick-d')?.value, document.getElementById('calc-sick-h')?.value, document.getElementById('calc-sick-m')?.value);
                 box.innerHTML = `
-                    <p class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">🏥 누적 사용량: ${escapeHTML(res.usedLabel)}</p>
+                    <p class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">누적 사용량: ${escapeHTML(res.usedLabel)}</p>
                     <p class="${res.needsDoctorNote ? 'text-rose-600 dark:text-rose-400 font-extrabold' : 'text-slate-700 dark:text-slate-300 font-semibold'}">${escapeHTML(res.remainLabel)}</p>
                 `;
             } else {
                 const res = calcWeekdaysBetween(document.getElementById('calc-trip-start')?.value, document.getElementById('calc-trip-end')?.value);
                 box.innerHTML = `
-                    <p class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">🚌 주말 제외 평일 일수: <span class="underline">${res.weekdays}일</span></p>
+                    <p class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">주말 제외 평일 일수: <span class="underline">${res.weekdays}일</span></p>
                     <p class="text-slate-700 dark:text-slate-300 font-semibold">전체 기간 ${res.totalDays}일 중 주말(토·일) ${res.weekendDays}일 제외 (기간 내 공휴일이 있다면 추가로 빼주세요)</p>
                 `;
             }
@@ -526,8 +526,8 @@
             if (!r.valid) { box.innerHTML = '<p class="font-bold text-slate-700 dark:text-slate-200">날짜를 골라 주세요.</p>'; return; }
             if (!allDay && r.minutes <= 0) { box.innerHTML = '<p class="font-bold text-rose-700 dark:text-rose-300">끝 시각이 시작 시각보다 늦어야 해요.</p>'; return; }
             box.innerHTML = `
-                    <p class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">🗂️ ${escapeHTML(r.kind)} · ${escapeHTML(r.hoursLabel)}</p>
-                    ${r.needsDoctor ? '<p class="font-extrabold text-rose-700 dark:text-rose-300">⚠️ 진단서가 필요해요</p>' : ''}
+                    <p class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">${escapeHTML(r.kind)} · ${escapeHTML(r.hoursLabel)}</p>
+                    ${r.needsDoctor ? '<p class="font-extrabold text-rose-700 dark:text-rose-300">진단서가 필요해요</p>' : ''}
                     <ol class="list-decimal pl-4 space-y-1 text-slate-700 dark:text-slate-200">${r.steps.map(st => `<li>${escapeHTML(st)}</li>`).join('')}</ol>
                     <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-indigo-100 dark:border-slate-700">
                         <div class="flex items-center justify-between gap-2 mb-1"><span class="font-bold text-slate-500 dark:text-slate-400">교감 선생님께 보낼 메시지</span><button type="button" id="duty-copy" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">복사</button></div>
@@ -541,39 +541,15 @@
             const c = document.getElementById('setup-wizard-content');
             if (!m || !c) return;
             c.innerHTML = `
-                <div class="space-y-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-extrabold mb-1.5 whitespace-nowrap">🧭 처음 오신 선생님을 위한 30초 안내</span>
-                            <h3 id="setup-wizard-title" class="text-base sm:text-xl font-black text-slate-900 dark:text-white">교직백서 1000 핵심 활용 가이드</h3>
-                        </div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                <div class="home-sheet">
+                    <div class="home-sheet-head"><h3 id="setup-wizard-title">사용법</h3><button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button></div>
+                    <div class="home-rows guide-rows">
+                        <section><h4>일상어로 검색하세요</h4><p>공문 용어가 떠오르지 않아도 "학생이 다쳤어요", "물건 살 때"처럼 찾으면 됩니다. 신규·저경력 필수 용어만 모아 볼 수도 있어요.</p></section>
+                        <section><h4>급할 때는 긴급 상황 SOS</h4><p>부상, 자해, 학대, 학교폭력, 강한 민원처럼 급한 일에 필요한 전화 버튼과 먼저 할 일, 보호자에게 할 말이 나옵니다.</p></section>
+                        <section><h4>수업과 문서</h4><p>타이머, 발표자 뽑기, 자리 배치를 전자칠판에 띄울 수 있어요. 문서 양식 20종과 생기부 글자 수·기재 금지어 점검도 있습니다.</p></section>
+                        <section><h4>기록은 이 기기에만</h4><p>학생 명단과 상담 기록은 서버로 보내지 않습니다. 나의 교직함에서 암호를 건 파일로 백업하세요.</p></section>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
-                            <span class="font-extrabold text-blue-600 dark:text-blue-400 block text-sm">1. 일상어로 검색 &amp; 역할별 필터</span>
-                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">공문 용어가 기억나지 않아도 <b>"학생이 다쳤어요"</b>, <b>"물건 살 때"</b>처럼 검색하거나 <b>🌱 신규·저경력 필수</b> 탭만 눌러 모아보세요.</p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
-                            <span class="font-extrabold text-rose-600 dark:text-rose-400 block text-sm">2. 위급할 땐 🚨 긴급 SOS 모달</span>
-                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">학생 부상, 학폭 초기, 강한 민원 전화, 미등교 발생 시 <b>골든타임 3단계 조치</b>와 <b>학부모 통화 대본</b>을 1초 만에 복사합니다.</p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
-                            <span class="font-extrabold text-emerald-600 dark:text-emerald-400 block text-sm">3. 교실 TV 전체화면 &amp; 칼퇴 도구</span>
-                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">타이머·발표자 뽑기·자리배치를 <b>전자칠판 전체화면</b>으로 띄우고, 20종 기안문과 생기부 바이트·금지어 점검으로 퇴근을 앞당기세요.</p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
-                            <span class="font-extrabold text-indigo-600 dark:text-indigo-400 block text-sm">4. 기기 내 저장 &amp; 암호화 백업</span>
-                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">학생 명단과 상담 일지는 외부 서버로 전송되지 않으며, <b>나의 교직함</b>에서 AES-256 암호화 파일 하나로 안전하게 백업·복원됩니다.</p>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
-                        <span class="text-xs text-slate-400 whitespace-nowrap">💡 <span class="kbd-hint"><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-mono">Ctrl+K</kbd> 또는 </span>상단 <b>⚡ 빠른 이동</b>으로 점프</span>
-                        <div class="flex gap-2 shrink-0">
-                            <button type="button" data-act="openSetupWizard" class="whitespace-nowrap px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">🪄 1분 학급 세팅 열기</button>
-                            <button type="button" data-act="closeSetupWizard" class="whitespace-nowrap px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">확인했어요</button>
-                        </div>
-                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2"><p class="editorial-help kbd-hint">어디서나 Ctrl+K를 누르면 빠른 이동이 열려요.</p><button type="button" data-act="openSetupWizard" class="ui-btn-primary ml-auto">우리 반 정보 넣기</button></div>
                 </div>`;
             m.classList.remove('hidden');
         }
@@ -625,7 +601,7 @@
                                     <td><strong>${escapeHTML(it.keyword)}</strong><br><small>${escapeHTML(it.category)}</small></td>
                                     <td>${escapeHTML(it.simple)}${metricStr}</td>
                                     <td>${escapeHTML(it.systemPath || '-')}</td>
-                                    <td>${escapeHTML(note ? '📝 ' + note : (it.tip || '-'))}</td>
+                                    <td>${escapeHTML(note ? '' + note : (it.tip || '-'))}</td>
                                 </tr>`;
                             }).join('')}
                         </tbody>
@@ -704,7 +680,7 @@
                 if (tm) {
                     const mins = Math.max(1, Math.min(180, Number(tm[1] || tm[2])));
                     naturalCmds.push({
-                        badge: '⚡ 즉시 실행', icon: 'fa-stopwatch', color: 'text-rose-500',
+                        badge: '즉시 실행', icon: 'fa-stopwatch', color: 'text-rose-500',
                         title: `${mins}분 타이머 즉시 시작 (전체화면)`,
                         sub: `교실 TV 전체화면 타이머를 ${mins}분(${mins * 60}초)으로 세팅하고 바로 시작합니다`,
                         run: () => { setTimerPreset(mins * 60); openPresent('timer'); startTimer(); }
@@ -712,7 +688,7 @@
                 }
                 if (/(다크\s*모드|라이트\s*모드|야간\s*모드|테마\s*변경|화면\s*모드)/.test(query)) {
                     naturalCmds.push({
-                        badge: '⚡ 즉시 실행', icon: 'fa-circle-half-stroke', color: 'text-amber-500',
+                        badge: '즉시 실행', icon: 'fa-circle-half-stroke', color: 'text-amber-500',
                         title: '다크 / 라이트 모드 즉시 전환',
                         sub: '현재 화면 테마를 즉시 반전합니다',
                         run: () => toggleQuickDarkMode()
@@ -721,7 +697,7 @@
                 const smartCalc = parseSmartCalcQuery(query);
                 if (smartCalc) {
                     naturalCmds.push({
-                        badge: '🧮 즉시 계산', icon: 'fa-calculator', color: 'text-indigo-600',
+                        badge: '즉시 계산', icon: 'fa-calculator', color: 'text-indigo-600',
                         title: smartCalc.title,
                         sub: `${smartCalc.sub} (클릭하면 상세 계산기 열기)`,
                         run: () => openCalcModal(smartCalc.tab)
@@ -730,13 +706,13 @@
                 const students = [...new Set([...getRecordStudents(), ...counselStudents()])];
                 students.filter(st => normalizeSearch(st).includes(q) || compactSearch(getChosung(st)).includes(qComp)).slice(0, 3).forEach(st => {
                     naturalCmds.push({
-                        badge: '👩‍🎓 학생 생기부', icon: 'fa-pen-nib', color: 'text-blue-600',
+                        badge: '학생 생기부', icon: 'fa-pen-nib', color: 'text-blue-600',
                         title: `[${st}] 생기부 문장 도우미 바로 열기`,
                         sub: `${st} 학생의 행동특성·세특·창체 초안 작성 화면으로 이동`,
                         run: () => { recordStudent = st; router.navigate('tools-record'); }
                     });
                     naturalCmds.push({
-                        badge: '💬 학생 상담', icon: 'fa-comments', color: 'text-emerald-600',
+                        badge: '학생 상담', icon: 'fa-comments', color: 'text-emerald-600',
                         title: `[${st}] 학부모·학생 상담 기록 보기`,
                         sub: `${st} 학생으로 필터링된 상담 기록장을 엽니다`,
                         run: () => { counselFilter.student = st; router.navigate('counsel'); }
@@ -788,7 +764,7 @@
                             <div class="text-xs text-slate-400 dark:text-slate-400 truncate">${escapeHTML(it.sub)}</div>
                         </div>
                     </div>
-                    <span class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHTML(it.badge)}</span>
+                    <span class="shrink-0 text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHTML(it.badge)}</span>
                 </button>
             `).join('');
             const activeEl = box.querySelector('[data-cmd-active="true"]');

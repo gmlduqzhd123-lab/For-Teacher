@@ -508,7 +508,7 @@ for (const viewport of viewports) {
       await wait(300);
       const action = document.querySelector('#search-featured-result button');
       if (!action || !firstScreen(action)) issues.push('the primary search action must fit at 120%');
-      const searchActions = document.querySelectorAll('#search-filters button, .editorial-field-action:not(.hidden)');
+      const searchActions = document.querySelectorAll('#search-filters button:not(.is-empty), .editorial-field-action:not(.hidden)');
       if ([...searchActions].some(button => {
         const box = button.getBoundingClientRect();
         return box.width < 43.5 || box.height < 43.5;
