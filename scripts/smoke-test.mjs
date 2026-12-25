@@ -234,6 +234,13 @@ for (const viewport of viewports) {
     failures.push(...missed.map(m => `${viewport.width}px: ${m}`));
     searchCases = cases.length;
   }
+  // 용어 창의 '관련 도구와 양식': 표(TERM_TOOLS)에 적은 것이 모두, 그것만 보임
+  failures.push(...(await page.evaluate(() => DB.filter(d => !d._baseId && !d._generated).flatMap(d => {
+    const want = (TERM_TOOLS[d.id] || '').split(' ').filter(Boolean).length; openDetail(d.id, false);
+    const head = [...document.querySelectorAll('#modal-content h3')].find(h => h.textContent === '관련 도구와 양식');
+    const got = head ? head.closest('section').querySelectorAll('.term-link').length : 0;
+    return got === want && !!head === want > 0 ? [] : [`term:${d.id} ${d.keyword}: 도구 링크 ${want}개여야 하는데 ${got}개`];
+  }))).map(m => `${viewport.width}px: ${m}`));
   await page.evaluate(() => openDetail(1)); await page.waitForTimeout(150);
   // Both base and supplemental terms must display their own verified sources.
   for (const id of [39, 71, 78, 135, 150, 3003, 3007]) {

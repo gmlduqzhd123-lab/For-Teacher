@@ -1849,8 +1849,7 @@
         "partner": {
           "school": "교감 · 행정실",
           "external": "교원소청심사위원회 · 교원단체 법률 상담"
-        },
-        "toolLinks": []
+        }
       },
       "related": [
         "법률 지원",
@@ -1949,15 +1948,7 @@
           "law": "2022 개정 교육과정 총론(교육부 고시 제2022-33호)",
           "guide": "",
           "query": "초·중등학교 교육과정"
-        },
-        "toolLinks": [
-          {
-            "label": "교사의 1년 월별 일정",
-            "view": "year",
-            "param": null,
-            "icon": "fa-calendar-days"
-          }
-        ]
+        }
       }
     },
     {
@@ -2007,8 +1998,7 @@
         "partner": {
           "school": "영재교육 담당 교사 · 교감",
           "external": "교육지원청 · 지원하는 영재교육기관"
-        },
-        "toolLinks": []
+        }
       },
       "related": [
         "범교과 학습 주제",
@@ -2063,8 +2053,7 @@
         "partner": {
           "school": "행정실 물품 담당자 · 정보 담당 교사(컴퓨터)",
           "external": "교육지원청 재산·물품 담당"
-        },
-        "toolLinks": []
+        }
       }
     },
     {
@@ -2117,8 +2106,7 @@
         "partner": {
           "school": "정보 담당 교사 · 행정실",
           "external": "소속 교육지원청 인증 담당자 · 나이스 통합콜센터 1600-7440"
-        },
-        "toolLinks": []
+        }
       },
       "related": [
         "NEIS (나이스)",
@@ -2174,15 +2162,7 @@
         "partner": {
           "school": "교육비 지원 담당자 · 행정실 · 교육복지사",
           "external": "읍·면·동 주민센터 · 복지로"
-        },
-        "toolLinks": [
-          {
-            "label": "학부모 상담 기록장 열기",
-            "view": "counsel",
-            "param": null,
-            "icon": "fa-comments"
-          }
-        ]
+        }
       },
       "related": [
         "학생맞춤통합지원",
@@ -2236,8 +2216,7 @@
         "partner": {
           "school": "교감",
           "external": "선거관리위원회 · 소속 교육청 감사·복무 담당"
-        },
-        "toolLinks": []
+        }
       },
       "related": [
         "청탁금지법",
@@ -2293,8 +2272,7 @@
         "partner": {
           "school": "교감",
           "external": "소속 교육청 교원인사 담당 · 재외교육기관포털 공고의 문의처"
-        },
-        "toolLinks": []
+        }
       }
     }
   ],

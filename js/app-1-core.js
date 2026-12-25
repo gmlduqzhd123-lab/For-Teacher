@@ -558,6 +558,39 @@
             { words: ['노트북 대여', '기기 대여'], terms: [146], situations: [], courses: [] },
             { words: ['교실이 추워요', '교실 수리', '전등', '컴퓨터 고장', '전자칠판 고장', '인터넷 안 돼요', '비품'], terms: [57, 43, 42], situations: [], courses: [] }
         ];
+        // 용어 창의 '관련 도구와 양식'. 용어마다 직접 고른 것만 보이고, NO_TOOLS에 있는 용어는 칸을 숨김
+        //   s01 상황 가이드 · w04 업무 순서 · t1 양식 · calc-att 계산기 · 그 밖은 화면 이름(MENU_PAGES)
+        const TERM_TOOLS = {
+            1: 'w04', 2: 'career', 3: 's04 w06 t12', 4: 's03 w05 t1', 5: 's15', 6: 'w06 t12', 7: 'career', 8: 'career', 10: 's01 t3', 11: 'w04', 12: 'w04',
+            13: 'w04', 16: 's12 t16', 20: 'w04', 21: 'career', 22: 'year', 23: 'year', 25: 'career', 26: 'career', 27: 'career', 30: 'year', 
+            49: 's11 t10', 50: 's01 s10 t3', 51: 'counsel s16', 52: 's13 t14', 56: 'w06 s04', 59: 's14 t13', 60: 'tools-doc', 65: 'tools-doc',
+            68: 'tools-record', 69: 'tools-record', 70: 'tools-record', 71: 'tools-record', 72: 'tools-record', 73: 'tools-record', 74: 'tools-record',
+            77: 'tools-record', 78: 'attendance t9 s10 calc-att', 79: 's06 t9 attendance calc-att', 80: 'attendance t7 t8 calc-trip', 81: 'attendance',
+            82: 'attendance', 83: 'attendance t17 calc-att', 88: 'calc-att', 89: 'calc-att', 90: 'calc-att', 92: 's03 w05', 93: 'w05', 94: 'w05', 95: 'w05',
+            96: 'w05', 97: 's08 s02 w09', 99: 'w09 s19', 100: 'w07 t6 counsel', 101: 's02 t11 counsel', 102: 'tools-board t18', 103: 'w08 t19', 104: 'w08 t19',
+            105: 'w08 t19', 106: 'w08 t19', 107: 'w08', 108: 's13', 109: 's13 t14', 110: 's13 t14', 113: 'w10', 118: 'tools-board t12',
+            119: 's09 w01 t2 tools-board', 120: 's09 w01 t2 tools-board', 121: 's09 w01 t2', 123: 'w02 t4', 124: 'w02 t4', 126: 's01', 127: 's01', 131: 's10 t8',
+            134: 's11 t10', 135: 's11 t10', 140: 'w03 tools-edutech', 141: 'tools-edutech', 142: 'tools-edutech', 143: 'w03 tools-edutech',
+            144: 'w03 tools-edutech', 145: 'tools-edutech', 147: 'start year tools-board', 149: 'tools-class timetable', 150: 's07 t20',
+            151: 'tools-board year start',
+            1001: 's05 t15 calc-sick calc-duty', 1002: 's01 t3', 1003: 'career', 1004: 'w03 tools-edutech t13', 2001: 'tools-record s15 t17', 2002: 'w05',
+            2003: 'w09', 2004: 's03 w05', 2005: 's03 w05', 3001: 't15 calc-duty', 3002: 's12 t16', 3003: 't15 calc-duty', 3007: 's17', 3008: 's05 t15',
+            3009: 't15', 3010: 't15', 3017: 'year', 3018: 's16 counsel', 3019: 'counsel', 3020: 's18', 3022: 's16 counsel', 3023: 's07', 3024: 's14 t13',
+            3026: 's04 w06 t12', 3027: 's19', 3030: 's12', 3034: 'start', 3035: 's20 counsel', 3037: 's21', 3038: 's15', 3039: 'timetable',
+            3042: 'tools-record timetable', 3047: 'counsel'
+        };
+        const NO_TOOLS = [9, 14, 15, 17, 18, 19, 24, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 53, 54, 55, 57, 58, 61, 62, 63, 64, 66, 67, 75, 76, 84, 85, 86, 87, 91, 98, 111, 112, 114, 115, 116, 117, 122, 125, 128, 129, 130, 132, 133, 136, 137, 138, 139, 146, 148, 152, 3004, 3005, 3006, 3011, 3012, 3013, 3014, 3015, 3016, 3021, 3025, 3028, 3029, 3031, 3032, 3033, 3036, 3040, 3041, 3043, 3044, 3045, 3046, 3048, 3049];
+        const CALC_NAMES = { att: '출석일수 계산기', sick: '병가 일수 계산기', trip: '체험학습 일수 계산기', duty: '복무 신청 도우미' };
+        function termTools(id) {
+            return (TERM_TOOLS[canonicalTermId(id)] || '').split(' ').filter(Boolean).map(key => {
+                const [, kind, no] = /^([swt])(\d+)$/.exec(key) || [];
+                if (kind === 's') { const s = SITUATIONS.find(x => x.publicId === `situation:${no}`); return s && { label: `상황 가이드: ${s.title}`, view: 'situations', param: s.publicId }; }
+                if (kind === 'w') { const c = NAVIGATOR_COURSES.find(x => x.publicId === `workflow:${no}`); return c && { label: `업무 순서: ${c.title}`, view: 'navigator', param: c.publicId }; }
+                if (kind === 't') { const t = DOC_TEMPLATES.find(x => x.id === key); return t && { label: `양식: ${t.title}`, view: 'tools-doc', param: t.id }; }
+                if (key.startsWith('calc-')) return CALC_NAMES[key.slice(5)] && { label: CALC_NAMES[key.slice(5)], calc: key.slice(5) };
+                const page = MENU_PAGES.find(p => p[0] === key); return page && { label: page[1], view: key, param: '' };
+            }).filter(Boolean);
+        }
         const QUICK_CONVERSATIONAL_CHIPS = [
             { label: '학생이 다쳤어요', query: '학생이 다쳤어요' },
             { label: '물건 살 때(품의)', query: '물건 살 때' },
@@ -697,7 +730,6 @@
             item.vsGroup = vsGroup;
             item.faq = enrich.faq || playbook.faq || [];
             item.legalBasis = enrich.legalBasis || playbook.legalBasis || { law: '초·중등교육법', guide: '시도교육청 지침', query: '초중등교육법' };
-            item.toolLinks = enrich.toolLinks || playbook.toolLinks || [];
             item.partner = enrich.partner || playbook.partner || { school: '교무기획부 · 행정실', external: '관할 교육지원청' };
             return item;
         }

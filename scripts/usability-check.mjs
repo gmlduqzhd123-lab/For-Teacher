@@ -217,6 +217,11 @@ for (const [query, expected] of [
 assert.equal(new Set(search.rankTerms('초등 가족수당').map(item => item.id)).size, search.rankTerms('초등 가족수당').length);
 for (const query of ['학생이 다쳤어요', '다침']) assert(search.rankTerms(query).slice(0, 3).some(item => item.id === 1002));
 
+{ // 용어 창의 도구 링크: 용어마다 TERM_TOOLS나 NO_TOOLS 가운데 한 곳에만 있어야 함
+  const { TERM_TOOLS, NO_TOOLS } = new Function(`${between('const TERM_TOOLS = {', 'const CALC_NAMES')}; return { TERM_TOOLS, NO_TOOLS };`)();
+  const listed = [...Object.keys(TERM_TOOLS).map(Number), ...NO_TOOLS].sort((a, b) => a - b);
+  assert.deepEqual(listed, [...terms.terms, ...extraTerms.terms].map(t => t.id).sort((a, b) => a - b), '도구 링크를 정하지 않았거나 두 번 적은 용어 (js/app-1-core.js TERM_TOOLS·NO_TOOLS)');
+}
 // 일상어 검색 연결: 용어 번호는 실제 용어(terms.json), 상황·코스 번호는 public-links.json에 있어야 함 (예전 번호가 남아 엉뚱한 용어로 연결되는 것 방지)
 {
   const SEARCH_LINKS = new Function(`${between('const SEARCH_LINKS =', 'const QUICK_CONVERSATIONAL_CHIPS')}; return SEARCH_LINKS;`)();

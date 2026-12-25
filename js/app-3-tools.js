@@ -1387,7 +1387,7 @@
 
             const sec = (title, inner, side = '') => `<section><div class="term-head"><h3>${title}</h3>${side}</div>${inner}</section>`;
             const list = items => `<ul>${items.map(x => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
-            const calcKind = { '복무·휴가': 'duty', '현장체험학습': 'trip', '학적·출결': 'att' }[item.category];
+            const tools = termTools(item._baseId || item.id), calc = ['sick', 'att'].find(k => tools.some(t => t.calc === k)); // 이 창에서 바로 되는 계산기
             content.innerHTML = `
                 <div class="term">
                     <header>
@@ -1418,8 +1418,8 @@
                     ${item.tip ? sec('엽쌤의 실무 팁', `<p>${escapeHTML(item.tip)}</p>`) : ''}
                     ${item.partner ? sec('누구에게 물어볼까요?', `<p><b>교내</b> ${escapeHTML(item.partner.school)}</p><p><b>교육청·외부</b> ${escapeHTML(item.partner.external)}</p>${schoolContactHTML(`${item.keyword} ${item.category} ${item.partner.school}`)}<p class="term-sub">학교마다 업무분장이 달라요.</p>${askNoteButtonHTML(item.keyword, item.partner.school)}`) : ''}
                     ${item.systemPath ? sec('나이스·K-에듀파인 경로', `<p>${escapeHTML(item.systemPath)}</p>`, `<button type="button" class="term-link" data-sys-path="${escapeHTML(item.systemPath)}" data-on-click="copyText(this.dataset.sysPath, '시스템 경로를 복사했습니다.')">복사</button>`) : ''}
-                    ${(item.toolLinks && item.toolLinks.length) || calcKind ? sec('관련 도구와 양식', `<div class="term-links">${(item.toolLinks || []).map(tl => `<button type="button" class="term-link" data-view="${escapeHTML(tl.view)}" data-param="${escapeHTML(tl.param || '')}" data-on-click="closeModal(false); router.navigate(this.dataset.view, this.dataset.param)">${escapeHTML(tl.label)}</button>`).join('')}${calcKind ? `<button type="button" class="term-link" data-on-click="closeModal(true); openCalcModal('${calcKind}')">${calcKind === 'duty' ? '복무 신청 도우미' : calcKind === 'trip' ? '체험학습 일수 계산기' : '출석일수 계산기'}</button>` : ''}</div>${calcKind ? `
-                    <details class="term-calc"><summary>이 창에서 바로 계산하기</summary>${calcKind === 'duty' ? `
+                    ${tools.length ? sec('관련 도구와 양식', `<div class="term-links">${tools.map(t => t.calc ? `<button type="button" class="term-link" data-calc="${t.calc}" data-on-click="closeModal(true); openCalcModal(this.dataset.calc)">${escapeHTML(t.label)}</button>` : `<button type="button" class="term-link" data-view="${escapeHTML(t.view)}" data-param="${escapeHTML(t.param)}" data-on-click="closeModal(false); router.navigate(this.dataset.view, this.dataset.param)">${escapeHTML(t.label)}</button>`).join('')}</div>${calc ? `
+                    <details class="term-calc"><summary>이 창에서 바로 계산하기</summary>${calc === 'sick' ? `
                         <div><label>병가 일수<input id="inl-sick-d" type="number" min="0" value="4" data-on-input="updateInlineSick()"></label><label>시간<input id="inl-sick-h" type="number" min="0" value="5" data-on-input="updateInlineSick()"></label><label>분<input id="inl-sick-m" type="number" min="0" value="30" data-on-input="updateInlineSick()"></label></div>
                         <p id="inl-calc-out">${escapeHTML(calcSickLeave6(4,5,30).usedLabel + ' · ' + calcSickLeave6(4,5,30).remainLabel)}</p>` : `
                         <div><label>연간 수업일수<input id="inl-att-t" type="number" min="1" value="190" data-on-input="updateInlineAttendance()"></label><label>현재 결석일수<input id="inl-att-a" type="number" min="0" value="0" data-on-input="updateInlineAttendance()"></label></div>
