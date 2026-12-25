@@ -125,9 +125,9 @@
             if (!yearPrepNeeded()) return '';
             const done = yearPrepDoneSteps().length, target = yearPrepTarget();
             return `
-                    <section id="home-year-prep" class="mt-5 p-4 rounded-2xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-900/20 flex flex-wrap items-center justify-between gap-3" aria-label="새 학년 준비">
-                        <p class="text-sm font-bold text-indigo-900 dark:text-indigo-100"><i class="fa-solid fa-seedling mr-1" aria-hidden="true"></i>${target}학년도 준비 ${done ? `${done}/${YEAR_PREP_STEPS.length} 완료` : ''}<span class="block font-semibold">작년 반 이름·명단·시간표를 새 반으로 바꿔 주세요.</span></p>
-                        <div class="flex gap-2"><button type="button" data-act="openYearPrep" class="min-h-[40px] px-4 rounded-xl bg-indigo-700 text-white text-xs font-bold">${done ? '이어서 하기' : '차례로 바꾸기'}</button><button type="button" data-act="laterYearPrep" class="min-h-[40px] px-3 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">일주일 뒤에</button></div>
+                    <section id="home-year-prep" class="home-note" aria-label="새 학년 준비">
+                        <p><b>${target}학년도 준비 ${done ? `${done}/${YEAR_PREP_STEPS.length} 완료` : ''}</b> 작년 반 이름·명단·시간표를 새 반으로 바꿔 주세요.</p>
+                        <div><button type="button" data-act="openYearPrep">${done ? '이어서 하기' : '차례로 바꾸기'}</button><button type="button" class="home-note-later" data-act="laterYearPrep">일주일 뒤에</button></div>
                     </section>`;
         }
         function laterYearPrep() { const d = new Date(); d.setDate(d.getDate() + 7); saveSetting('yearPrepLater', ymd(d)); router.render(); }

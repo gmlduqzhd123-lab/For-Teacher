@@ -153,6 +153,25 @@ for (const viewport of viewports) {
     const overflow = await page.evaluate(() => { const a = document.getElementById('app-view'); return a.scrollWidth - a.clientWidth; });
     if (overflow > 1) failures.push(`${viewport.width}px ${view}: content is ${overflow}px wider than the screen`);
   }
+  // 홈: 분야별 바로가기·곧 바뀌는 법령·목록 창이 열리고, 홈에서 뺀 기능이 전체 메뉴에 남아 있는지
+  const homeIssues = await page.evaluate(() => {
+    const issues = [], modal = document.getElementById('setup-wizard-modal'), body = document.getElementById('setup-wizard-content');
+    router.navigate('home');
+    if (document.querySelectorAll('.home-tiles button').length !== 5) issues.push('home must show 5 sections');
+    if (!/근거 법령 조문 \d+곳 확인/.test(document.querySelector('.home-hero').textContent)) issues.push('home must show when the laws were checked');
+    const laws = upcomingLaws(new Date(2026, 11, 25));
+    if (!laws.length || upcomingLaws(new Date(2099, 0, 1)).length) issues.push('upcoming laws must drop out after their date');
+    for (const [name, open] of [['laws', () => openUpcomingLaws()], ...['records', 'monthly', 'pins', 'first'].map(k => [k, () => openHomeSheet(k)])]) {
+      open(); if (modal.classList.contains('hidden') || !document.getElementById('setup-wizard-title')) issues.push(`${name}: list window must open`);
+      for (const bad of window.__checkActions()) issues.push(`${name}: button is not connected: ${bad}`);
+      if (body.scrollWidth > body.clientWidth + 1) issues.push(`${name}: list window overflows`);
+      closeSetupWizard();
+    }
+    const menu = document.getElementById('mobile-menu-modal').textContent;
+    for (const word of ['내 고정핀', '음성 검색', '빠른 이동', '이달의 브리핑', '출석·병가 계산기', '교직력 테스트', '역할별 시작 코스', '오늘 우리 반']) if (!menu.includes(word)) issues.push(`full menu must keep ${word}`);
+    return issues;
+  });
+  failures.push(...homeIssues.map(issue => `${viewport.width}px: ${issue}`));
   // 우리 학교 팩·물어볼 것·오늘 우리 반: 저장 → 홈에 보임 → 담당자 표시까지, 일정이 많아도 마감이 가려지지 않는지
   const schoolIssues = await page.evaluate(() => {
     const issues = [], day = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
@@ -366,7 +385,7 @@ for (const viewport of viewports) {
       for (const mode of ['light', 'dark']) {
         router.navigate('search');
         const hint = document.querySelector('#app-view .editorial-help');
-        if (contrast(hint, document.getElementById('app-view')) < 4.5 || !getComputedStyle(hint).fontFamily.includes('Maru Buri')) issues.push(mode + ': search guidance readability');
+        if (contrast(hint, document.getElementById('app-view')) < 4.5 || !getComputedStyle(hint).fontFamily.includes('Pretendard')) issues.push(mode + ': search guidance readability');
         if (document.querySelector('#app-view h2').textContent !== '검색' || document.getElementById('mob-search').getAttribute('aria-current') !== 'page') issues.push(mode + ': search route name or active tab');
         menuButton.focus();
         menuButton.click();

@@ -541,6 +541,5 @@
         }
         function recentChangesHomeHTML() {
             const list = recentChangedItems(); if (!list.length) return '';
-            const fixes = list.filter(x => x.fix).length;
-            return `<button type="button" data-nav="mybox" data-nav-param="changes" class="editorial-recent-changes"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span>최근 바뀐 내용 <b>${list.length}개</b>${fixes ? ` · 고친 내용 ${fixes}개` : ''}</span><span aria-hidden="true">→</span></button>`;
+            return `<div class="home-more"><button type="button" data-nav="mybox" data-nav-param="changes">이 앱에서 최근 바뀐 내용 ${list.length}개</button></div>`;
         }
