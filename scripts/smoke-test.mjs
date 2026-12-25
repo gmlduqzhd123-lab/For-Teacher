@@ -239,6 +239,9 @@ for (const viewport of viewports) {
     const want = (TERM_TOOLS[d.id] || '').split(' ').filter(Boolean).length; openDetail(d.id, false);
     const head = [...document.querySelectorAll('#modal-content h3')].find(h => h.textContent === '관련 도구와 양식');
     const got = head ? head.closest('section').querySelectorAll('.term-link').length : 0;
+    const ask = [...document.querySelectorAll('#modal-content h3')].find(h => h.textContent === '누구에게 물어볼까요?')?.closest('section').querySelectorAll('p b') || [];
+    const askWant = [d.partner?.school, d.partner?.external].filter(Boolean).length;
+    if (!askWant || ask.length !== askWant) return [`term:${d.id} ${d.keyword}: 문의처 ${askWant}줄이어야 하는데 ${ask.length}줄`];
     return got === want && !!head === want > 0 ? [] : [`term:${d.id} ${d.keyword}: 도구 링크 ${want}개여야 하는데 ${got}개`];
   }))).map(m => `${viewport.width}px: ${m}`));
   await page.evaluate(() => openDetail(1)); await page.waitForTimeout(150);
