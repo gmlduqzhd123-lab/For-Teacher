@@ -1168,7 +1168,7 @@
                     <span class="font-extrabold text-slate-900 dark:text-white">${escapeHTML(res.title)}</span>
                     <span class="${res.warn ? 'text-rose-600 dark:text-rose-400 font-extrabold' : 'text-blue-700 dark:text-blue-300 font-semibold'}">· ${escapeHTML(res.sub)}</span>
                 </div>
-                <button type="button" data-on-click="openCalcModal('${res.tab}')" class="shrink-0 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-bold hover:bg-blue-100">계산기 열기 →</button>
+                <button type="button" data-on-click="openCalcModal('${res.tab}')" class="ui-btn shrink-0">계산기 열기 →</button>
             </div>`;
         }
 
@@ -1622,7 +1622,7 @@
                             <summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">검수 우선 ${q.length}개 (${done}개 완료) · 대조표 받기</summary>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어를 열어 확인일, 적용 범위와 대조한 근거를 볼 수 있어요. 수정이 필요한 내용은 &lsquo;틀린 내용 신고&rsquo;로 알려 주세요.</p>
                             <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><button type="button" data-id="${x.item.id}" data-on-click="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
-                            <div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="exportReviewSheet" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold"><i class="fa-solid fa-file-csv"></i> 대조표 엑셀(CSV)</button><button type="button" data-act="printReviewSheet" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 대조표 인쇄</button></div>
+                            <div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="exportReviewSheet" class="ui-btn-primary"><i class="fa-solid fa-file-csv"></i> 대조표 엑셀(CSV)</button><button type="button" data-act="printReviewSheet" class="ui-btn"><i class="fa-solid fa-print"></i> 대조표 인쇄</button></div>
                         </details>`;
         }
         function reviewSheetRows() {

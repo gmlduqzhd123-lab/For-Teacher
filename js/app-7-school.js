@@ -114,9 +114,9 @@
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div><span class="ui-chip bg-blue-50 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200">받은 우리 학교 팩</span>
-                        <h3 id="setup-wizard-title" class="mt-2 text-xl font-black text-slate-900 dark:text-white">${escapeHTML(pack.name || '이름 없는 팩')}</h3>
+                        <h3 id="setup-wizard-title">${escapeHTML(pack.name || '이름 없는 팩')}</h3>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">업무 담당 ${pack.contacts.length}개 · 학교 일정 ${pack.events.length}개${pack.updatedAt ? ` · ${escapeHTML(pack.updatedAt)} 기준` : ''}</p></div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button>
                     </div>
                     ${pack.contacts.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><p class="text-sm font-bold text-slate-900 dark:text-white mb-1">누구에게 묻나</p><ul class="text-xs text-slate-700 dark:text-slate-200 space-y-0.5 max-h-40 overflow-y-auto">${pack.contacts.map(ct => `<li>${escapeHTML(ct.duty)} → <b>${escapeHTML(ct.who)}</b></li>`).join('')}</ul></div>` : ''}
                     ${upcoming.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><p class="text-sm font-bold text-slate-900 dark:text-white mb-1">다가오는 일정</p><ul class="text-xs text-slate-700 dark:text-slate-200 space-y-0.5">${upcoming.map(e => `<li>${escapeHTML(eventRange(e))} ${escapeHTML(e.title)}</li>`).join('')}</ul></div>` : ''}
@@ -164,19 +164,19 @@
         function openSchoolPackEditor() {
             const m = document.getElementById('setup-wizard-modal'); const c = document.getElementById('setup-wizard-content'); if (!m || !c) return;
             const p = getSchoolPack();
-            const f = 'mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100';
+            const f = 'field-in';
             c.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
-                        <div><h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">우리 학교 팩 고치기</h3>
+                        <div><h3 id="setup-wizard-title">우리 학교 팩 고치기</h3>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">한 줄에 하나씩 적어요. 같은 학교 선생님과 링크로 나눠 쓸 수 있어요.</p></div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button>
                     </div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">팩 이름<input id="sp-name" maxlength="60" value="${escapeHTML(p.name || getSettings().schoolName || '')}" placeholder="예: 햇살초 2027학년도" class="${f}"></label>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">누구에게 묻나 (업무 = 담당)
+                    <label class="field">팩 이름<input id="sp-name" maxlength="60" value="${escapeHTML(p.name || getSettings().schoolName || '')}" placeholder="예: 햇살초 2027학년도" class="${f}"></label>
+                    <label class="field">누구에게 묻나 (업무 = 담당)
                         <textarea id="sp-contacts" rows="6" class="${f} font-mono" placeholder="학적·전입·전출 = 교무부 김OO 선생님&#10;방과후·돌봄 = 방과후 담당 이OO&#10;급식·알레르기 = 영양교사&#10;학교폭력 = 생활교육부장">${escapeHTML(p.contacts.map(ct => `${ct.duty} = ${ct.who}`).join('\n'))}</textarea></label>
                     <p class="text-xs text-amber-800 dark:text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>이름·부서 정도만 적고 전화번호 같은 개인 연락처는 넣지 마세요. 링크를 받은 사람은 그대로 볼 수 있어요.</p>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">학교 일정 (날짜 일정 · 여러 날이면 시작~끝)
+                    <label class="field">학교 일정 (날짜 일정 · 여러 날이면 시작~끝)
                         <textarea id="sp-events" rows="6" class="${f} font-mono" placeholder="2027-03-02 입학식·시업식&#10;2027-04-12~2027-04-16 학부모 상담주간&#10;2027-05-20 현장체험학습">${escapeHTML(p.events.map(e => `${eventRange(e)} ${e.title}`).join('\n'))}</textarea></label>
                     <p class="text-xs text-slate-500 dark:text-slate-400">학교 달력(.ics) 파일이 있으면 교직함의 [학사일정 파일 가져오기]로 한 번에 넣을 수 있어요.</p>
                     <div class="flex justify-end gap-2"><button type="button" data-act="closeSetupWizard" class="ui-btn">취소</button><button type="button" data-act="saveSchoolPackEditor" class="ui-btn-primary">저장</button></div>
@@ -330,7 +330,7 @@
             const today = ymd(new Date());
             const coming = p.events.filter(e => (e.end || e.date) >= today), upcoming = coming.slice(0, 5), later = coming.slice(5);
             const row = e => `<li class="flex gap-2"><span class="shrink-0 font-bold tabular-nums text-blue-700 dark:text-blue-300">${escapeHTML(eventShort(e))}</span><span class="text-slate-700 dark:text-slate-200">${escapeHTML(e.title)}</span></li>`;
-            const btn = 'min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 inline-flex items-center gap-1 cursor-pointer';
+            const btn = 'ui-btn';
             return `
                     <div id="school-pack-card" class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -342,12 +342,12 @@
                         ${upcoming.length ? `<ul class="space-y-1 text-xs">${upcoming.map(row).join('')}</ul>` : ''}
                         ${later.length ? `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">다음 일정 ${later.length}개 더 보기</summary><ul class="mt-2 space-y-1 text-xs max-h-72 overflow-y-auto" tabindex="0" aria-label="다음 학교 일정">${later.map(row).join('')}</ul></details>` : ''}
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" data-act="openSchoolPackEditor" class="${btn} !bg-blue-700 !text-white hover:!bg-blue-800"><i class="fa-solid fa-pen" aria-hidden="true"></i>${schoolPackEmpty(p) ? '만들기' : '고치기'}</button>
+                            <button type="button" data-act="openSchoolPackEditor" class="ui-btn-primary"><i class="fa-solid fa-pen" aria-hidden="true"></i>${schoolPackEmpty(p) ? '만들기' : '고치기'}</button>
                             <label class="${btn}"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>학사일정 파일(.ics) 가져오기<input type="file" accept=".ics,text/calendar" class="sr-only" data-on-change="importSchoolICS(this)"></label>
                             <button type="button" data-act="copySchoolPackLink" class="${btn}"><i class="fa-solid fa-link" aria-hidden="true"></i>링크 복사</button>
                             <button type="button" data-act="exportSchoolPackFile" class="${btn}"><i class="fa-solid fa-download" aria-hidden="true"></i>파일로 저장</button>
                             <label class="${btn}"><i class="fa-solid fa-upload" aria-hidden="true"></i>받은 파일 열기<input type="file" accept=".json,application/json" class="sr-only" data-on-change="importSchoolPackFile(this)"></label>
-                            ${schoolPackEmpty(p) ? '' : `<button type="button" data-act="clearSchoolPack" class="${btn} !text-rose-700 dark:!text-rose-300">지우기</button>`}
+                            ${schoolPackEmpty(p) ? '' : `<button type="button" data-act="clearSchoolPack" class="${btn} is-danger">지우기</button>`}
                         </div>
                     </div>`;
         }
@@ -383,7 +383,7 @@
             form.className = 'mt-2 flex flex-wrap gap-2';
             form.dataset.onSubmit = 'event.preventDefault(); saveAskNoteInput(this)';
             form.dataset.text = topic; form.dataset.who = who;
-            form.innerHTML = `<label class="w-full text-xs font-bold text-blue-900 dark:text-blue-100">${escapeHTML(topic)}에서 무엇이 궁금한가요?<input maxlength="120" enterkeyhint="done" placeholder="예: 신청은 언제까지 하나요?" class="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-700 text-sm font-normal text-slate-800 dark:text-slate-100"></label><button type="submit" class="ui-btn-primary min-h-[44px]">담기</button>`;
+            form.innerHTML = `<label class="field w-full">${escapeHTML(topic)}에서 무엇이 궁금한가요?<input maxlength="120" enterkeyhint="done" placeholder="예: 신청은 언제까지 하나요?" class="field-in font-normal"></label><button type="submit" class="ui-btn-primary min-h-[44px]">담기</button>`;
             this.replaceWith(form);
             form.querySelector('input').focus();
         }
@@ -424,15 +424,15 @@
         }
         function askNotesCardHTML(card) {
             const list = getAskNotes(); const open = list.filter(n => !n.done);
-            const f = 'min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100';
+            const f = 'field-in';
             const whoOptions = [...new Set(getSchoolPack().contacts.map(c => c.who))];
             return `
                     <div id="ask-notes-card" class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-regular fa-circle-question text-blue-600"></i> 물어볼 것 노트 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">남은 질문 ${open.length}개</span></h3>
                             <div class="flex flex-wrap gap-2">
-                                <button type="button" data-act="copyAskNotes" class="min-h-[40px] px-3 rounded-xl text-xs font-bold bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200"><i class="fa-regular fa-copy mr-1" aria-hidden="true"></i>담당자별로 복사</button>
-                                ${list.length > open.length ? `<button type="button" data-act="clearDoneAskNotes" class="min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">다 물어본 것 지우기</button>` : ''}
+                                <button type="button" data-act="copyAskNotes" class="ui-btn"><i class="fa-regular fa-copy mr-1" aria-hidden="true"></i>담당자별로 복사</button>
+                                ${list.length > open.length ? `<button type="button" data-act="clearDoneAskNotes" class="ui-btn">다 물어본 것 지우기</button>` : ''}
                             </div>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300">처음 하는 일에서 생긴 질문을 모아 두었다가 한 번에 물어보세요. 업무 풀이·용어 창의 <b>물어볼 것에 담기</b>로도 넣을 수 있어요. <b>학생 이름이나 개인정보는 적지 마세요.</b> ${Vault.wide ? '이 노트는 개인 기록 잠금으로 보호돼요.' : '이 노트는 잠기지 않아요. 백업·보안의 개인 기록 잠금에서 함께 잠글 수 있어요.'}</p>
@@ -443,12 +443,9 @@
                             <datalist id="ask-note-who-list">${whoOptions.map(w => `<option value="${escapeHTML(w)}"></option>`).join('')}</datalist>
                             <button type="submit" class="ui-btn-primary min-h-[44px]">담기</button>
                         </form>
-                        ${list.length ? `<ul class="space-y-1.5">${list.map(n => `
-                            <li class="flex items-center gap-3 min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 ${n.done ? 'bg-slate-50 dark:bg-slate-900/50' : 'bg-white dark:bg-slate-800'}">
-                                <input type="checkbox" id="an-${escapeHTML(n.id)}" ${n.done ? 'checked' : ''} data-act="toggleAskNote" data-arg="${escapeHTML(n.id)}" class="w-5 h-5 shrink-0 accent-blue-600 cursor-pointer">
-                                <label for="an-${escapeHTML(n.id)}" class="flex-1 min-w-0 text-sm cursor-pointer ${n.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100 font-semibold'}">${escapeHTML(n.text)}${n.who ? ` <span class="text-xs font-bold text-blue-700 dark:text-blue-300">→ ${escapeHTML(n.who)}</span>` : ''}</label>
-                                <button type="button" data-act="removeAskNote" data-arg="${escapeHTML(n.id)}" aria-label="질문 지우기: ${escapeHTML(n.text.slice(0, 30))}" class="shrink-0 w-10 h-10 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-                            </li>`).join('')}</ul>` : ''}
+                        ${list.length ? `<ul class="mini-rows">${list.map(n => `
+                            <li><label class="check${n.done ? ' is-done' : ''}"><input type="checkbox" ${n.done ? 'checked' : ''} data-act="toggleAskNote" data-arg="${escapeHTML(n.id)}"><span>${escapeHTML(n.text)}${n.who ? ` <small>→ ${escapeHTML(n.who)}</small>` : ''}</span></label>
+                                <button type="button" class="icon-btn" data-act="removeAskNote" data-arg="${escapeHTML(n.id)}" aria-label="질문 지우기: ${escapeHTML(n.text.slice(0, 30))}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></li>`).join('')}</ul>` : ''}
                     </div>`;
         }
 
@@ -488,7 +485,7 @@
                             </div>
                         </div>
                         <div class="p-5 rounded-3xl bg-white/10">
-                            <label for="present-memo-input" class="block text-sm font-bold text-amber-300 mb-2"><i class="fa-solid fa-chalkboard mr-1" aria-hidden="true"></i>오늘의 안내 (눌러서 고치기)</label>
+                            <label for="present-memo-input" class="field mb-2"><i class="fa-solid fa-chalkboard mr-1" aria-hidden="true"></i>오늘의 안내 (눌러서 고치기)</label>
                             <textarea id="present-memo-input" data-on-input="saveSetting('presentNote', this.value)" rows="7" class="w-full p-4 rounded-2xl bg-white/10 border-2 border-white/20 text-white font-extrabold leading-relaxed outline-none focus:border-amber-300 resize-none" style="font-size:min(4.4vw,3.6vh)">${escapeHTML(note)}</textarea>
                         </div>
                     </div>
@@ -529,7 +526,7 @@
             const fixes = list.filter(x => x.fix), adds = list.filter(x => !x.fix);
             const target = x => x.termId ? `data-act="openDetail" data-arg-num="${x.termId}"` : `data-nav="${x.nav}" data-nav-param="${escapeHTML(x.id)}"`;
             const fixRow = x => `<li><button type="button" ${target(x)} class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-left text-sm"><b class="text-slate-900 dark:text-white">${escapeHTML(x.title)}</b> <span class="text-slate-700 dark:text-slate-200">${escapeHTML(x.note)}</span> <span class="text-xs text-slate-600 dark:text-slate-300 tabular-nums">${escapeHTML(x.date)}</span></button></li>`;
-            const chip = x => `<button type="button" ${target(x)} class="min-h-[40px] px-3 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-900/30">${escapeHTML(x.title)}</button>`;
+            const chip = x => `<button type="button" ${target(x)} class="ui-btn">${escapeHTML(x.title)}</button>`;
             const groups = {};
             adds.forEach(x => (groups[x.note] = groups[x.note] || []).push(x));
             return `

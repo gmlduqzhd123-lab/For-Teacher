@@ -131,23 +131,23 @@
                 <div>
                     <div class="flex items-start justify-between gap-4 mb-5">
                         <div>
-                            <h3 id="setup-wizard-title" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">우리 반 정보</h3>
+                            <h3 id="setup-wizard-title">우리 반 정보</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">적은 내용은 서버로 보내지 않고 이 기기에만 저장돼요. 문서 양식과 상담표에 저절로 들어갑니다.</p>
                         </div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">학교명
-                            <input id="wiz-school" value="${escapeHTML(s.schoolName || '')}" placeholder="예: 행복초등학교" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">
+                        <label class="field">학교명
+                            <input id="wiz-school" value="${escapeHTML(s.schoolName || '')}" placeholder="예: 행복초등학교" class="field-in">
                         </label>
-                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">학년·반
-                            <input id="wiz-class" value="${escapeHTML(s.className || '')}" placeholder="예: 3학년 2반" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">
+                        <label class="field">학년·반
+                            <input id="wiz-class" value="${escapeHTML(s.className || '')}" placeholder="예: 3학년 2반" class="field-in">
                         </label>
-                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">담임 선생님 이름
-                            <input id="wiz-teacher" value="${escapeHTML(s.teacherName || '')}" placeholder="예: 김교사" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">
+                        <label class="field">담임 선생님 이름
+                            <input id="wiz-teacher" value="${escapeHTML(s.teacherName || '')}" placeholder="예: 김교사" class="field-in">
                         </label>
-                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">소속 시·도교육청
-                            <select id="wiz-office" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">
+                        <label class="field">소속 시·도교육청
+                            <select id="wiz-office" class="field-in">
                                 <option value="">선택 안 함 (전국 공통)</option>
                                 ${EDUCATION_OFFICES.map(o => `<option value="${escapeHTML(o.code)}" ${(s.office || '') === o.code ? 'selected' : ''}>${escapeHTML(o.name)}</option>`).join('')}
                             </select>
@@ -155,15 +155,15 @@
                     </div>
                     <div class="mb-5">
                         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-                            <label for="wiz-names" class="text-xs font-bold text-slate-600 dark:text-slate-300">우리 반 학생 명단 <span class="font-normal text-slate-400 whitespace-nowrap">(뽑기·자리·생기부·상담에 쓰여요)</span></label>
+                            <label for="wiz-names" class="field">우리 반 학생 명단 <span class="font-normal text-slate-400 whitespace-nowrap">(뽑기·자리·생기부·상담에 쓰여요)</span></label>
                             <button type="button" data-act="fillSampleClassNamesInWizard" class="text-xs font-extrabold text-blue-600 dark:text-blue-400 hover:underline shrink-0 whitespace-nowrap">예시 명단 채우기</button>
                         </div>
-                        <textarea id="wiz-names" rows="4" placeholder="쉼표나 줄바꿈으로 나눠 적어 주세요. 번호는 없어도 돼요. (예: 강하늘, 김바다, 박별)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">${escapeHTML(splitNames(Storage.get('class_names', '')).join(', '))}</textarea>
+                        <textarea id="wiz-names" rows="4" placeholder="쉼표나 줄바꿈으로 나눠 적어 주세요. 번호는 없어도 돼요. (예: 강하늘, 김바다, 박별)" class="field-in">${escapeHTML(splitNames(Storage.get('class_names', '')).join(', '))}</textarea>
                     </div>
                     <div class="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-700">
                         <div class="flex gap-2 shrink-0">
-                            <button type="button" data-act="closeSetupWizard" class="whitespace-nowrap px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-bold">나중에</button>
-                            <button type="button" data-act="saveSetupWizard" class="whitespace-nowrap px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm"><i class="fa-solid fa-check mr-1"></i>저장</button>
+                            <button type="button" data-act="closeSetupWizard" class="ui-btn whitespace-nowrap">나중에</button>
+                            <button type="button" data-act="saveSetupWizard" class="ui-btn-primary whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i>저장</button>
                         </div>
                     </div>
                 </div>`;
@@ -194,26 +194,26 @@
             if (isModalOpen()) closeModal(true);
             feedbackCtx = { kind: FEEDBACK_KINDS[kind] ? kind : 'error', subject: String(subject || '').slice(0, 80), ref: String(ref || '') };
             const k = FEEDBACK_KINDS[feedbackCtx.kind];
-            const field = 'w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-blue-500 mt-1';
+            const field = 'field-in';
             c.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">${k.title}</h3>
+                            <h3 id="setup-wizard-title">${k.title}</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">보내 주신 의견으로 내용을 고치고 새 항목을 만듭니다.</p>
                         </div>
-                        <button type="button" data-act="closeSetupWizard" class="shrink-0 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button>
                     </div>
                     <div class="flex flex-wrap gap-2" role="tablist" aria-label="의견 종류">
-                        ${Object.entries(FEEDBACK_KINDS).map(([key, v]) => `<button type="button" role="tab" aria-selected="${key === feedbackCtx.kind}" data-on-click="switchFeedbackType('${key}')" class="px-3 py-2 rounded-xl text-xs font-bold ${key === feedbackCtx.kind ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${v.title}</button>`).join('')}
+                        ${Object.entries(FEEDBACK_KINDS).map(([key, v]) => `<button type="button" role="tab" aria-selected="${key === feedbackCtx.kind}" data-on-click="switchFeedbackType('${key}')" class="cat-btn">${v.title}</button>`).join('')}
                     </div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">${feedbackCtx.kind === 'error' ? '어느 항목인가요?' : '어떤 용어·상황인가요?'}<input id="fb-subject" type="text" maxlength="80" value="${escapeHTML(feedbackCtx.subject)}" placeholder="${feedbackCtx.kind === 'error' ? '예: 관외 전보' : '예: 교원능력개발평가'}" class="${field}"></label>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">종류<select id="fb-reason" class="${field}">${k.reasons.map(r => `<option>${r}</option>`).join('')}</select></label>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">자세한 내용<textarea id="fb-body" rows="4" maxlength="1500" placeholder="${feedbackCtx.kind === 'error' ? '어떤 부분이 어떻게 다른지 적어 주세요.' : '언제 필요했는지, 어떤 내용이 있으면 좋을지 적어 주세요.'}" class="${field}"></textarea></label>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">근거 링크 (선택)<input id="fb-source" type="url" maxlength="300" placeholder="법령·공문·교육청 안내 주소" class="${field}"></label>
+                    <label class="field">${feedbackCtx.kind === 'error' ? '어느 항목인가요?' : '어떤 용어·상황인가요?'}<input id="fb-subject" type="text" maxlength="80" value="${escapeHTML(feedbackCtx.subject)}" placeholder="${feedbackCtx.kind === 'error' ? '예: 관외 전보' : '예: 교원능력개발평가'}" class="${field}"></label>
+                    <label class="field">종류<select id="fb-reason" class="${field}">${k.reasons.map(r => `<option>${r}</option>`).join('')}</select></label>
+                    <label class="field">자세한 내용<textarea id="fb-body" rows="4" maxlength="1500" placeholder="${feedbackCtx.kind === 'error' ? '어떤 부분이 어떻게 다른지 적어 주세요.' : '언제 필요했는지, 어떤 내용이 있으면 좋을지 적어 주세요.'}" class="${field}"></textarea></label>
+                    <label class="field">근거 링크 (선택)<input id="fb-source" type="url" maxlength="300" placeholder="법령·공문·교육청 안내 주소" class="${field}"></label>
                     <p class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 leading-relaxed"><b>학생·학부모 이름, 연락처 등 개인정보는 적지 마세요.</b> ${FEEDBACK_CONFIG.formUrl ? '설문은 계정 없이 보낼 수 있어요.' : `${typeof navigator.share === 'function' ? '메신저나 메일로 바로 보내거나, ' : ''}내용을 복사해 이 앱을 소개해 준 분이나 만든 사람에게 전해 주세요.`} 깃허브로 보내면 누구나 볼 수 있는 공개 글이 되고, 깃허브 계정이 필요해요.</p>
                     <div class="flex flex-wrap items-center gap-2">
-                        ${FEEDBACK_CONFIG.formUrl ? `<button type="button" data-act="sendFeedback" data-arg="form" class="min-h-[44px] px-4 rounded-xl bg-blue-700 text-white text-sm font-bold">설문으로 보내기</button>` : ''}
+                        ${FEEDBACK_CONFIG.formUrl ? `<button type="button" data-act="sendFeedback" data-arg="form" class="ui-btn-primary">설문으로 보내기</button>` : ''}
                         ${typeof navigator.share === 'function' ? `<button type="button" data-act="shareFeedback" class="min-h-[44px] px-4 rounded-xl ${FEEDBACK_CONFIG.formUrl ? 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-blue-600 text-white'} text-sm font-bold">메신저·메일로 보내기</button>` : ''}
                         <button type="button" data-act="copyFeedback" class="min-h-[44px] px-4 rounded-xl ${FEEDBACK_CONFIG.formUrl || typeof navigator.share === 'function' ? 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-blue-600 text-white'} text-sm font-bold">내용 복사</button>
                         <button type="button" data-act="sendFeedback" data-arg="github" class="min-h-[44px] px-3 rounded-xl text-slate-600 dark:text-slate-300 text-sm font-bold underline">깃허브로 보내기 ↗</button>
@@ -374,65 +374,53 @@
             const todayStr = ymd(new Date());
             c.innerHTML = `
                 <div class="space-y-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-extrabold mb-1.5">일수와 시간 계산</span>
-                            <h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">교무실 실무 계산기 · 복무 도우미</h3>
-                        </div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                    <div class="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
-                        <button type="button" data-act="openCalcModal" data-arg="att" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'att' ? 'bg-blue-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">수업일수 2/3 출석</button>
-                        <button type="button" data-act="openCalcModal" data-arg="sick" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'sick' ? 'bg-blue-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">병가 6일(48시간) 누계</button>
-                        <button type="button" data-act="openCalcModal" data-arg="trip" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'trip' ? 'bg-blue-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">체험학습 평일 일수</button>
-                        <button type="button" data-act="openCalcModal" data-arg="duty" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${currentCalcTab === 'duty' ? 'bg-blue-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">복무 신청 도우미</button>
-                    </div>
+                    <div class="home-sheet-head"><h3 id="setup-wizard-title">계산기와 복무 도우미</h3><button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button></div>
+                    <div class="btn-row" role="group" aria-label="계산 종류">${[['att', '출석일수'], ['sick', '병가'], ['trip', '체험학습'], ['duty', '복무 신청']].map(([id, name]) => `<button type="button" class="cat-btn" data-act="openCalcModal" data-arg="${id}" aria-pressed="${currentCalcTab === id}">${name}</button>`).join('')}</div>
                     ${currentCalcTab === 'att' ? `
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="space-y-3">
                             <p class="text-xs text-slate-500 dark:text-slate-400">초·중등교육법 시행령에 따라 각 학년 과정의 <b>수업일수의 3분의 2 이상</b> 출석해야 수료·졸업이 인정됩니다(소수점 올림).</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">우리 학교 연간 수업일수 (일)
-                                    <input id="calc-att-total" type="number" min="1" max="365" value="190" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                <label class="field">우리 학교 연간 수업일수 (일)
+                                    <input id="calc-att-total" type="number" min="1" max="365" value="190" data-on-input="refreshCalcModalResult()" class="field-in">
                                 </label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">현재까지 누적 결석일수 (일)
-                                    <input id="calc-att-absent" type="number" min="0" max="365" value="0" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                <label class="field">현재까지 누적 결석일수 (일)
+                                    <input id="calc-att-absent" type="number" min="0" max="365" value="0" data-on-input="refreshCalcModalResult()" class="field-in">
                                 </label>
                             </div>
-                            <div id="calc-modal-result" class="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs space-y-1"></div>
+                            <div id="calc-modal-result" class="calc-result" aria-live="polite"></div>
                         </div>
                     ` : currentCalcTab === 'duty' ? dutyHelperHTML(todayStr) : currentCalcTab === 'sick' ? `
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="space-y-3">
                             <p class="text-xs text-slate-500 dark:text-slate-400">연간 일반병가(지각·조퇴·외출 누계 포함, 8시간=1일)가 <b>6일(48시간)을 초과</b>하면 의료법상 진단서 첨부가 필수입니다.</p>
                             <div class="grid grid-cols-3 gap-2.5">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사용한 일수
-                                    <input id="calc-sick-d" type="number" min="0" max="60" value="4" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                <label class="field">사용한 일수
+                                    <input id="calc-sick-d" type="number" min="0" max="60" value="4" data-on-input="refreshCalcModalResult()" class="field-in">
                                 </label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사용한 시간
-                                    <input id="calc-sick-h" type="number" min="0" max="200" value="5" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                <label class="field">사용한 시간
+                                    <input id="calc-sick-h" type="number" min="0" max="200" value="5" data-on-input="refreshCalcModalResult()" class="field-in">
                                 </label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사용한 분
-                                    <input id="calc-sick-m" type="number" min="0" max="59" value="30" data-on-input="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                <label class="field">사용한 분
+                                    <input id="calc-sick-m" type="number" min="0" max="59" value="30" data-on-input="refreshCalcModalResult()" class="field-in">
                                 </label>
                             </div>
-                            <div id="calc-modal-result" class="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs space-y-1"></div>
+                            <div id="calc-modal-result" class="calc-result" aria-live="polite"></div>
                         </div>
                     ` : `
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="space-y-3">
                             <p class="text-xs text-slate-500 dark:text-slate-400">시작일과 종료일 사이의 <b>주말(토·일)을 제외한 평일 일수</b>를 계산합니다(법정공휴일·재량휴업일은 별도 제외).</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">시작일
-                                    <input id="calc-trip-start" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                <label class="field">시작일
+                                    <input id="calc-trip-start" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="field-in">
                                 </label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">종료일
-                                    <input id="calc-trip-end" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                <label class="field">종료일
+                                    <input id="calc-trip-end" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="field-in">
                                 </label>
                             </div>
-                            <div id="calc-modal-result" class="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs space-y-1"></div>
+                            <div id="calc-modal-result" class="calc-result" aria-live="polite"></div>
                         </div>
                     `}
                 </div>`;
             m.classList.remove('hidden');
-            c.querySelector(`[data-act="openCalcModal"][data-arg="${currentCalcTab}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); // 옆으로 넘친 탭도 보이게
             refreshCalcModalResult();
         }
 
@@ -495,25 +483,25 @@
             return { valid, kind, hoursLabel, minutes, classes, needsDoctor, steps, message, term: DUTY_TYPES[t].term };
         }
         function dutyHelperHTML(todayStr) {
-            const f = 'mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100';
+            const f = 'field-in';
             return `
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="space-y-3">
                             <p class="text-xs text-slate-600 dark:text-slate-300">종류와 날짜를 넣으면 겹치는 수업(내 시간표), 진단서 필요 여부, 나이스 입력 순서, 교감 선생님께 보낼 메시지를 만들어요. 입력 내용은 저장하지 않아요.</p>
                             <div class="grid grid-cols-2 gap-2.5">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">종류<select id="duty-type" data-on-change="refreshCalcModalResult()" class="${f}"><option value="leave">연가</option><option value="sick">병가</option><option value="trip">출장</option></select></label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">날짜<input id="duty-date" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="field">종류<select id="duty-type" data-on-change="refreshCalcModalResult()" class="${f}"><option value="leave">연가</option><option value="sick">병가</option><option value="trip">출장</option></select></label>
+                                <label class="field">날짜<input id="duty-date" type="date" value="${todayStr}" data-on-change="refreshCalcModalResult()" class="${f}"></label>
                             </div>
-                            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200"><input id="duty-allday" type="checkbox" checked data-on-change="refreshCalcModalResult()" class="w-4 h-4"> 하루 종일</label>
+                            <label class="check"><input id="duty-allday" type="checkbox" checked data-on-change="refreshCalcModalResult()" class="w-4 h-4"> 하루 종일</label>
                             <div id="duty-times" class="grid grid-cols-2 gap-2.5 hidden">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">시작<input id="duty-start" type="time" value="13:00" data-on-change="refreshCalcModalResult()" class="${f}"></label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">끝<input id="duty-end" type="time" value="16:40" data-on-change="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="field">시작<input id="duty-start" type="time" value="13:00" data-on-change="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="field">끝<input id="duty-end" type="time" value="16:40" data-on-change="refreshCalcModalResult()" class="${f}"></label>
                             </div>
-                            <label class="text-xs font-bold text-slate-700 dark:text-slate-200">사유 (선택, 짧게)<input id="duty-reason" type="text" maxlength="30" placeholder="예: 병원 진료, 가족 행사" data-on-input="refreshCalcModalResult()" class="${f}"></label>
+                            <label class="field">사유 (선택, 짧게)<input id="duty-reason" type="text" maxlength="30" placeholder="예: 병원 진료, 가족 행사" data-on-input="refreshCalcModalResult()" class="${f}"></label>
                             <div id="duty-sick" class="grid grid-cols-2 gap-2.5 hidden">
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">올해 쓴 병가 (일)<input id="duty-sick-d" type="number" min="0" max="60" value="0" data-on-input="refreshCalcModalResult()" class="${f}"></label>
-                                <label class="text-xs font-bold text-slate-700 dark:text-slate-200">+ 시간<input id="duty-sick-h" type="number" min="0" max="200" value="0" data-on-input="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="field">올해 쓴 병가 (일)<input id="duty-sick-d" type="number" min="0" max="60" value="0" data-on-input="refreshCalcModalResult()" class="${f}"></label>
+                                <label class="field">+ 시간<input id="duty-sick-h" type="number" min="0" max="200" value="0" data-on-input="refreshCalcModalResult()" class="${f}"></label>
                             </div>
-                            <div id="calc-modal-result" class="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs space-y-2"></div>
+                            <div id="calc-modal-result" class="calc-result" aria-live="polite"></div>
                         </div>`;
         }
         function refreshDutyHelper(box) {
@@ -528,7 +516,7 @@
                     <p class="font-extrabold text-blue-900 dark:text-blue-200 text-sm">${escapeHTML(r.kind)} · ${escapeHTML(r.hoursLabel)}</p>
                     ${r.needsDoctor ? '<p class="font-extrabold text-rose-700 dark:text-rose-300">진단서가 필요해요</p>' : ''}
                     <ol class="list-decimal pl-4 space-y-1 text-slate-700 dark:text-slate-200">${r.steps.map(st => `<li>${escapeHTML(st)}</li>`).join('')}</ol>
-                    <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700">
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-700">
                         <div class="flex items-center justify-between gap-2 mb-1"><span class="font-bold text-slate-500 dark:text-slate-400">교감 선생님께 보낼 메시지</span><button type="button" id="duty-copy" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">복사</button></div>
                         <p class="text-slate-800 dark:text-slate-100">${escapeHTML(r.message)}</p>
                     </div>
@@ -629,21 +617,22 @@
             ['mybox', '나의 교직함', '즐겨찾기 · 학급/교육청 설정 · 글자 크기 · 암호화 백업']
         ];
         function viewTitle(view) { return MENU_PAGES.find(([id]) => id === view)?.[1] || '교직 도구'; }
+        const CMD_QUICK = ['긴급 상황 SOS', '수업 타이머', '발표자 뽑기', '자리 배치표', '문서 양식', '생기부 문장 도우미', '상담 기록장', '교무실 미니 계산기'];
         let cmdPaletteItems = [];
         let cmdPaletteIdx = 0;
         function buildCommandPaletteItems(query) {
             const q = normalizeSearch(query);
             const qComp = compactSearch(query);
             const all = [
-                { badge: '전체 화면', icon: 'fa-table-columns', color: 'text-blue-600', title: '오늘 우리 반 (전체화면 한 화면)', sub: '날짜·지금 교시·오늘 시간표·타이머·칠판 안내를 전자칠판에 한 번에', run: () => openPresent('today') },
+                { badge: '전체 화면', icon: 'fa-table-columns', color: 'text-blue-600', title: '오늘 우리 반 (전체 화면)', sub: '날짜·지금 교시·오늘 시간표·타이머·칠판 안내를 전자칠판에 한 번에', run: () => openPresent('today') },
                 { badge: '우리 학교', icon: 'fa-people-roof', color: 'text-blue-600', title: '우리 학교 팩 · 학사일정 파일 가져오기', sub: '업무 담당(누구에게 묻나)과 학교 일정을 넣고 링크로 나누기', run: () => router.navigate('mybox', 'pack') },
                 { badge: '우리 학교', icon: 'fa-seedling', color: 'text-blue-600', title: '새 학년 준비 (명단·시간표·학사일정 바꾸기)', sub: '작년 반 자료를 백업하고 새 반으로 차례로 바꾸기', run: () => openYearPrep() },
                 { badge: '우리 학교', icon: 'fa-circle-question', color: 'text-blue-600', title: '물어볼 것 노트', sub: '처음 하는 업무의 질문을 모아 담당자별로 한 번에 묻기', run: () => router.navigate('mybox', 'ask') },
-                { badge: '전체 화면', icon: 'fa-stopwatch', color: 'text-blue-500', title: '수업 타이머 (전체화면 바로 열기)', sub: '교실 TV용 큰 숫자 타이머 · 1·3·5·10분 바로 시작', run: () => openPresent('timer') },
-                { badge: '전체 화면', icon: 'fa-dice', color: 'text-blue-500', title: '발표자 뽑기 (전체화면 바로 열기)', sub: '우리 반 명단에서 무작위로 뽑기', run: () => openPresent('pick') },
-                { badge: '전체 화면', icon: 'fa-chair', color: 'text-blue-500', title: '자리 배치표 (전체화면 바로 열기)', sub: '칠판 기준 자리표 확대 · 즉시 다시 섞기', run: () => openPresent('seats') },
-                { badge: '전체 화면', icon: 'fa-chalkboard', color: 'text-blue-600', title: '칠판 알림 메모 (전체화면 바로 열기)', sub: '오늘의 준비물·과제·아침 자습 안내를 TV에 크게 표시', run: () => openPresent('memo') },
-                { badge: '전체 화면', icon: 'fa-clock', color: 'text-blue-500', title: '현재 교시·시계 (전체화면 바로 열기)', sub: '시종 시간표 연동 현재 교시와 남은 시간 표시', run: () => openPresent('clock') },
+                { badge: '전체 화면', icon: 'fa-stopwatch', color: 'text-blue-500', title: '수업 타이머 (전체 화면)', sub: '교실 TV용 큰 숫자 타이머 · 1·3·5·10분 바로 시작', run: () => openPresent('timer') },
+                { badge: '전체 화면', icon: 'fa-dice', color: 'text-blue-500', title: '발표자 뽑기 (전체 화면)', sub: '우리 반 명단에서 무작위로 뽑기', run: () => openPresent('pick') },
+                { badge: '전체 화면', icon: 'fa-chair', color: 'text-blue-500', title: '자리 배치표 (전체 화면)', sub: '칠판 기준 자리표 확대 · 즉시 다시 섞기', run: () => openPresent('seats') },
+                { badge: '전체 화면', icon: 'fa-chalkboard', color: 'text-blue-600', title: '칠판 알림 메모 (전체 화면)', sub: '오늘의 준비물·과제·아침 자습 안내를 TV에 크게 표시', run: () => openPresent('memo') },
+                { badge: '전체 화면', icon: 'fa-clock', color: 'text-blue-500', title: '현재 교시·시계 (전체 화면)', sub: '시종 시간표 연동 현재 교시와 남은 시간 표시', run: () => openPresent('clock') },
                 { badge: '긴급 SOS', icon: 'fa-kit-medical', color: 'text-rose-600', title: '긴급 상황 SOS (부상·자해·학대·성폭력·학폭·민원)', sub: '전화 버튼, 먼저 할 일, 첫 통화 대본 복사', run: () => openSosModal() },
                 { badge: '실무 계산기', icon: 'fa-calculator', color: 'text-blue-600', title: '교무실 미니 계산기 3종 (출석일수 2/3 · 병가 6일 · 평일수)', sub: '수료 기준 출석일수와 진단서 기준 병가 누계를 즉시 계산', run: () => openCalcModal() },
                 { badge: '사용법 안내', icon: 'fa-circle-question', color: 'text-blue-600', title: '처음 오신 선생님을 위한 사용법', sub: '일상어 검색, SOS 대본, 전자칠판 모드, 암호화 백업 핵심 요약', run: () => openGuideModal() },
@@ -716,9 +705,11 @@
                     });
                 });
             }
+            // 아무것도 적지 않았으면 자주 쓰는 것만 짧게
+            if (!q) return CMD_QUICK.map(name => matched.find(it => it.title.startsWith(name))).filter(Boolean);
             if (naturalCmds.length) matched.unshift(...naturalCmds);
             if (DB && DB.length) {
-                const termPool = q ? rankTerms(q, '전체', 'accuracy').slice(0, 25) : curatedTerms().slice(0, 12);
+                const termPool = rankTerms(q, '전체', 'accuracy').slice(0, 25);
                 termPool.forEach(t => {
                     matched.push({ badge: '용어', icon: 'fa-book-open', color: 'text-slate-500', title: t.keyword, sub: `${t.category} · ${t.simple}`, run: () => openDetail(t.id) });
                 });
@@ -749,7 +740,7 @@
             cmdPaletteItems = buildCommandPaletteItems(q);
             if (cmdPaletteIdx >= cmdPaletteItems.length) cmdPaletteIdx = 0;
             if (!cmdPaletteItems.length) {
-                box.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">일치하는 도구·문서 서식·백과 항목이 없습니다.</div>`;
+                box.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">찾는 것이 없어요. 다른 말로 적어 보세요.</div>`;
                 return;
             }
             box.innerHTML = cmdPaletteItems.map((it, idx) => `

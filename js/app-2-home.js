@@ -124,7 +124,7 @@
             },
             renderError(error) {
                 const viewContainer = document.getElementById('app-view');
-                if (viewContainer) viewContainer.innerHTML = `<div class="flex flex-col items-center justify-center h-full py-20 text-center animate-fade-in"><div class="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-900/40 text-rose-500 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div><h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">화면 로딩 오류</h2><p class="text-sm text-slate-500 mb-6 font-mono">${escapeHTML(error && error.message)}</p><button data-on-click="reloadToHome()" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm shadow">다시 시도</button></div>`;
+                if (viewContainer) viewContainer.innerHTML = `<div class="flex flex-col items-center justify-center h-full py-20 text-center animate-fade-in"><div class="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-900/40 text-rose-500 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div><h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">화면 로딩 오류</h2><p class="text-sm text-slate-500 mb-6 font-mono">${escapeHTML(error && error.message)}</p><button data-on-click="reloadToHome()" class="ui-btn-primary">다시 시도</button></div>`;
             }
         };
 
@@ -213,7 +213,7 @@
             const today = plan?.todayItem;
             const body = !plan ? `
                         <p class="text-sm text-slate-700 dark:text-slate-200">첫 출근일을 넣으면 <b>매일 할 것 1개</b>를 여기에 알려 드려요. (30일 동안 ${total}가지)</p>
-                        <div class="flex flex-wrap items-center gap-2"><label for="newbie-date" class="text-sm font-bold text-slate-700 dark:text-slate-200">첫 출근일</label><input id="newbie-date" type="date" class="min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm"><button type="button" data-act="setAppointDate" class="min-h-[44px] px-4 rounded-xl bg-blue-700 text-white text-sm font-bold">시작하기</button></div>`
+                        <div class="flex flex-wrap items-center gap-2"><label for="newbie-date" class="field">첫 출근일</label><input id="newbie-date" type="date" class="field-in"><button type="button" data-act="setAppointDate" class="ui-btn-primary">시작하기</button></div>`
                 : `
                         <div class="flex items-center gap-3"><div class="flex-1 h-2 rounded-full bg-white dark:bg-slate-900 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-label="30일 코스 진행"><div class="h-full bg-blue-600" style="width:${pct}%"></div></div><span class="text-sm font-bold text-slate-700 dark:text-slate-200">${doneN}/${total}</span></div>
                         ${plan.dayNo < 1 ? `<p class="text-sm font-bold text-slate-800 dark:text-slate-100">첫 출근까지 ${1 - plan.dayNo}일 남았어요. 미리 보고 싶으면 시작 코스를 열어 보세요.</p>`
@@ -224,7 +224,7 @@
                     <section id="home-newbie" class="mt-6 p-5 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 space-y-3" aria-label="신규 교사 안내">
                         <div class="flex items-start justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900 dark:text-white">신규 선생님 첫 30일</h3><button type="button" data-on-click="saveSetting('newbieCardOff', '1'); saveSetting('onboarded', '1'); router.render()" class="min-h-[40px] -mt-2 px-1 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">그만 보기</button></div>
                         ${body}
-                        <div class="flex flex-wrap gap-2"><button type="button" data-nav="start" data-nav-param="newbie" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">전체 코스 보기</button><button type="button" data-act="openHomeSheet" data-arg="first" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">처음 준비할 것</button>${getSettings().schoolName ? '' : '<button type="button" data-act="openSetupWizard" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">우리 반 정보 넣기</button>'}</div>
+                        <div class="flex flex-wrap gap-2"><button type="button" data-nav="start" data-nav-param="newbie" class="ui-btn">전체 코스 보기</button><button type="button" data-act="openHomeSheet" data-arg="first" class="ui-btn">처음 준비할 것</button>${getSettings().schoolName ? '' : '<button type="button" data-act="openSetupWizard" class="ui-btn">우리 반 정보 넣기</button>'}</div>
                         <div><p class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1.5">교무실에서 자주 듣는 줄임말 <span class="font-normal text-xs text-slate-600 dark:text-slate-300">누르면 바로 풀이</span></p>${abbrChipsHTML()}</div>
                     </section>`;
         }

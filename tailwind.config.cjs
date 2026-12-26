@@ -7,7 +7,7 @@ module.exports = {
   darkMode: 'class',
   theme: {
     extend: {
-      fontSize: { xs: ['.8125rem', '1.25rem'], sm: ['.9375rem', '1.4rem'] },
+      fontSize: { xs: ['.9375rem', '1.45rem'], sm: ['1rem', '1.55rem'] },
       colors: { blue: { 50: '#eff5fd', 100: '#dceafb', 200: '#bdd6f6', 300: '#93bdff', 400: '#6ba3f5', 500: '#3a7bd9', 600: '#1b5fc4', 700: '#154c9e', 800: '#123e80', 900: '#13294f', 950: '#0d1d3a' } },
       borderRadius: { md: '6px', lg: '6px', xl: '6px', '2xl': '8px', '3xl': '8px' },
       boxShadow: { sm: 'none', DEFAULT: 'none', md: 'none' }
