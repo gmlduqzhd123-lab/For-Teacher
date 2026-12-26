@@ -256,7 +256,7 @@ for (const viewport of viewports) {
   }
   const contentReviewWorks = await page.evaluate(() => {
     const checkedPanel = selector => {
-      const details = document.querySelector(selector);
+      const details = [...document.querySelectorAll(selector)].find(d => d.querySelector('[aria-label="내용 확인 정보"]'));
       if (!details) return false;
       details.querySelector('summary').click();
       const panel = details.querySelector('[aria-label="내용 확인 정보"]');
@@ -275,7 +275,7 @@ for (const viewport of viewports) {
     Storage.set('situation_runs', { [id]: { startedAt: saved, checks: { s0: saved } } });
     openSituationRun(id);
     const modal = document.querySelector('#setup-wizard-content');
-    const legacyCheckSeparated = !modal.querySelector('input:checked') && modal.textContent.includes('가이드 절차가 개정되었습니다');
+    const legacyCheckSeparated = !modal.querySelector('input:checked') && modal.textContent.includes('순서가 새로 바뀌었으니');
     const firstStep = modal.querySelector('input[data-step-key^="s:"]');
     if (!firstStep) return false;
     const key = firstStep.dataset.stepKey;
@@ -333,7 +333,7 @@ for (const viewport of viewports) {
             if (!resume.hidden || modal.querySelectorAll('input[data-step-key]:not(:checked)').length) {
               issues.push('completing the last check should hide the home resume action immediately');
             }
-            modal.querySelector('[aria-label="닫기"]').click();
+            [...modal.querySelectorAll('button')].find(b => b.textContent === '닫기').click();
             if (resume.getClientRects().length || homeInput.value !== '작성 중인 검색어' || document.getElementById(homeInput.id) !== homeInput) {
               issues.push('closing a finished checklist should keep the home search input and remove the visible resume action');
             }

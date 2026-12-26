@@ -113,7 +113,7 @@
             c.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
-                        <div><span class="ui-chip bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200">받은 우리 학교 팩</span>
+                        <div><span class="ui-chip bg-blue-50 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200">받은 우리 학교 팩</span>
                         <h3 id="setup-wizard-title" class="mt-2 text-xl font-black text-slate-900 dark:text-white">${escapeHTML(pack.name || '이름 없는 팩')}</h3>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">업무 담당 ${pack.contacts.length}개 · 학교 일정 ${pack.events.length}개${pack.updatedAt ? ` · ${escapeHTML(pack.updatedAt)} 기준` : ''}</p></div>
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
@@ -329,20 +329,20 @@
             const p = getSchoolPack();
             const today = ymd(new Date());
             const coming = p.events.filter(e => (e.end || e.date) >= today), upcoming = coming.slice(0, 5), later = coming.slice(5);
-            const row = e => `<li class="flex gap-2"><span class="shrink-0 font-bold tabular-nums text-indigo-700 dark:text-indigo-300">${escapeHTML(eventShort(e))}</span><span class="text-slate-700 dark:text-slate-200">${escapeHTML(e.title)}</span></li>`;
+            const row = e => `<li class="flex gap-2"><span class="shrink-0 font-bold tabular-nums text-blue-700 dark:text-blue-300">${escapeHTML(eventShort(e))}</span><span class="text-slate-700 dark:text-slate-200">${escapeHTML(e.title)}</span></li>`;
             const btn = 'min-h-[40px] px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 inline-flex items-center gap-1 cursor-pointer';
             return `
                     <div id="school-pack-card" class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-people-roof text-emerald-600"></i> 우리 학교 팩 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">누구에게 묻나 · 학교 일정</span></h3>
-                            ${schoolPackEmpty(p) ? '' : `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200">${escapeHTML(p.name || '우리 학교')} · 담당 ${p.contacts.length} · 일정 ${p.events.length}</span>`}
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-people-roof text-blue-600"></i> 우리 학교 팩 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">누구에게 묻나 · 학교 일정</span></h3>
+                            ${schoolPackEmpty(p) ? '' : `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">${escapeHTML(p.name || '우리 학교')} · 담당 ${p.contacts.length} · 일정 ${p.events.length}</span>`}
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">학교 업무분장(누가 무엇을 맡는지)과 학사일정을 넣어 두면, 업무 풀이·용어 창의 <b>누구에게 물어볼까요?</b>에 우리 학교 담당자가 함께 보이고, 2주 안 일정은 홈 <b>이번 주 할 일</b>에 들어가요. 한 분이 만들어 링크로 나누면 모두 같은 내용을 씁니다.</p>
                         ${p.contacts.length ? `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">누구에게 묻나 ${p.contacts.length}개</summary><ul class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-700 dark:text-slate-200">${p.contacts.map(ct => `<li>${escapeHTML(ct.duty)} → <b>${escapeHTML(ct.who)}</b></li>`).join('')}</ul></details>` : ''}
                         ${upcoming.length ? `<ul class="space-y-1 text-xs">${upcoming.map(row).join('')}</ul>` : ''}
                         ${later.length ? `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">다음 일정 ${later.length}개 더 보기</summary><ul class="mt-2 space-y-1 text-xs max-h-72 overflow-y-auto" tabindex="0" aria-label="다음 학교 일정">${later.map(row).join('')}</ul></details>` : ''}
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" data-act="openSchoolPackEditor" class="${btn} !bg-emerald-700 !text-white hover:!bg-emerald-800"><i class="fa-solid fa-pen" aria-hidden="true"></i>${schoolPackEmpty(p) ? '만들기' : '고치기'}</button>
+                            <button type="button" data-act="openSchoolPackEditor" class="${btn} !bg-blue-700 !text-white hover:!bg-blue-800"><i class="fa-solid fa-pen" aria-hidden="true"></i>${schoolPackEmpty(p) ? '만들기' : '고치기'}</button>
                             <label class="${btn}"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>학사일정 파일(.ics) 가져오기<input type="file" accept=".ics,text/calendar" class="sr-only" data-on-change="importSchoolICS(this)"></label>
                             <button type="button" data-act="copySchoolPackLink" class="${btn}"><i class="fa-solid fa-link" aria-hidden="true"></i>링크 복사</button>
                             <button type="button" data-act="exportSchoolPackFile" class="${btn}"><i class="fa-solid fa-download" aria-hidden="true"></i>파일로 저장</button>
@@ -383,7 +383,7 @@
             form.className = 'mt-2 flex flex-wrap gap-2';
             form.dataset.onSubmit = 'event.preventDefault(); saveAskNoteInput(this)';
             form.dataset.text = topic; form.dataset.who = who;
-            form.innerHTML = `<label class="w-full text-xs font-bold text-emerald-900 dark:text-emerald-100">${escapeHTML(topic)}에서 무엇이 궁금한가요?<input maxlength="120" enterkeyhint="done" placeholder="예: 신청은 언제까지 하나요?" class="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-sm font-normal text-slate-800 dark:text-slate-100"></label><button type="submit" class="ui-btn-primary min-h-[44px]">담기</button>`;
+            form.innerHTML = `<label class="w-full text-xs font-bold text-blue-900 dark:text-blue-100">${escapeHTML(topic)}에서 무엇이 궁금한가요?<input maxlength="120" enterkeyhint="done" placeholder="예: 신청은 언제까지 하나요?" class="mt-1 w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-700 text-sm font-normal text-slate-800 dark:text-slate-100"></label><button type="submit" class="ui-btn-primary min-h-[44px]">담기</button>`;
             this.replaceWith(form);
             form.querySelector('input').focus();
         }
@@ -391,7 +391,7 @@
             const q = form.querySelector('input').value.trim();
             if (!addAskNote(q ? `${form.dataset.text}: ${q}` : form.dataset.text, form.dataset.who)) return;
             const done = document.createElement('p');
-            done.className = 'mt-2 text-xs font-bold text-emerald-800 dark:text-emerald-200'; done.tabIndex = -1;
+            done.className = 'mt-2 text-xs font-bold text-blue-800 dark:text-blue-200'; done.tabIndex = -1;
             done.innerHTML = '<i class="fa-solid fa-check mr-1" aria-hidden="true"></i>물어볼 것에 담았어요';
             form.replaceWith(done); done.focus();
         }
@@ -529,12 +529,12 @@
             const fixes = list.filter(x => x.fix), adds = list.filter(x => !x.fix);
             const target = x => x.termId ? `data-act="openDetail" data-arg-num="${x.termId}"` : `data-nav="${x.nav}" data-nav-param="${escapeHTML(x.id)}"`;
             const fixRow = x => `<li><button type="button" ${target(x)} class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-left text-sm"><b class="text-slate-900 dark:text-white">${escapeHTML(x.title)}</b> <span class="text-slate-700 dark:text-slate-200">${escapeHTML(x.note)}</span> <span class="text-xs text-slate-600 dark:text-slate-300 tabular-nums">${escapeHTML(x.date)}</span></button></li>`;
-            const chip = x => `<button type="button" ${target(x)} class="min-h-[40px] px-3 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-900/30">${escapeHTML(x.title)}</button>`;
+            const chip = x => `<button type="button" ${target(x)} class="min-h-[40px] px-3 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-900/30">${escapeHTML(x.title)}</button>`;
             const groups = {};
             adds.forEach(x => (groups[x.note] = groups[x.note] || []).push(x));
             return `
                     <div id="recent-changes-card" class="${card}">
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-emerald-600"></i> 최근 바뀐 내용 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">30일 동안 ${list.length}개</span></h3>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-blue-600"></i> 최근 바뀐 내용 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">30일 동안 ${list.length}개</span></h3>
                         ${fixes.length ? `<p class="text-xs font-bold text-slate-700 dark:text-slate-200">고친 내용 — 예전에 본 적이 있다면 다시 확인해 주세요</p><ul class="space-y-1.5">${fixes.map(fixRow).join('')}</ul>` : ''}
                         ${Object.entries(groups).map(([note, xs]) => `<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">${escapeHTML(note)} ${xs.length}개</summary><div class="mt-2 flex flex-wrap gap-1.5">${xs.map(chip).join('')}</div></details>`).join('')}
                     </div>`;

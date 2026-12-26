@@ -142,12 +142,12 @@
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <ol class="space-y-2">${YEAR_PREP_STEPS.map((x, i) => { const ok = done.includes(x.id); return `
-                        <li class="p-3 rounded-2xl border ${ok ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'}">
+                        <li class="p-3 rounded-2xl border ${ok ? 'border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'}">
                             <div class="flex items-start gap-3">
-                                <input type="checkbox" id="yp-${x.id}" ${ok ? 'checked' : ''} data-on-change="toggleYearPrepStep('${x.id}')" class="mt-1 w-5 h-5 shrink-0 accent-emerald-600 cursor-pointer">
+                                <input type="checkbox" id="yp-${x.id}" ${ok ? 'checked' : ''} data-on-change="toggleYearPrepStep('${x.id}')" class="mt-1 w-5 h-5 shrink-0 accent-blue-600 cursor-pointer">
                                 <div class="flex-1 min-w-0"><label for="yp-${x.id}" class="block text-sm font-bold text-slate-900 dark:text-white cursor-pointer">${i + 1}. ${x.title}</label>
                                 <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${x.desc}</p>
-                                <button type="button" data-act="runYearPrepStep" data-arg="${x.id}" class="mt-2 min-h-[40px] px-3 rounded-xl text-xs font-bold ${ok ? 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-indigo-700 text-white'}"><i class="fa-solid ${x.icon} mr-1" aria-hidden="true"></i>${x.btn}</button></div>
+                                <button type="button" data-act="runYearPrepStep" data-arg="${x.id}" class="mt-2 min-h-[40px] px-3 rounded-xl text-xs font-bold ${ok ? 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-blue-700 text-white'}"><i class="fa-solid ${x.icon} mr-1" aria-hidden="true"></i>${x.btn}</button></div>
                             </div>
                         </li>`; }).join('')}</ol>
                     <div class="flex flex-wrap justify-end gap-2"><button type="button" data-act="closeSetupWizard" class="ui-btn">나중에 이어서</button><button type="button" data-act="finishYearPrep" class="ui-btn-primary">준비를 마쳤어요</button></div>

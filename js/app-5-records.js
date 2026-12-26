@@ -266,20 +266,20 @@
         function vaultLockHTML(where) {
             return `
                 <div class="max-w-md mx-auto mt-6 p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4 animate-fade-in">
-                    <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg"><i class="fa-solid fa-lock"></i></span>
+                    <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 flex items-center justify-center text-lg"><i class="fa-solid fa-lock"></i></span>
                     <div><h2 class="text-lg font-black text-slate-900 dark:text-white">개인 기록이 잠겨 있어요</h2><p class="text-xs text-slate-500 dark:text-slate-400">${where}은(는) 암호화되어 이 기기에 저장되어 있습니다.</p></div></div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">잠금 비밀번호<input id="vault-pw" type="password" autocomplete="current-password" class="mt-1 w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" data-on-keydown="unlockVaultOnEnter(event)"></label>
                     <p id="vault-msg" class="text-xs text-rose-600 min-h-[1rem]" aria-live="polite"></p>
-                    <button type="button" data-act="unlockVaultFromForm" class="w-full min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">잠금 풀기</button>
+                    <button type="button" data-act="unlockVaultFromForm" class="w-full min-h-[44px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">잠금 풀기</button>
                     <p class="text-xs text-slate-400 dark:text-slate-500">15분 동안 쓰지 않거나 화면을 새로 열면 다시 잠깁니다. 비밀번호를 잊으면 나의 교직함 › 개인 기록 잠금에서 보호 저장소를 초기화할 수 있지만, 잠긴 기록은 되살릴 수 없습니다.</p>
                 </div>`;
         }
         // 학급 명단까지 잠겨 있을 때 학급 도구·물어볼 것 노트에 보이는 작은 잠금 풀기
         function namesLockHTML(what) {
             return `
-                <form class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800/50 space-y-2" data-on-submit="event.preventDefault(); unlockVaultFromForm()">
-                    <p class="text-sm font-bold text-indigo-900 dark:text-indigo-100"><i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>${escapeHTML(what)} 잠겨 있어요</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2"><label class="sr-only" for="vault-pw">잠금 비밀번호</label><input id="vault-pw" type="password" autocomplete="current-password" placeholder="잠금 비밀번호" class="w-full min-w-0 min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100"><button type="submit" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-sm font-bold">잠금 풀기</button></div>
+                <form class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800/50 space-y-2" data-on-submit="event.preventDefault(); unlockVaultFromForm()">
+                    <p class="text-sm font-bold text-blue-900 dark:text-blue-100"><i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>${escapeHTML(what)} 잠겨 있어요</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2"><label class="sr-only" for="vault-pw">잠금 비밀번호</label><input id="vault-pw" type="password" autocomplete="current-password" placeholder="잠금 비밀번호" class="w-full min-w-0 min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100"><button type="submit" class="min-h-[44px] px-4 rounded-xl bg-blue-600 text-white text-sm font-bold">잠금 풀기</button></div>
                     <p id="vault-msg" class="text-xs text-rose-700 dark:text-rose-300" aria-live="polite"></p>
                 </form>`;
         }
@@ -327,8 +327,8 @@
             return `
                     <div id="vault-card" class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-lock text-indigo-500"></i> 개인 기록 잠금</h3>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${st === 'unlocked' ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300' : st === 'locked' ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${st === 'unlocked' ? '보호 중 · 열림' : st === 'locked' ? '보호 중 · 잠김' : st === 'unavailable' ? '이 브라우저에서 사용 불가' : '꺼짐'}</span>
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-lock text-blue-500"></i> 개인 기록 잠금</h3>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${st === 'unlocked' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : st === 'locked' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${st === 'unlocked' ? '보호 중 · 열림' : st === 'locked' ? '보호 중 · 잠김' : st === 'unavailable' ? '이 브라우저에서 사용 불가' : '꺼짐'}</span>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">상담 기록, 상담주간 일정(학생·학부모 이름), 생기부 초안, 출결 증빙을 비밀번호로 암호화해 저장합니다. 암호화 사본을 다시 읽어 확인한 다음에만 암호화되지 않은 원래 기록을 지웁니다. 잠긴 동안에는 두 도구를 열 때 비밀번호가 필요하고, 일반 백업에는 이 기록이 들어가지 않습니다(통합 암호화 백업에는 포함).</p>
                         ${st === 'off' ? `
@@ -336,11 +336,11 @@
                             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">새 비밀번호 (8자 이상)<input id="vault-new-pw" type="password" autocomplete="new-password" class="${field}"></label>
                             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">비밀번호 확인<input id="vault-new-pw2" type="password" autocomplete="new-password" class="${field}"></label>
                         </div>
-                        <label class="flex items-start gap-2.5 min-h-[44px] text-sm text-slate-700 dark:text-slate-200 cursor-pointer"><input id="vault-new-wide" type="checkbox" class="w-5 h-5 mt-0.5 shrink-0 accent-indigo-600"><span><b>학급 명단·자리 배치·물어볼 것 노트도 잠그기</b><span class="block text-xs text-slate-600 dark:text-slate-300">여러 사람이 쓰는 교실 컴퓨터라면 켜세요. 잠금을 풀어야 발표자 뽑기와 자리 배치를 쓸 수 있어요.</span></span></label>
-                        <button type="button" data-act="enableVaultFromForm" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">잠금 켜기</button>` : ''}
-                        ${st === 'unlocked' ? `<label class="flex items-start gap-2.5 min-h-[44px] text-sm text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" ${Vault.wide ? 'checked' : ''} data-on-change="toggleVaultWide(this.checked)" class="w-5 h-5 mt-0.5 shrink-0 accent-indigo-600"><span><b>학급 명단·자리 배치·물어볼 것 노트도 잠그기</b><span class="block text-xs text-slate-600 dark:text-slate-300">여러 사람이 쓰는 교실 컴퓨터라면 켜세요. 잠금을 풀어야 발표자 뽑기와 자리 배치를 쓸 수 있어요.</span></span></label>` : ''}
-                        ${st === 'unlocked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-on-click="Vault.lock('개인 기록을 잠갔습니다.')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">지금 잠그기</button><button type="button" data-act="disableVaultFromUi" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">보호 끄기</button></div>` : ''}
-                        ${st === 'locked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-nav="counsel" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">잠금 풀러 가기</button><button type="button" data-act="resetVaultFromUi" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:underline">비밀번호를 잊었어요 (초기화)</button></div>` : ''}
+                        <label class="flex items-start gap-2.5 min-h-[44px] text-sm text-slate-700 dark:text-slate-200 cursor-pointer"><input id="vault-new-wide" type="checkbox" class="w-5 h-5 mt-0.5 shrink-0 accent-blue-600"><span><b>학급 명단·자리 배치·물어볼 것 노트도 잠그기</b><span class="block text-xs text-slate-600 dark:text-slate-300">여러 사람이 쓰는 교실 컴퓨터라면 켜세요. 잠금을 풀어야 발표자 뽑기와 자리 배치를 쓸 수 있어요.</span></span></label>
+                        <button type="button" data-act="enableVaultFromForm" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">잠금 켜기</button>` : ''}
+                        ${st === 'unlocked' ? `<label class="flex items-start gap-2.5 min-h-[44px] text-sm text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" ${Vault.wide ? 'checked' : ''} data-on-change="toggleVaultWide(this.checked)" class="w-5 h-5 mt-0.5 shrink-0 accent-blue-600"><span><b>학급 명단·자리 배치·물어볼 것 노트도 잠그기</b><span class="block text-xs text-slate-600 dark:text-slate-300">여러 사람이 쓰는 교실 컴퓨터라면 켜세요. 잠금을 풀어야 발표자 뽑기와 자리 배치를 쓸 수 있어요.</span></span></label>` : ''}
+                        ${st === 'unlocked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-on-click="Vault.lock('개인 기록을 잠갔습니다.')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">지금 잠그기</button><button type="button" data-act="disableVaultFromUi" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">보호 끄기</button></div>` : ''}
+                        ${st === 'locked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-nav="counsel" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">잠금 풀러 가기</button><button type="button" data-act="resetVaultFromUi" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:underline">비밀번호를 잊었어요 (초기화)</button></div>` : ''}
                     </div>
 
 `;
@@ -576,7 +576,7 @@
                     </div>
 
                     <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-bell text-amber-500"></i> 종 알림</h3>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-bell text-blue-500"></i> 종 알림</h3>
                         <div class="flex flex-wrap gap-6 items-center text-xs font-semibold text-slate-600 dark:text-slate-300">
                             <label class="flex items-center gap-2">수업 끝나기 ${sel('alertEnd', tt.alertEnd)}</label>
                             <label class="flex items-center gap-2">수업 시작 ${sel('alertStart', tt.alertStart)}</label>
@@ -672,14 +672,14 @@
                     <div class="flex flex-wrap gap-3 justify-center mt-10">
                         <button data-act="pickRandom" class="min-h-[40px] ${bigBtn} bg-rose-600 hover:bg-rose-500"><i class="fa-solid fa-wand-magic-sparkles"></i> 1명 뽑기</button>
                         <button data-act="resetPicked" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20 text-base">기록 초기화</button>
-                        ${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] ${bigBtn} bg-emerald-600 hover:bg-emerald-500 text-base"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}
+                        ${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] ${bigBtn} bg-blue-600 hover:bg-blue-500 text-base"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}
                     </div>
                     <p class="pick-remain text-slate-400 text-base mt-4"></p>
                     <p class="text-slate-500 text-sm mt-4">스페이스·엔터: 뽑기 · Esc: 닫기</p>`;
             } else if (kind === 'seats') {
                 if (!Storage.get('seat_result', null)?.names?.length && getClassNames().length > 0) generateSeats();
                 const hasNames = getClassNames().length > 0;
-                body = `<div class="mb-6 flex flex-wrap items-center gap-4 justify-center"><span class="px-10 sm:px-16 py-2.5 sm:py-3 bg-white/15 rounded-xl text-base sm:text-xl font-bold">교 탁</span><button data-on-click="generateSeats(); openPresent('seats');" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-shuffle mr-1"></i>다시 배치</button>${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}</div><div id="present-seats-grid" class="w-full overflow-x-auto">${seatsHTML(Storage.get('seat_result', null), true)}</div>`;
+                body = `<div class="mb-6 flex flex-wrap items-center gap-4 justify-center"><span class="px-10 sm:px-16 py-2.5 sm:py-3 bg-white/15 rounded-xl text-base sm:text-xl font-bold">교 탁</span><button data-on-click="generateSeats(); openPresent('seats');" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-shuffle mr-1"></i>다시 배치</button>${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}</div><div id="present-seats-grid" class="w-full overflow-x-auto">${seatsHTML(Storage.get('seat_result', null), true)}</div>`;
             } else if (kind === 'clock') {
                 body = `<div class="now-clock font-black tabular-nums leading-none" style="font-size:min(22vw,34vh)">--:--</div>
                     <p class="now-status-title font-extrabold mt-6" style="font-size:min(8vw,10vh)">-</p>
@@ -816,8 +816,8 @@
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">생기부 문장 도우미 ${saveBadgeHTML(['record_drafts'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">우리 반 학생별로 문장을 조합·저장하고, 나이스 바이트와 기재 금지어를 점검한 뒤 엑셀(CSV)로 한 번에 내보내세요.</p></div>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" data-act="exportRecordsCSV" class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow"><i class="fa-solid fa-file-csv mr-1"></i>학급 전체 엑셀(CSV) 내보내기</button>
-                            <button type="button" data-act="openRecordAudit" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-200 text-xs font-bold"><i class="fa-solid fa-list-check mr-1"></i>반 전체 마감 점검</button>
+                            <button type="button" data-act="exportRecordsCSV" class="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow"><i class="fa-solid fa-file-csv mr-1"></i>학급 전체 엑셀(CSV) 내보내기</button>
+                            <button type="button" data-act="openRecordAudit" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs font-bold"><i class="fa-solid fa-list-check mr-1"></i>반 전체 마감 점검</button>
                             <button type="button" data-act="openSetupWizard" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-users mr-1"></i>학생 명단 편집</button>
                         </div>
                     </div>
@@ -838,7 +838,7 @@
                         ${students.length ? `<div class="flex flex-wrap gap-1.5">${students.map((st, idx) => {
                             const hasDraft = RECORD_AREAS.some(a => (allDrafts[recordDraftKey(a.id, st)] || '').trim().length > 0);
                             const active = recordStudent === st;
-                            return `<button type="button" data-st="${escapeHTML(st)}" data-act="switchRecordStudent" data-arg-key="st" class="min-h-[40px] px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${active ? 'bg-blue-600 text-white shadow' : hasDraft ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}"><span>${idx + 1}. ${escapeHTML(st)}</span>${hasDraft ? '<i class="fa-solid fa-check text-xs"></i>' : ''}</button>`;
+                            return `<button type="button" data-st="${escapeHTML(st)}" data-act="switchRecordStudent" data-arg-key="st" class="min-h-[40px] px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${active ? 'bg-blue-600 text-white shadow' : hasDraft ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}"><span>${idx + 1}. ${escapeHTML(st)}</span>${hasDraft ? '<i class="fa-solid fa-check text-xs"></i>' : ''}</button>`;
                         }).join('')}</div>` : `<p class="text-xs text-slate-400">학급 세팅에서 학생 명단을 등록하면 번호순으로 한 명씩 클릭하며 생기부를 작성할 수 있어요.</p>`}
                     </div>
 
@@ -869,7 +869,7 @@
                                 </div>
                             </div>
                             <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3">
-                                <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-spell-check text-emerald-500"></i> 기재 점검</h3>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-spell-check text-blue-500"></i> 기재 점검</h3>
                                 <div id="record-issues" class="space-y-2"></div>
                                 <div id="record-preview" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 text-sm leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words"></div>
                                 <p class="text-xs text-slate-400 dark:text-slate-500">학교생활기록부 기재요령의 대표 항목을 단순 패턴으로 점검해요. 잡아내지 못하는 표현도 있으니, 최종 판단은 당해 연도 교육부·교육청 기재요령을 따르세요.</p>
@@ -877,8 +877,8 @@
                         </div>
                         <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4 lg:max-h-[80vh] lg:overflow-y-auto hide-scrollbar">
                             <div class="flex items-center justify-between gap-2">
-                                <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-puzzle-piece text-purple-500"></i> 문장 조각 <span class="text-xs font-medium text-slate-400">(누르면 추가)</span></h3>
-                                ${myPhrases.length ? `<button type="button" data-act="shareMyPhrases" class="min-h-[40px] text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline"><i class="fa-solid fa-share-nodes"></i> 내 문장 공유</button>` : ''}
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-puzzle-piece text-blue-500"></i> 문장 조각 <span class="text-xs font-medium text-slate-400">(누르면 추가)</span></h3>
+                                ${myPhrases.length ? `<button type="button" data-act="shareMyPhrases" class="min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"><i class="fa-solid fa-share-nodes"></i> 내 문장 공유</button>` : ''}
                             </div>
                             ${Object.entries(bank).map(([cat, list]) => `
                                 <div><p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">${escapeHTML(cat)}</p>
@@ -886,9 +886,9 @@
                             <div class="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-2">
                                 <div class="flex items-center justify-between">
                                     <p class="text-xs font-bold text-slate-500 dark:text-slate-400">내 문장 추가</p>
-                                    <button type="button" data-act="promptImportSharedPhrases" class="min-h-[40px] text-xs font-bold text-slate-500 hover:text-purple-600"><i class="fa-solid fa-file-import"></i> 동료 문장 가져오기</button>
+                                    <button type="button" data-act="promptImportSharedPhrases" class="min-h-[40px] text-xs font-bold text-slate-500 hover:text-blue-600"><i class="fa-solid fa-file-import"></i> 동료 문장 가져오기</button>
                                 </div>
-                                <div class="flex gap-2"><input id="my-phrase-input" type="text" maxlength="200" placeholder="자주 쓰는 문장을 저장해 두세요" class="flex-1 min-w-0 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 outline-none"><button data-act="addMyPhrase" class="min-h-[40px] shrink-0 whitespace-nowrap px-3 bg-purple-600 text-white text-xs font-bold rounded-lg">저장</button></div>
+                                <div class="flex gap-2"><input id="my-phrase-input" type="text" maxlength="200" placeholder="자주 쓰는 문장을 저장해 두세요" class="flex-1 min-w-0 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 outline-none"><button data-act="addMyPhrase" class="min-h-[40px] shrink-0 whitespace-nowrap px-3 bg-blue-600 text-white text-xs font-bold rounded-lg">저장</button></div>
                             </div>
                         </div>
                     </div>
@@ -946,12 +946,12 @@
             const canAutoFix = /[가-힣]다\.(?=\s|$)|[~!♡♥★☆^]|[\u{1F300}-\u{1FAFF}]| {2,}/u.test(text);
             const box = document.getElementById('record-issues'); const pv = document.getElementById('record-preview');
             if (!text.trim()) { box.innerHTML = '<p class="text-xs text-slate-400">내용을 입력하면 점검 결과가 나와요.</p>'; pv.classList.add('hidden'); return; }
-            if (!issues.length && !repeatedEnds.length) { box.innerHTML = '<p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-circle-check"></i> 발견된 문제가 없어요.</p>'; pv.classList.add('hidden'); return; }
+            if (!issues.length && !repeatedEnds.length) { box.innerHTML = '<p class="text-xs font-semibold text-blue-600 dark:text-blue-400"><i class="fa-solid fa-circle-check"></i> 발견된 문제가 없어요.</p>'; pv.classList.add('hidden'); return; }
             const grouped = {}; issues.forEach(f => { const k = f.rule.msg; (grouped[k] = grouped[k] || { rule: f.rule, words: new Set() }).words.add(f.text.trim() || '(공백)'); });
             if (repeatedEnds.length) {
                 grouped['__repeat__'] = { rule: { level: '주의', msg: '같은 서술어 맺음이 3회 이상 반복되었어요. 다양한 표현으로 바꾸어 보세요.' }, words: new Set(repeatedEnds) };
             }
-            const fixBtnHTML = canAutoFix ? `<div class="pt-1"><button type="button" data-act="autoFixRecordText" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>원클릭 자동 교정 (연속 공백·특수문자·'~다.' 어미 정리)</button></div>` : '';
+            const fixBtnHTML = canAutoFix ? `<div class="pt-1"><button type="button" data-act="autoFixRecordText" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>원클릭 자동 교정 (연속 공백·특수문자·'~다.' 어미 정리)</button></div>` : '';
             box.innerHTML = Object.values(grouped).map(g => `<div class="flex items-start gap-2 text-xs"><span class="shrink-0 px-2 py-0.5 rounded-md font-bold ${g.rule.level === '금지' ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300' : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'}">${g.rule.level}</span><span class="text-slate-700 dark:text-slate-200">${escapeHTML(g.rule.msg)} <span class="text-slate-400">— ${escapeHTML([...g.words].slice(0, 5).join(', '))}</span></span></div>`).join('') + fixBtnHTML;
             if (!issues.length) { pv.classList.add('hidden'); return; }
             let html = '', pos = 0;
@@ -1029,7 +1029,7 @@
             captureRecordDraft(); saveRecordDraftNow();
             const rows = recordAuditRows();
             const m = document.getElementById('setup-wizard-modal'); const c = document.getElementById('setup-wizard-content'); if (!m || !c) return;
-            const label = { empty: ['빈칸', 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'], over: ['바이트 초과', 'bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-200'], ban: ['금지어', 'bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-200'], warn: ['주의 표현', 'bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200'], ok: ['통과', 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200'] };
+            const label = { empty: ['빈칸', 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'], over: ['바이트 초과', 'bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-200'], ban: ['금지어', 'bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-200'], warn: ['주의 표현', 'bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200'], ok: ['통과', 'bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200'] };
             const count = k => rows.reduce((n, r) => n + r.cells.filter(x => x.status === k).length, 0);
             c.innerHTML = `
                 <div class="space-y-4">
@@ -1108,12 +1108,12 @@
             const row = r => {
                 const due = attendanceDue(r); const left = Math.round((due - parseYMD(today)) / 86400000);
                 return `<li class="p-3 rounded-xl border ${r.received ? 'border-slate-200 dark:border-slate-700 opacity-70' : left < 0 ? 'border-rose-300 dark:border-rose-700' : 'border-slate-200 dark:border-slate-700'} bg-white dark:bg-slate-800 flex flex-wrap items-start gap-3">
-                    <input type="checkbox" ${r.received ? 'checked' : ''} data-id="${escapeHTML(r.id)}" data-on-change="toggleAttendanceReceived(this.dataset.id)" aria-label="${escapeHTML(r.student)} 서류 받음" class="w-5 h-5 mt-0.5 shrink-0 accent-emerald-600 cursor-pointer">
+                    <input type="checkbox" ${r.received ? 'checked' : ''} data-id="${escapeHTML(r.id)}" data-on-change="toggleAttendanceReceived(this.dataset.id)" aria-label="${escapeHTML(r.student)} 서류 받음" class="w-5 h-5 mt-0.5 shrink-0 accent-blue-600 cursor-pointer">
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHTML(r.student)} <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHTML(ATT_KINDS[r.kind].label)} · ${fmt(r.from)}${r.to !== r.from ? `~${fmt(r.to)}` : ''}</span></p>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${escapeHTML(ATT_KINDS[r.kind].docs)}</p>
                     </div>
-                    <span class="shrink-0 text-xs font-bold ${r.received ? 'text-emerald-700 dark:text-emerald-300' : left < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'}">${r.received ? '받음' : left < 0 ? `${-left}일 지남` : left === 0 ? '오늘 마감' : `마감 D-${left}`}</span>
+                    <span class="shrink-0 text-xs font-bold ${r.received ? 'text-blue-700 dark:text-blue-300' : left < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'}">${r.received ? '받음' : left < 0 ? `${-left}일 지남` : left === 0 ? '오늘 마감' : `마감 D-${left}`}</span>
                     <button type="button" data-id="${escapeHTML(r.id)}" data-act="deleteAttendance" data-arg-key="id" aria-label="삭제" class="min-h-[40px] shrink-0 text-slate-500 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
                 </li>`;
             };
@@ -1134,7 +1134,7 @@
                             <label class="text-xs font-bold text-slate-600 dark:text-slate-300">종료일<input id="att-to" type="date" value="${today}" class="${field}"></label>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300"><b>받을 서류:</b> <span id="att-docs">${escapeHTML(ATT_KINDS.sick.docs)}</span></p>
-                        <div class="flex justify-end"><button type="button" data-act="addAttendance" class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">추가</button></div>
+                        <div class="flex justify-end"><button type="button" data-act="addAttendance" class="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">추가</button></div>
                     </div>
                     <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1242,11 +1242,11 @@
                     </div>
 
                     <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3">
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-key text-emerald-500"></i> 상담 기록 암호화 백업</h3>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-key text-blue-500"></i> 상담 기록 암호화 백업</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400">비밀번호로 잠근 파일(AES-256)로 저장해요. <b>비밀번호를 잊으면 누구도 복구할 수 없어요.</b></p>
                         <div class="flex flex-wrap gap-2 items-center">
                             <input id="cs-pw" type="password" autocomplete="new-password" placeholder="비밀번호 (8자 이상)" class="w-full sm:w-64 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 outline-none">
-                            <button data-act="exportCounselEncrypted" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-lock"></i> 암호화 백업 받기</button>
+                            <button data-act="exportCounselEncrypted" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-lock"></i> 암호화 백업 받기</button>
                             <label class="px-4 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl cursor-pointer"><i class="fa-solid fa-unlock"></i> 백업 불러오기<input type="file" accept=".json,application/json" data-on-change="importCounselEncrypted(event)" class="hidden"></label>
                         </div>
                     </div>
