@@ -305,7 +305,7 @@ for (const viewport of viewports) {
       input.form.requestSubmit();
       const firstResult = () => document.querySelector('#search-featured-result article');
       const initialResult = firstResult();
-      if (initialResult?.dataset.resultKind !== 'situation' || !firstScreen(initialResult.querySelector('button'))) {
+      if (initialResult?.dataset.resultKind !== 'situation' || !firstScreen(initialResult) || document.elementFromPoint(...(r => [r.left + 40, r.top + r.height / 2])(initialResult.querySelector('p').getBoundingClientRect())) !== initialResult.querySelector('button') /* 카드 어디를 눌러도 열림 */) {
         issues.push('student injury should open with a visible situation action');
       } else {
         initialResult.querySelector('button').click();
@@ -350,7 +350,7 @@ for (const viewport of viewports) {
         router.navigate('search', query);
         const result = firstResult();
         const action = result?.querySelector('button');
-        if (result?.dataset.resultKind !== 'situation' || action?.dataset.publicId !== id || !firstScreen(action)) {
+        if (result?.dataset.resultKind !== 'situation' || action?.dataset.publicId !== id || !firstScreen(result)) {
           issues.push(query + ': search should prioritize its situation guide on the first screen');
         }
       }
@@ -365,7 +365,7 @@ for (const viewport of viewports) {
       router.navigate('search', '물건 살 때');
       const purchasing = firstResult();
       const purchaseButtons = [...(purchasing?.querySelectorAll('button') || [])];
-      if (purchasing?.dataset.resultKind !== 'workflow' || !purchasing.textContent.includes('물품 구입 한 번에 끝내기') || purchaseButtons.length !== 2 || !firstScreen(purchaseButtons[0])) {
+      if (purchasing?.dataset.resultKind !== 'workflow' || !purchasing.textContent.includes('물품 구입 한 번에 끝내기') || purchaseButtons.length !== 2 || !firstScreen(purchasing)) {
         issues.push('purchase search should show the workflow and its form');
       } else {
         purchaseButtons[0].click();
@@ -470,7 +470,7 @@ for (const viewport of viewports) {
       input.value = '물건 살 때';
       input.dispatchEvent(new Event('input', { bubbles: true }));
       await wait(220);
-      const form = document.querySelector('#search-featured-result button:nth-child(2)');
+      const form = document.querySelector('#search-featured-result .term-link');
       if (!form) {
         issues.push('typed search should offer the purchase form');
       } else {

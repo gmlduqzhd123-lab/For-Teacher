@@ -949,8 +949,8 @@
 
             container.innerHTML = `
                 <div class="search-page${savedResults ? '' : ' animate-fade-in'}">
-                    <div><h2 class="text-2xl font-bold mb-1 text-slate-900 dark:text-white">검색</h2><p class="editorial-help">교직 용어, 초성, 일상 문장으로 검색할 수 있어요.</p></div>
-                    <div class="editorial-search-panel p-4 rounded-2xl shadow-sm space-y-3 relative w-full">
+                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">검색</h2><p class="editorial-help">교직 용어, 초성, 일상 문장으로 검색할 수 있어요.</p></div>
+                    <div class="editorial-search-panel">
                         <div class="relative">
                             <input type="text" id="main-search-input" aria-label="교직어·상황 검색" enterkeyhint="search" value="${escapeHTML(queryStr)}" placeholder="${narrowScreen() ? '용어·초성·일상어 검색' : "용어, 초성, 일상어('학생이 다쳤어요', '물건 살 때') 검색..."}" class="editorial-field w-full py-3.5 rounded-xl" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="autocomplete-box">
                             <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -961,37 +961,32 @@
                             <div id="autocomplete-box" class="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 hidden z-30 overflow-y-auto max-h-60 hide-scrollbar"></div>
                         </div>
 
-                        <!-- 일상 대화형 검색어 예시 칩 (1줄 스크롤) -->
-                        <div id="quick-search-examples" class="scroll-fade flex flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar text-xs">
-                            <span class="shrink-0 font-extrabold text-slate-400 dark:text-slate-500 mr-1"><i class="fa-solid fa-comment-dots mr-1" aria-hidden="true"></i>일상어 바로찾기:</span>
-                            ${QUICK_CONVERSATIONAL_CHIPS.map(chip => `<button type="button" data-q="${escapeHTML(chip.query)}" data-act="applyQuickSearchChip" data-arg-key="q" class="shrink-0 min-h-[40px] px-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold transition">${escapeHTML(chip.label)}</button>`).join('')}
-                        </div>
-                        <div id="abbr-examples" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto hide-scrollbar scroll-fade text-xs mt-2"><span class="shrink-0 font-extrabold text-slate-500 dark:text-slate-400 mr-1"><i class="fa-solid fa-font mr-1" aria-hidden="true"></i>자주 듣는 줄임말:</span>${ABBR_CHIPS.map(w => `<button type="button" data-w="${escapeHTML(w)}" data-act="openAbbr" data-arg-key="w" class="shrink-0 min-h-[40px] px-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold">${escapeHTML(w)}</button>`).join('')}</div>
-
+                        <!-- 처음 화면의 검색 예시 (한 줄씩 옆으로 넘김) -->
+                        <div id="quick-search-examples" class="search-examples scroll-fade hide-scrollbar"><b>자주 찾는 말</b>${QUICK_CONVERSATIONAL_CHIPS.map(chip => `<button type="button" data-q="${escapeHTML(chip.query)}" data-act="applyQuickSearchChip" data-arg-key="q">${escapeHTML(chip.label)}</button>`).join('')}</div>
+                        <div id="abbr-examples" class="search-examples scroll-fade hide-scrollbar"><b>줄임말</b>${ABBR_CHIPS.map(w => `<button type="button" data-w="${escapeHTML(w)}" data-act="openAbbr" data-arg-key="w">${escapeHTML(w)}</button>`).join('')}</div>
                     </div>
-                    <div id="search-smart-answer" class="hidden"></div>
-                    <p id="search-guess" class="hidden px-1 text-sm font-semibold text-slate-700 dark:text-slate-200" role="status"></p>
-                    <div id="search-featured-result" class="hidden"></div>
-                    <div id="search-related-results" class="space-y-4 hidden"></div>
                     <div id="search-filters" class="search-filters scroll-fade" role="group" aria-label="검색 필터">
                         <button type="button" data-act="filterCategory" data-arg-key="cat" class="cat-btn" data-cat="전체" data-label="전체">전체 (${new Set(DB.map(item => canonicalTermId(item.id))).size})</button>
                         ${Object.entries(ROLE_PRESETS).map(([key, preset]) => `<button type="button" data-act="filterCategory" data-arg-key="cat" class="cat-btn" data-cat="${escapeHTML(key)}" data-label="${escapeHTML(preset.label)}">${escapeHTML(preset.label)}</button>`).join('')}
                         ${FILTER_CATEGORIES.map(cat => `<button type="button" data-act="filterCategory" data-arg-key="cat" class="cat-btn" data-cat="${escapeHTML(cat)}" data-label="${escapeHTML(cat)}">${escapeHTML(cat)}</button>`).join('')}
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
-                        <span id="result-count" aria-live="polite">교직어 ${new Set(DB.map(item => canonicalTermId(item.id))).size}개</span>
-                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                            <details class="search-tools-menu relative"><summary class="search-tool cursor-pointer list-none">도구 ▾</summary><div class="search-tools-pop absolute right-0 z-20 mt-1 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex flex-col items-stretch gap-1.5 min-w-[160px]">
-                            <button type="button" data-act="openCalcModal" class="search-tool">출석·병가 계산기</button>
-                            <button type="button" data-act="printTermCheatSheet" data-arg="search" class="whitespace-nowrap shrink-0 px-2.5 sm:px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-bold hover:bg-slate-200 transition" title="현재 목록을 A4 1장 요약표로 인쇄"><i class="fa-solid fa-print mr-1"></i>요약표 인쇄</button>
-                            <button data-on-click="openRandomTerm()" class="whitespace-nowrap shrink-0 px-2.5 sm:px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg font-bold transition"><i class="fa-solid fa-dice"></i> 랜덤</button>
+                    <div id="search-smart-answer" class="hidden"></div>
+                    <p id="search-guess" class="hidden px-1 text-sm font-semibold text-slate-700 dark:text-slate-200" role="status"></p>
+                    <div id="search-featured-result" class="hidden"></div>
+                    <div id="search-related-results" class="space-y-4 hidden"></div>
+                    <section class="result-terms"><div class="result-head">
+                        <h3 id="result-count" aria-live="polite">교직어 ${new Set(DB.map(item => canonicalTermId(item.id))).size}개</h3>
+                        <div>
+                            <details class="search-tools-menu relative"><summary class="search-tool cursor-pointer list-none">도구 ▾</summary><div class="search-tools-pop term-pop">
+                            <button type="button" data-act="openCalcModal">출석·병가 계산기</button>
+                            <button type="button" data-act="printTermCheatSheet" data-arg="search">지금 목록 한 장으로 인쇄</button>
+                            <button type="button" data-on-click="openRandomTerm()">아무 용어나 보기</button>
                             </div></details>
-                            <select id="sort-select" aria-label="검색 결과 정렬" data-on-change="handleSearch()" class="whitespace-nowrap shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2 sm:px-2.5 py-1 focus:outline-none"><option value="accuracy">관련도순</option><option value="name">가나다순</option></select>
+                            <select id="sort-select" aria-label="검색 결과 정렬" data-on-change="handleSearch()" class="search-tool"><option value="accuracy">관련도순</option><option value="name">가나다순</option></select>
                         </div>
                     </div>
-                    <h3 id="search-term-heading" class="text-sm font-bold text-slate-800 dark:text-slate-100 hidden">교직어</h3>
-                    <div id="search-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-                    <div id="load-more-container" class="text-center pt-4 hidden"><button data-on-click="showMoreResults()" class="px-6 py-2.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl">더 보기</button></div>
+                    <div id="search-results-grid" class="result-rows"></div>
+                    <div id="load-more-container" class="pt-4 hidden"><button type="button" data-on-click="showMoreResults()" class="ui-btn">더 보기</button></div></section>
                 </div>
             ` + FOOTER_HTML;
             const input = document.getElementById('main-search-input');
@@ -1186,13 +1181,10 @@
             const docs = DOC_TEMPLATES.filter(t => linked?.docs?.includes(t.id) || hit(t.title)).map(t => ({ title: t.title, sub: '문서 양식 · 빈칸을 채워 복사·인쇄', nav: 'tools-doc', param: t.id }));
             return [...views, ...docs].slice(0, 6);
         }
+        const resultSectionHTML = (title, rows) => rows.length ? `<section><div class="result-head"><h3>${title}</h3></div><div class="result-rows">${rows.map(r => `<div class="result-row">${r}</div>`).join('')}</div></section>` : '';
         function relatedToolsHTML(query, linked) {
             const list = relatedTools(query, linked); if (!list.length) return '';
-            return `<section><h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">도구와 양식 ${list.length}개</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${list.map(x => `<button type="button" data-nav="${x.nav}"${x.param ? ` data-nav-param="${x.param}"` : ''} class="text-left p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                    <span class="block font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(x.title)}</span>
-                    <span class="block text-xs mt-1 text-slate-500 dark:text-slate-400">${escapeHTML(x.sub)}</span>
-                </button>`).join('')}</div></section>`;
+            return resultSectionHTML(`도구와 양식 ${list.length}개`, list.map(x => `<button type="button" class="result-link" data-nav="${x.nav}"${x.param ? ` data-nav-param="${x.param}"` : ''}><b>${escapeHTML(x.title)}</b><span>${escapeHTML(x.sub)}</span></button>`));
         }
 
         function findFeaturedSearchResult(query, linked, terms, situations, courses) {
@@ -1228,12 +1220,9 @@
                 `router.navigate('${isWorkflow ? 'navigator' : 'situations'}', this.dataset.publicId)`;
             return `<article class="featured-search" data-result-kind="${kind}">
                 <span class="featured-search-type">${label}</span>
-                <h3>${escapeHTML(title)}</h3>
+                <h3><button type="button" class="featured-open" data-public-id="${escapeHTML(item.publicId || '')}" data-on-click="${open}">${escapeHTML(title)}</button></h3>
                 <p>${escapeHTML(summary)}</p>
-                <div class="featured-search-actions">
-                    <button type="button" class="editorial-action editorial-action-primary" data-public-id="${escapeHTML(item.publicId || '')}" data-on-click="${open}">${label} 열기</button>
-                    ${action?.doc ? `<button type="button" class="editorial-action" data-on-click="router.navigate('tools-doc', '${action.doc}')">${escapeHTML(action.docLabel)}</button>` : ''}
-                </div>
+                ${action?.doc ? `<button type="button" class="term-link" data-on-click="router.navigate('tools-doc', '${action.doc}')">${escapeHTML(toolLink(action.doc)?.label || action.docLabel)}</button>` : ''}
             </article>`;
         }
 
@@ -1266,34 +1255,25 @@
             guessBox.classList.toggle('hidden', !guessed);
             const compactQuery = compactSearch(query);
             const matches = fields => fields.some(value => compactSearch(value).includes(compactQuery));
-            const situations = query ? matchingSituations(query, linked) : [];
-            const courses = query ? NAVIGATOR_COURSES.filter(item => linked?.courses.includes(item.id) || matches([item.title, item.targetKeyword, ...item.steps])) : [];
+            const cats = ROLE_PRESETS[currentCategoryFilter]?.categories || (currentCategoryFilter === '전체' ? null : [currentCategoryFilter]), inCat = item => !cats || cats.includes(item.category); // 분류를 고르면 상황·업무 순서도 함께 걸러짐
+            const situations = query ? matchingSituations(query, linked).filter(inCat) : [];
+            const courses = query ? NAVIGATOR_COURSES.filter(item => inCat(item) && (linked?.courses.includes(item.id) || matches([item.title, item.targetKeyword, ...item.steps]))) : [];
             const featured = smartHTML ? null : findFeaturedSearchResult(query, linked, results, situations, courses);
             const featuredBox = document.getElementById('search-featured-result');
             featuredBox.innerHTML = featuredSearchResultHTML(featured);
             featuredBox.classList.toggle('hidden', !featured);
 
-            const relatedSection = (title, items, view) => items.length ? `<section>
-                <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">${title} ${items.length}개</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${items.map(item => `<button type="button" data-public-id="${escapeHTML(item.publicId)}" data-on-click="router.navigate('${view}', this.dataset.publicId)" class="text-left p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                    <span class="block font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(item.title)}</span>
-                    <span class="block text-xs mt-1 text-slate-500 dark:text-slate-400">${escapeHTML(item.summary || item.targetKeyword || '')}</span>
-                </button>`).join('')}</div>
-            </section>` : '';
+            const relatedSection = (title, items, view) => resultSectionHTML(`${title} ${items.length}개`, items.map(item => `<button type="button" class="result-link" data-public-id="${escapeHTML(item.publicId)}" data-on-click="router.navigate('${view}', this.dataset.publicId)"><b>${escapeHTML(item.title)}</b><span>${escapeHTML(item.summary || `${item.steps.length}단계 순서`)}</span></button>`));
             const relatedHTML =
                 relatedSection('상황 가이드', situations.filter(item => item !== featured?.item), 'situations') +
-                relatedSection('업무 순서', courses.filter(item => item !== featured?.item), 'navigator') + relatedToolsHTML(query, linked);
+                relatedSection('업무 순서', courses.filter(item => item !== featured?.item), 'navigator') + (cats ? '' : relatedToolsHTML(query, linked));
             const relatedBox = document.getElementById('search-related-results');
             relatedBox.innerHTML = relatedHTML;
             relatedBox.classList.toggle('hidden', !relatedHTML);
 
             const otherTerms = results.filter(item => item !== featured?.item);
-            document.getElementById('result-count').textContent = [
-                `교직어 ${results.length}개`,
-                situations.length && `상황 ${situations.length}개`,
-                courses.length && `업무 순서 ${courses.length}개`
-            ].filter(Boolean).join(' · ');
-            document.getElementById('search-term-heading').classList.toggle('hidden', !query || !otherTerms.length);
+            document.getElementById('result-count').textContent = `교직어 ${results.length}개`;
+            document.querySelector('.result-terms').classList.toggle('no-terms', !otherTerms.length); // 교직어가 없으면 제목·정렬 줄을 숨김
             const grid = document.getElementById('search-results-grid');
             const loadMoreBtn = document.getElementById('load-more-container');
             if (!otherTerms.length) {
@@ -1301,8 +1281,13 @@
                 if (query && !hasAnswer) Usage.noteZero(query);
                 const similar = hasAnswer ? [] : similarTerms(query, currentCategoryFilter);
                 const words = searchWords(query);
-                const similarHTML = similar.length ? `<div class="mt-5 text-left"><p class="text-sm font-bold text-slate-700 dark:text-slate-200">단어 일부가 맞는 용어</p><div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">${similar.map(item => `<button type="button" data-on-click="openDetail(${item.id})" class="min-h-[44px] text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500"><span class="block text-sm font-bold text-slate-900 dark:text-white">${escapeHTML(item.keyword)}</span><span class="block text-xs text-slate-600 dark:text-slate-300 line-clamp-1">${escapeHTML(item.simple || '')}</span></button>`).join('')}</div>${words.length >= 2 ? `<p class="mt-4 text-sm font-bold text-slate-700 dark:text-slate-200">한 단어로 다시 찾기</p><div class="mt-2 flex flex-wrap gap-2">${words.map(w => `<button type="button" data-q="${escapeHTML(w)}" data-on-click="router.navigate('search', this.dataset.q)" class="min-h-[44px] px-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-sm font-bold text-blue-800 dark:text-blue-200">${escapeHTML(w)}</button>`).join('')}</div>` : ''}</div>` : '';
-                grid.innerHTML = hasAnswer ? '' : `<div class="col-span-full py-8 px-4 text-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700"><h3 class="text-base font-bold text-slate-800 dark:text-slate-200">${similar.length ? '정확히 맞는 결과는 없어요' : '일치하는 검색 결과가 없어요'}</h3>${similarHTML}<div class="mt-4 flex justify-center gap-3"><button type="button" data-act="clearSearch" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-700">검색어 지우기</button><button type="button" data-nav="situations" class="px-3 py-2 rounded-lg bg-blue-600 text-white">상황 안내 보기</button></div><div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700 text-left max-w-xl mx-auto space-y-2"><p class="text-sm font-bold text-slate-700 dark:text-slate-200">아직 없는 내용이라면</p>${askNoteButtonHTML(rawQuery.trim())}${officeGuideHTML(rawQuery.trim(), false)}<button type="button" data-on-click="requestSearchedTerm()" class="min-h-[40px] text-sm font-bold text-blue-700 dark:text-blue-300 underline">이 용어 추가 요청하기</button></div></div>`;
+                const similarRows = similar.map(item => `<div class="result-row"><button type="button" class="result-link" data-on-click="openDetail(${item.id})"><b>${escapeHTML(item.keyword)}</b><span>${escapeHTML(item.simple || '')}</span></button></div>`).join('');
+                const wordChips = words.length > 1 ? `<div class="search-examples"><b>한 낱말로 다시 찾기</b>${words.map(w => `<button type="button" data-q="${escapeHTML(w)}" data-act="applyQuickSearchChip" data-arg-key="q">${escapeHTML(w)}</button>`).join('')}</div>` : '';
+                grid.innerHTML = hasAnswer ? '' : `<div class="search-none">
+                    <h3>${similar.length ? '정확히 맞는 결과는 없어요' : '일치하는 검색 결과가 없어요'}</h3>
+                    ${similar.length ? `<p>낱말 일부가 맞는 용어예요.</p><div class="result-rows">${similarRows}</div>` : ''}${wordChips}
+                    <div class="search-none-more"><b>아직 없는 내용이라면</b>${askNoteButtonHTML(rawQuery.trim())}${officeGuideHTML(rawQuery.trim(), false)}<button type="button" data-on-click="requestSearchedTerm()" class="term-link">이 용어 추가 요청하기</button></div>
+                </div>`;
                 grid.classList.toggle('hidden', !!hasAnswer);
                 loadMoreBtn.classList.add('hidden');
                 return;
@@ -1310,26 +1295,11 @@
 
             grid.classList.remove('hidden');
             const bookmarks = (Storage.get('bookmarks', []) || []).map(canonicalTermId);
-            grid.innerHTML = otherTerms.slice(0, searchDisplayLimit).map(item => {
-                const hasNote = !!getTermNote(item.id);
-                const topMetric = (item.metrics && item.metrics[0]) || '';
-                return `
-                <div data-on-click="openDetail(${item.id})" class="search-term-card bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm hover:border-blue-500 dark:hover:border-blue-500 transition cursor-pointer flex flex-col justify-between group">
-                    <div>
-                        <div class="flex items-center justify-between gap-1.5 mb-2">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-xs font-semibold px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300">${escapeHTML(item.category)}</span>
-                                ${hasNote ? '<span class="text-xs font-bold px-2 py-0.5 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-md"><i class="fa-regular fa-note-sticky mr-1" aria-hidden="true"></i>내 메모</span>' : ''}
-                            </div>
-                            <button data-on-click="event.stopPropagation(); toggleBookmark(${item.id})" class="min-w-[40px] min-h-[40px] -mr-2.5 -mt-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 shrink-0" aria-label="즐겨찾기"><i class="fa-${bookmarks.includes(item.id) ? 'solid text-blue-500 dark:text-blue-400' : 'regular'} fa-bookmark"></i></button>
-                        </div>
-                        <h3 class="font-bold group-hover:text-blue-600 dark:group-hover:text-blue-400 mb-1 text-slate-800 dark:text-white">${highlightText(item.keyword, query)}</h3>
-                        <p class="text-sm text-slate-700 dark:text-slate-200 mb-2">${highlightText(item.simple, query)}</p>
-                        <p class="st-desc text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-2.5">${highlightText(item._shortDesc || item.description, query)}</p>
-                    </div>
-                    ${topMetric ? `<div class="st-foot pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"><span class="truncate font-semibold">${escapeHTML(topMetric)}</span><span class="shrink-0 text-blue-600 dark:text-blue-400 font-bold">상세 →</span></div>` : ''}
-                </div>`;
-            }).join('');
+            grid.innerHTML = otherTerms.slice(0, searchDisplayLimit).map(item => `
+                <div class="result-row">
+                    <button type="button" class="result-link search-term-card" data-on-click="openDetail(${item.id})"><b>${highlightText(item.keyword, query)} <small>${escapeHTML(item.category)}${getTermNote(item.id) ? ' · 내 메모' : ''}</small></b><span>${highlightText(item.simple, query)}</span></button>
+                    <button type="button" class="result-mark" data-on-click="toggleBookmark(${item.id})" aria-label="${escapeHTML(item.keyword)} 즐겨찾기" aria-pressed="${bookmarks.includes(item.id)}"><i class="fa-${bookmarks.includes(item.id) ? 'solid' : 'regular'} fa-bookmark" aria-hidden="true"></i></button>
+                </div>`).join('');
             loadMoreBtn.classList.toggle('hidden', otherTerms.length <= searchDisplayLimit);
         }
 
@@ -1382,17 +1352,17 @@
             if(pushHash) { const h = `#term=${encodeURIComponent(`term:${item.id}`)}`; if (window.location.hash !== h) goHash(h); }
             const office = currentOffice();
             const customNote = getTermNote(item.id);
-            const level = ['하', '중', '상'][Math.max(1, Math.min(3, item.difficulty || 1)) - 1];
             const lawUrl = `https://www.law.go.kr/lsSc.do?menuId=1&query=${encodeURIComponent(item.legalBasis?.query || item.keyword)}`;
 
             const sec = (title, inner, side = '') => `<section><div class="term-head"><h3>${title}</h3>${side}</div>${inner}</section>`;
             const list = items => `<ul>${items.map(x => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
+            const more = (title, inner, open = false) => `<details class="guide-more"${open ? ' open' : ''}><summary>${title}</summary>${inner}</details>`; // 덜 자주 보는 칸은 접어 둠
             const tools = termTools(item._baseId || item.id), calc = ['sick', 'att'].find(k => tools.some(t => t.calc === k)); // 이 창에서 바로 되는 계산기
             content.innerHTML = `
                 <div class="term">
                     <header>
                         <div class="term-bar">
-                            <p>${escapeHTML(item.category)} · 난이도 ${level}${customNote ? ' · 내 메모 있음' : ''}</p>
+                            <p>${escapeHTML(item.category)}${customNote ? ' · 내 메모 있음' : ''}</p>
                             <div>
                                 <button type="button" id="tts-detail-btn" data-on-click="speakTermDetail(${item.id})" title="설명 음성으로 듣기" aria-label="설명 음성으로 듣기"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
                                 <button type="button" data-on-click="copyTermSummary(${item.id})" title="메신저로 보낼 요약 복사" aria-label="메신저용 요약 복사"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
@@ -1424,12 +1394,12 @@
                         <p id="inl-calc-out">${escapeHTML(calcSickLeave6(4,5,30).usedLabel + ' · ' + calcSickLeave6(4,5,30).remainLabel)}</p>` : `
                         <div><label>연간 수업일수<input id="inl-att-t" type="number" min="1" value="190" data-on-input="updateInlineAttendance()"></label><label>현재 결석일수<input id="inl-att-a" type="number" min="0" value="0" data-on-input="updateInlineAttendance()"></label></div>
                         <p id="inl-calc-out">수료 기준 출석 127일 이상 (결석 허용 최대 63일 · 잔여 여유 63일)</p>`}</details>` : ''}`) : ''}
-                    ${item.vsGroup ? sec(escapeHTML(item.vsGroup.title), `<dl class="term-vs">${item.vsGroup.rows.map(row => `<div><dt>${row.id === item.id ? `<b aria-current="true">${escapeHTML(row.kw)}</b>` : `<button type="button" class="term-link" data-on-click="openDetail(${row.id})">${escapeHTML(row.kw)}</button>`}<span>${escapeHTML(row.timing)}</span></dt><dd>${escapeHTML(row.point)}</dd></div>`).join('')}</dl>`) : ''}
-                    ${item.faq && item.faq.length ? sec('자주 묻는 질문', `<dl class="term-faq">${item.faq.map(f => `<dt>${escapeHTML(f.q)}</dt><dd>${escapeHTML(f.a)}</dd>`).join('')}</dl>`) : ''}
-                    ${item.situations && item.situations.length ? sec('이럴 때 써요', list(item.situations)) : ''}
-                    ${sec('근거와 확인', `${item.legalBasis ? `<p><b>${escapeHTML(item.legalBasis.law)}</b></p><p class="term-sub">${escapeHTML(item.legalBasis.guide)}</p><a class="term-link" href="${escapeHTML(lawUrl)}" target="_blank" rel="noopener noreferrer">국가법령정보센터 원문 ↗</a>` : ''}${termReviewBlockHTML(item)}${officeGuideHTML(OFFICE_GUIDE_QUERIES[item.category] || `${item.keyword} 지침`, false)}`)}
                     ${(item.related || []).some(rel => DB.some(d => d.keyword === rel)) ? sec('관련 교직어', `<div class="term-links">${item.related.map(rel => { const found = DB.find(d => d.keyword === rel); return found ? `<button type="button" class="term-link" data-on-click="openDetail(${found.id})">${escapeHTML(rel)}</button>` : ''; }).join('')}</div>`) : ''}
-                    ${sec('<label for="term-custom-note">우리 학교 기준 메모</label>', `<textarea id="term-custom-note" rows="2" maxlength="1000" placeholder="예: 교외체험학습은 연 20일까지, 3일 전 신청">${escapeHTML(customNote)}</textarea><div class="term-note"><span>이 기기에 저장되고 백업에 들어가요.</span>${customNote ? `<button type="button" class="term-link" data-on-click="saveTermNote(${item.id}, '')">지우기</button>` : ''}<button type="button" class="ui-btn" data-on-click="saveTermNoteFromForm(${item.id})">메모 저장</button></div>`)}
+                    ${sec('근거와 확인', `${item.legalBasis ? `<p><b>${escapeHTML(item.legalBasis.law)}</b></p><p class="term-sub">${escapeHTML(item.legalBasis.guide)}</p><a class="term-link" href="${escapeHTML(lawUrl)}" target="_blank" rel="noopener noreferrer">국가법령정보센터 원문 ↗</a>` : ''}${termReviewBlockHTML(item)}${officeGuideHTML(OFFICE_GUIDE_QUERIES[item.category] || `${item.keyword} 지침`, false)}`)}
+                    ${item.situations && item.situations.length ? more('이럴 때 써요', list(item.situations)) : ''}
+                    ${item.vsGroup ? more(escapeHTML(item.vsGroup.title), `<dl class="term-vs">${item.vsGroup.rows.map(row => `<div><dt>${row.id === item.id ? `<b aria-current="true">${escapeHTML(row.kw)}</b>` : `<button type="button" class="term-link" data-on-click="openDetail(${row.id})">${escapeHTML(row.kw)}</button>`}<span>${escapeHTML(row.timing)}</span></dt><dd>${escapeHTML(row.point)}</dd></div>`).join('')}</dl>`) : ''}
+                    ${item.faq && item.faq.length ? more('자주 묻는 질문', `<dl class="term-faq">${item.faq.map(f => `<dt>${escapeHTML(f.q)}</dt><dd>${escapeHTML(f.a)}</dd>`).join('')}</dl>`) : ''}
+                    ${more('우리 학교 기준 메모', `<textarea id="term-custom-note" aria-label="우리 학교 기준 메모" rows="2" maxlength="1000" placeholder="예: 교외체험학습은 연 20일까지, 3일 전 신청">${escapeHTML(customNote)}</textarea><div class="term-note"><span>이 기기에 저장되고 백업에 들어가요.</span>${customNote ? `<button type="button" class="term-link" data-on-click="saveTermNote(${item.id}, '')">지우기</button>` : ''}<button type="button" class="ui-btn" data-on-click="saveTermNoteFromForm(${item.id})">메모 저장</button></div>`, !!customNote)}
                     <footer>
                         <p>지침은 시도교육청별로 다를 수 있어요. ${office ? `<a class="term-link" href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(office.name)} ↗</a>` : `<button type="button" class="term-link" data-on-click="closeModal(true); openSetupWizard()">소속 교육청 고르기</button>`}</p>
                         <button type="button" class="term-link" data-on-click="reportTermError(${item.id})">틀린 내용 알리기</button>
