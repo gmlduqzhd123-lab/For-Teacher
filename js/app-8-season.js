@@ -102,6 +102,8 @@
             const m = now.getMonth() + 1;
             return m === 2 && now.getDate() >= 15 ? now.getFullYear() : m >= 3 && m <= 4 ? now.getFullYear() : 0;
         }
+        // 창에 적을 학년도: 권하는 때가 아니어도 11월부터는 다음 학년도 준비로 봄
+        function yearPrepYear(now = new Date()) { return yearPrepTarget(now) || now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0); }
         function hasClassData() {
             const s = getSettings();
             return !!(s.className || parseNameList(Storage.get('class_names', '')).length || Object.values(getTimetable().grid).some(row => row.some(Boolean)));
@@ -114,9 +116,9 @@
         }
         const YEAR_PREP_STEPS = [
             { id: 'backup', icon: 'fa-shield-halved', title: '작년 자료 백업하기', desc: '상담·출결·생기부 초안까지 암호화 파일로 받아 두세요. 아래에서 지운 자료는 백업 파일로만 되돌릴 수 있어요.', btn: '백업하러 가기', go: () => router.navigate('mybox', 'backup') },
-            { id: 'names', icon: 'fa-users', title: '새 반 이름과 학생 명단', desc: '작년 명단·자리 배치·뽑기 기록을 지우고 새 명단을 넣어요.', btn: '작년 명단 지우고 새로 넣기', go: prepNames },
-            { id: 'timetable', icon: 'fa-table-cells', title: '새 시간표', desc: '과목만 비워요. 교시 시간과 종 알림 설정은 그대로 둡니다.', btn: '과목 비우고 새로 넣기', go: prepTimetable },
-            { id: 'calendar', icon: 'fa-calendar-days', title: '새 학사일정', desc: '개학·방학·종업식 날짜를 바꿔요. 방학에는 교시와 종 알림이 멈춥니다.', btn: '작년 날짜 지우고 새로 넣기', go: prepCalendar },
+            { id: 'names', icon: 'fa-users', title: '새 반 이름과 학생 명단', desc: '작년 명단·자리 배치·뽑기 기록을 지우고 새 명단을 넣어요.', btn: '새 명단 넣기', wipe: '작년 명단 지우고 새로 넣기', has: () => splitNames(Storage.get('class_names', '')).length > 0, go: prepNames },
+            { id: 'timetable', icon: 'fa-table-cells', title: '새 시간표', desc: '과목만 비워요. 교시 시간과 종 알림 설정은 그대로 둡니다.', btn: '새 시간표 넣기', wipe: '작년 과목 지우고 새로 넣기', has: () => Object.values(getTimetable().grid).some(row => row.some(Boolean)), go: prepTimetable },
+            { id: 'calendar', icon: 'fa-calendar-days', title: '새 학사일정', desc: '개학·방학·종업식 날짜를 바꿔요. 방학에는 교시와 종 알림이 멈춥니다.', btn: '새 날짜 넣기', wipe: '작년 날짜 지우고 새로 넣기', has: () => Object.keys(schoolCalendar()).length > 0, go: prepCalendar },
             { id: 'pack', icon: 'fa-people-roof', title: '우리 학교 업무 담당자', desc: '새 업무분장에 맞게 고치거나, 동료가 보낸 새 팩으로 바꿔요. 지난 일정은 함께 정리됩니다.', btn: '담당자 고치기', go: prepPack },
             { id: 'records', icon: 'fa-folder-open', title: '작년 학생 기록 정리', desc: '상담 기록과 출결 증빙은 자동으로 지우지 않아요. 백업한 뒤 필요 없는 학생의 기록은 직접 지우는 것을 권해요.', btn: '상담 기록장 열기', go: () => router.navigate('counsel') }
         ];
@@ -133,24 +135,18 @@
         function laterYearPrep() { const d = new Date(); d.setDate(d.getDate() + 7); saveSetting('yearPrepLater', ymd(d)); router.render(); }
         function openYearPrep() {
             const m = document.getElementById('setup-wizard-modal'); const c = document.getElementById('setup-wizard-content'); if (!m || !c) return;
-            const done = yearPrepDoneSteps(), target = yearPrepTarget() || currentAcademicYear();
+            const done = yearPrepDoneSteps(), locked = Vault.namesLocked();
             c.innerHTML = `
-                <div class="space-y-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div><h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">${target}학년도 준비</h3>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">위에서부터 하나씩 바꿔요. 한 번에 다 하지 않아도 되고, 필요 없는 단계는 건너뛰어도 됩니다.</p></div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                    <ol class="space-y-2">${YEAR_PREP_STEPS.map((x, i) => { const ok = done.includes(x.id); return `
-                        <li class="p-3 rounded-2xl border ${ok ? 'border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'}">
-                            <div class="flex items-start gap-3">
-                                <input type="checkbox" id="yp-${x.id}" ${ok ? 'checked' : ''} data-on-change="toggleYearPrepStep('${x.id}')" class="mt-1 w-5 h-5 shrink-0 accent-blue-600 cursor-pointer">
-                                <div class="flex-1 min-w-0"><label for="yp-${x.id}" class="block text-sm font-bold text-slate-900 dark:text-white cursor-pointer">${i + 1}. ${x.title}</label>
-                                <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${x.desc}</p>
-                                <button type="button" data-act="runYearPrepStep" data-arg="${x.id}" class="mt-2 min-h-[40px] px-3 rounded-xl text-xs font-bold ${ok ? 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-blue-700 text-white'}"><i class="fa-solid ${x.icon} mr-1" aria-hidden="true"></i>${x.btn}</button></div>
-                            </div>
+                <div class="home-sheet">
+                    <div class="home-sheet-head"><h3 id="setup-wizard-title">${yearPrepYear()}학년도 준비</h3><button type="button" class="ui-btn" data-act="closeSetupWizard">닫기</button></div>
+                    <p class="sec-note">위에서부터 하나씩 바꿔요. 한 번에 다 하지 않아도 되고, 필요 없는 단계는 건너뛰어도 됩니다.</p>
+                    <ol class="prep">${YEAR_PREP_STEPS.map((x, i) => { const wipe = x.wipe && !(locked && x.id === 'names') && x.has(); return `
+                        <li${done.includes(x.id) ? ' class="is-done"' : ''}>
+                            <label class="check"><input type="checkbox" id="yp-${x.id}" ${done.includes(x.id) ? 'checked' : ''} data-on-change="toggleYearPrepStep('${x.id}')"><b>${i + 1}. ${x.title}</b></label>
+                            <p>${x.desc}</p>
+                            <button type="button" data-act="runYearPrepStep" data-arg="${x.id}" class="ui-btn${wipe ? ' is-danger' : ''}">${wipe ? x.wipe : x.btn}</button>
                         </li>`; }).join('')}</ol>
-                    <div class="flex flex-wrap justify-end gap-2"><button type="button" data-act="closeSetupWizard" class="ui-btn">나중에 이어서</button><button type="button" data-act="finishYearPrep" class="ui-btn-primary">준비를 마쳤어요</button></div>
+                    <button type="button" data-act="finishYearPrep" class="ui-btn-primary is-wide">준비를 마쳤어요</button>
                 </div>`;
             m.classList.remove('hidden');
         }
@@ -161,7 +157,7 @@
         function toggleYearPrepStep(id) { setYearPrepStep(id, !yearPrepDoneSteps().includes(id)); openYearPrep(); if (router.current === 'home') router.render(); }
         function runYearPrepStep(id) { YEAR_PREP_STEPS.find(x => x.id === id)?.go(); }
         function finishYearPrep() {
-            saveSetting('yearPrepDone', String(yearPrepTarget() || currentAcademicYear())); saveSetting('yearPrepSteps', '');
+            saveSetting('yearPrepDone', String(yearPrepYear())); saveSetting('yearPrepSteps', '');
             closeSetupWizard(); showToast('새 학년 준비를 마쳤어요. 새 학년도 응원할게요!', 'success'); router.render();
         }
         function prepNames() {
