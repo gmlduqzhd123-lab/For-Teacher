@@ -19,8 +19,11 @@
             const term = params.get('term');
             if (term && /^term:\d+$/.test(term)) return { termId: Number(term.slice(5)) };
             let param = params.get('param'); if (!param || param === 'null') param = null;
-            return { view: params.get('view') || 'home', param };
+            const view = params.get('view') || 'home';
+            return Object.hasOwn(GONE_VIEWS, view) ? { view: 'search', param: GONE_VIEWS[view] } : { view, param };
         }
+        // 없앤 화면의 옛 주소로 들어오면 검색으로 (교직 지식맵 → 검색, 교직 커리어맵 → '승진' 검색)
+        const GONE_VIEWS = { map: null, career: '승진' };
         function isModalOpen() { const m = document.getElementById('detail-modal'); return !!m && !m.classList.contains('hidden'); }
         function scrollViewTop() { const v = document.getElementById('app-view'); if (v) v.scrollTo({ top: 0, behavior: 'instant' }); } // 화면 이동 때는 부드러운 스크롤 없이 바로 맨 위로
         function updateBookmarkBadge() { const badge = document.getElementById('bookmark-badge'); if (badge) badge.classList.toggle('hidden', Storage.get('bookmarks', []).length === 0); }
@@ -75,8 +78,8 @@
             render(restoreSearch = false) {
                 try {
                     if (this.current === 'tools-record' && pendingRecordDraft && !saveRecordDraftNow()) return;
-                     const navGroup = { start: 'quiz', navigator: 'situations', map: 'search', 'tools-board': 'tools-class', 'tools-doc': 'tools-class', career: 'year', timetable: 'tools-class', 'tools-record': 'tools-class', counsel: 'tools-class', attendance: 'tools-class', card: 'quiz', 'tools-edutech': 'quiz' };
-                     const mobGroup = { home: 'home', search: 'search', navigator: 'situations', map: 'search', situations: 'situations', 'tools-class': 'tools-class', timetable: 'tools-class', 'tools-record': 'tools-class', counsel: 'tools-class', attendance: 'tools-class', 'tools-doc': 'tools-class', 'tools-board': 'tools-class', year: 'menu', career: 'menu', quiz: 'menu', card: 'menu', 'tools-edutech': 'menu', mybox: 'menu', start: 'menu' };
+                     const navGroup = { start: 'quiz', navigator: 'situations', 'tools-board': 'tools-class', 'tools-doc': 'tools-class', timetable: 'tools-class', 'tools-record': 'tools-class', counsel: 'tools-class', attendance: 'tools-class', card: 'quiz', 'tools-edutech': 'quiz' };
+                     const mobGroup = { home: 'home', search: 'search', navigator: 'situations', situations: 'situations', 'tools-class': 'tools-class', timetable: 'tools-class', 'tools-record': 'tools-class', counsel: 'tools-class', attendance: 'tools-class', 'tools-doc': 'tools-class', 'tools-board': 'tools-class', year: 'menu', quiz: 'menu', card: 'menu', 'tools-edutech': 'menu', mybox: 'menu', start: 'menu' };
                      const activeNav = navGroup[this.current] || this.current;
                      document.querySelectorAll('[data-primary-nav]').forEach(el => { const active = el.dataset.primaryNav === activeNav; el.classList.toggle('active', active); if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
                     document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('bg-blue-50', 'dark:bg-slate-700', 'text-blue-600', 'dark:text-blue-400'));
@@ -101,9 +104,7 @@
                         case 'search': renderSearch(viewContainer, this.param, restoreSearch ? history.state?.searchResults : null); break;
                         case 'situations': renderSituations(viewContainer); break;
                         case 'navigator': renderNavigator(viewContainer); break;
-                        case 'map': renderMap(viewContainer); break;
                         case 'year': renderYear(viewContainer); break;
-                        case 'career': renderCareer(viewContainer); break;
                         case 'quiz': renderQuiz(viewContainer); break;
                         case 'card': renderCard(viewContainer); break;
                         case 'mybox': renderMyBox(viewContainer); break;
@@ -223,7 +224,7 @@
                     <section id="home-newbie" class="mt-6 p-5 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 space-y-3" aria-label="신규 교사 안내">
                         <div class="flex items-start justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900 dark:text-white">신규 선생님 첫 30일</h3><button type="button" data-on-click="saveSetting('newbieCardOff', '1'); saveSetting('onboarded', '1'); router.render()" class="min-h-[40px] -mt-2 px-1 shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 underline">그만 보기</button></div>
                         ${body}
-                        <div class="flex flex-wrap gap-2"><button type="button" data-nav="start" data-nav-param="newbie" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">전체 코스 보기</button><button type="button" data-act="openHomeSheet" data-arg="first" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">처음 세팅할 것</button>${getSettings().schoolName ? '' : '<button type="button" data-act="openSetupWizard" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">우리 반 정보 넣기</button>'}</div>
+                        <div class="flex flex-wrap gap-2"><button type="button" data-nav="start" data-nav-param="newbie" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">전체 코스 보기</button><button type="button" data-act="openHomeSheet" data-arg="first" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">처음 준비할 것</button>${getSettings().schoolName ? '' : '<button type="button" data-act="openSetupWizard" class="min-h-[40px] px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-800 dark:text-slate-100">우리 반 정보 넣기</button>'}</div>
                         <div><p class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1.5">교무실에서 자주 듣는 줄임말 <span class="font-normal text-xs text-slate-600 dark:text-slate-300">누르면 바로 풀이</span></p>${abbrChipsHTML()}</div>
                     </section>`;
         }
@@ -296,7 +297,7 @@
             if (kind === 'pins') return { title: '내 고정핀', help: '용어 창 위쪽의 핀을 누르면 여기에 모여요.', empty: '아직 고정한 용어가 없어요.', items: getPinnedTermIds().map(id => DB.find(d => d.id === id)).filter(Boolean).map(t => ({ title: t.keyword, sub: t.simple, action: `openDetail(${t.id})` })) };
             if (kind === 'first') {
                 const s = getSettings(), n = parseNameList(Storage.get('class_names', '')).length;
-                return { title: '처음 세팅할 것', help: '첫 주에 넣어 두면 편한 것들이에요.', items: [
+                return { title: '처음 준비할 것', help: '첫 주에 넣어 두면 편한 것들이에요.', items: [
                     { title: '우리 반 정보·명단', sub: (s.schoolName || s.className || s.teacherName) && n ? `입력 완료 · ${n}명` : '서식 자동 입력의 출발점', action: 'openSetupWizard()' },
                     { title: '시간표 넣기', sub: '지금 몇 교시인지, 종 알림', action: "router.navigate('timetable')" },
                     { title: '문서 양식', sub: '가정통신문·품의서 20종', action: "router.navigate('tools-doc')" },

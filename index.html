@@ -72,13 +72,13 @@
             <a data-nav="search" id="nav-search" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-magnifying-glass w-5 text-center"></i> 검색</a>
             <a data-nav="situations" id="nav-situations" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-triangle-exclamation w-5 text-center"></i> 상황 가이드</a>
             <a data-nav="navigator" id="nav-navigator" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-compass w-5 text-center"></i> 업무 순서</a>
-            <a data-nav="map" id="nav-map" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-network-wired w-5 text-center"></i> 교직 지식맵</a>
+
 
             <div class="text-xs font-semibold text-blue-500 px-3 mt-6 mb-2 uppercase">실무 & 편의 도구 ✦</div>
             <a data-nav="tools-doc" id="nav-tools-doc" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-file-signature w-5 text-center"></i> 문서 양식</a>
             <a data-nav="tools-class" id="nav-tools-class" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-users-rectangle w-5 text-center"></i> 학급 도구</a>
             <a data-nav="tools-board" id="nav-tools-board" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-list-check w-5 text-center"></i> 업무 체크리스트</a>
-            <a data-nav="tools-edutech" id="nav-tools-edutech" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-laptop-code w-5 text-center"></i> 에듀테크 큐레이션</a>
+            <a data-nav="tools-edutech" id="nav-tools-edutech" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-laptop-code w-5 text-center"></i> 에듀테크 도구</a>
             <a data-nav="timetable" id="nav-timetable" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-bell w-5 text-center"></i> 시간표·종 알림</a>
             <a data-nav="tools-record" id="nav-tools-record" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-pen-nib w-5 text-center"></i> 생기부 문장 도우미</a>
             <a data-nav="counsel" id="nav-counsel" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-comments w-5 text-center"></i> 상담 기록장</a>
@@ -87,7 +87,6 @@
             <div class="text-xs font-semibold text-slate-400 dark:text-slate-500 px-3 mt-6 mb-2 uppercase">성장 & 학습</div>
             <a data-nav="start" id="nav-start" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-flag-checkered w-5 text-center"></i> 역할별 시작 코스</a>
             <a data-nav="year" id="nav-year" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-calendar-days w-5 text-center"></i> 교사의 1년</a>
-            <a data-nav="career" id="nav-career" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-route w-5 text-center"></i> 교직 커리어맵</a>
             <a data-nav="quiz" id="nav-quiz" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-gamepad w-5 text-center"></i> 교직력 테스트</a>
             <a data-nav="card" id="nav-card" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"><i class="fa-solid fa-id-card w-5 text-center"></i> 오늘의 교직카드</a>
 
@@ -130,62 +129,59 @@
             </div>
             <div class="editorial-menu-grid">
                 <section class="editorial-menu-group">
-                    <h3>검색과 가이드</h3>
+                    <h3>찾기</h3>
                     <div class="editorial-menu-links">
-                        <button type="button" data-menu-view="search" data-nav="search">검색</button>
-                        <button type="button" data-menu-view="situations" data-nav="situations">상황 가이드</button>
-                        <button type="button" data-menu-view="navigator" data-nav="navigator">업무 순서</button>
-                        <button type="button" data-menu-view="map" data-nav="map">교직 지식맵</button>
-                        <button type="button" data-on-click="closeMobileMenu(); openHomeSheet('pins')">내 고정핀</button>
-                        <button type="button" data-on-click="closeMobileMenu(); router.navigate('search'); startVoiceSearch('main-search-input')">음성 검색</button>
-                        <button type="button" data-on-click="closeMobileMenu(); openCommandPalette()">빠른 이동 <kbd class="kbd-hint">Ctrl+K</kbd></button>
-                        <button type="button" class="editorial-menu-sos" data-on-click="closeMobileMenu(); openSosModal()">긴급 상황 SOS</button>
+                        <button type="button" data-menu-view="search" data-nav="search"><b>검색</b><small>용어와 업무 풀이</small></button>
+                        <button type="button" data-menu-view="situations" data-nav="situations"><b>상황 가이드</b><small>일이 생겼을 때</small></button>
+                        <button type="button" data-menu-view="navigator" data-nav="navigator"><b>업무 순서</b><small>먼저 할 일부터</small></button>
+                        <button type="button" class="editorial-menu-sos" data-on-click="closeMobileMenu(); openSosModal()"><b>긴급 상황 SOS</b><small>전화와 먼저 할 일</small></button>
                     </div>
                 </section>
                 <section class="editorial-menu-group">
                     <h3>업무</h3>
                     <div class="editorial-menu-links">
-                        <button type="button" data-menu-view="year" data-nav="year">교사의 1년</button>
-                        <button type="button" data-on-click="closeMobileMenu(); openHomeSheet('monthly')">이달의 브리핑</button>
-                        <button type="button" data-menu-view="tools-doc" data-nav="tools-doc">문서 양식</button>
-                        <button type="button" data-menu-view="tools-board" data-nav="tools-board">업무 체크리스트</button>
-                        <button type="button" data-menu-view="career" data-nav="career">교직 커리어맵</button>
-                        <button type="button" data-on-click="closeMobileMenu(); openCalcModal()">출석·병가 계산기</button>
+                        <button type="button" data-menu-view="year" data-nav="year"><b>교사의 1년</b><small>달마다 할 일</small></button>
+                        <button type="button" data-menu-view="tools-doc" data-nav="tools-doc"><b>문서 양식</b><small>안내장·품의서</small></button>
+                        <button type="button" data-menu-view="tools-board" data-nav="tools-board"><b>업무 체크리스트</b><small>행사 준비 목록</small></button>
+                        <button type="button" data-on-click="closeMobileMenu(); openCalcModal()"><b>출석·병가 계산기</b><small>일수와 시간</small></button>
                     </div>
                 </section>
                 <section class="editorial-menu-group">
                     <h3>수업과 기록</h3>
                     <div class="editorial-menu-links">
-                        <button type="button" data-menu-view="tools-class" data-nav="tools-class">학급 도구</button>
-                        <button type="button" data-menu-view="timetable" data-nav="timetable">시간표·종 알림</button>
-                        <button type="button" data-menu-view="tools-record" data-nav="tools-record">생기부 문장 도우미</button>
-                        <button type="button" data-menu-view="counsel" data-nav="counsel">상담 기록장</button>
-                        <button type="button" data-menu-view="attendance" data-nav="attendance">출결 증빙 체크</button>
-                        <button type="button" data-on-click="closeMobileMenu(); openPresent('timer')">전자칠판 타이머</button>
-                        <button type="button" data-on-click="closeMobileMenu(); openPresent('today')">오늘 우리 반</button>
-                    </div>
-                </section>
-                <section class="editorial-menu-group">
-                    <h3>학습</h3>
-                    <div class="editorial-menu-links">
-                        <button type="button" data-menu-view="start" data-nav="start">역할별 시작 코스</button>
-                        <button type="button" data-menu-view="quiz" data-nav="quiz">교직력 테스트</button>
-                        <button type="button" data-menu-view="card" data-nav="card">오늘의 교직카드</button>
-                        <button type="button" data-menu-view="tools-edutech" data-nav="tools-edutech">에듀테크 큐레이션</button>
-                        <button type="button" data-on-click="closeMobileMenu(); openGuideModal()">사용법</button>
+                        <button type="button" data-menu-view="tools-class" data-nav="tools-class"><b>학급 도구</b><small>타이머·뽑기·자리</small></button>
+                        <button type="button" data-menu-view="timetable" data-nav="timetable"><b>시간표·종 알림</b><small>지금 몇 교시</small></button>
+                        <button type="button" data-menu-view="tools-record" data-nav="tools-record"><b>생기부 문장 도우미</b><small>글자 수·금지어</small></button>
+                        <button type="button" data-menu-view="counsel" data-nav="counsel"><b>상담 기록장</b><small>기록과 일정</small></button>
+                        <button type="button" data-menu-view="attendance" data-nav="attendance"><b>출결 증빙 체크</b><small>받을 서류와 마감</small></button>
                     </div>
                 </section>
                 <section id="menu-settings" class="editorial-menu-group" aria-labelledby="menu-settings-title">
-                    <h3 id="menu-settings-title" tabindex="-1">설정</h3>
+                    <h3 id="menu-settings-title" tabindex="-1">내 자료와 설정</h3>
                     <div class="editorial-menu-links">
-                        <button type="button" data-menu-view="mybox" data-nav="mybox">나의 교직함</button>
-                        <button type="button" data-on-click="closeMobileMenu(); openSetupWizard()">학급 설정</button>
+                        <button type="button" data-menu-view="mybox" data-nav="mybox"><b>나의 교직함</b><small>즐겨찾기·백업</small></button>
+                        <button type="button" data-on-click="closeMobileMenu(); openSetupWizard()"><b>우리 반 정보</b><small>학교·학급·명단</small></button>
                         <button type="button" data-font-toggle data-act="cycleFontScale">글자 크기 100%</button>
                         <button type="button" data-theme-toggle aria-label="다크 모드로 전환" data-on-click="toggleQuickDarkMode(); closeMobileMenu()">다크 모드</button>
                         <button type="button" data-ys-install-guide data-act="closeMobileMenu">앱 설치·QR</button>
+                        <button type="button" data-on-click="closeMobileMenu(); openGuideModal()">사용법</button>
                     </div>
                 </section>
             </div>
+            <details id="menu-more" class="guide-more">
+                <summary>더 보기 9개</summary>
+                <div class="editorial-menu-links">
+                        <button type="button" data-on-click="closeMobileMenu(); openHomeSheet('monthly')"><b>이달의 브리핑</b><small>이번 달 챙길 일</small></button>
+                        <button type="button" data-on-click="closeMobileMenu(); openHomeSheet('pins')"><b>내 고정핀</b><small>고정한 용어</small></button>
+                        <button type="button" data-menu-view="start" data-nav="start"><b>역할별 시작 코스</b><small>신규·담임·전입·부장</small></button>
+                        <button type="button" data-menu-view="quiz" data-nav="quiz"><b>교직력 테스트</b><small>문제로 익히기</small></button>
+                        <button type="button" data-menu-view="card" data-nav="card"><b>오늘의 교직카드</b><small>하루 용어 하나</small></button>
+                        <button type="button" data-menu-view="tools-edutech" data-nav="tools-edutech"><b>에듀테크 도구</b><small>수업용 앱과 질문 예시</small></button>
+                        <button type="button" data-on-click="closeMobileMenu(); openPresent('timer')"><b>전체 화면 타이머</b><small>교실 TV용</small></button>
+                        <button type="button" data-on-click="closeMobileMenu(); openPresent('today')"><b>오늘 우리 반</b><small>교실 TV용 한 화면</small></button>
+                        <button type="button" data-on-click="closeMobileMenu(); openCommandPalette()"><b>빠른 이동 <kbd class="kbd-hint">Ctrl+K</kbd></b><small>이름으로 바로 가기</small></button>
+                </div>
+            </details>
         </div>
     </div>
 

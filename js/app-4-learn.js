@@ -54,28 +54,6 @@
         }
 
 
-        function renderCareer(container) {
-            container.innerHTML = `
-                <div class="space-y-6 animate-fade-in">
-                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">교직 커리어맵</h2><p class="text-sm text-slate-500 dark:text-slate-400">교사의 다양한 성장 경로와 직위별 발전 방향을 확인하세요.</p></div>
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between">
-                            <div><span class="text-xs font-bold px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg mb-3 inline-block">수업 전문성</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">수업전문가 / 수석교사</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">교실 수업 개선을 주도하고 후배 교사의 멘토가 되는 현장 전문가 경로</p></div>
-                            <button data-act="openCareerInfo" data-arg="수석교사" class="w-full py-3 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl text-xs font-bold transition hover:bg-blue-100 dark:hover:bg-blue-900/60">제도 상세 안내 보기 →</button>
-                        </div>
-                        <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between">
-                            <div><span class="text-xs font-bold px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg mb-3 inline-block">교육행정 및 지원</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">교육전문직 (장학사)</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">교육청 및 직속기관에서 교육 정책 기획 및 학교 지원 업무 수행</p></div>
-                            <button data-act="openCareerInfo" data-arg="장학사" class="w-full py-3 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl text-xs font-bold transition hover:bg-blue-100 dark:hover:bg-blue-900/60">제도 상세 안내 보기 →</button>
-                        </div>
-                        <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between">
-                            <div><span class="text-xs font-bold px-3 py-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg mb-3 inline-block">학교 경영</span><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">교감 / 교장</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-6">학교 행정의 총괄 관리자로서 교육 비전을 실현하는 리더십 경로</p></div>
-                            <button data-act="openCareerInfo" data-arg="교감" class="w-full py-3 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl text-xs font-bold transition hover:bg-blue-100 dark:hover:bg-blue-900/60">제도 상세 안내 보기 →</button>
-                        </div>
-                    </div>
-                </div>
-            ` + FOOTER_HTML;
-        }
-
         // ---------- 10. 교직력 테스트 + 오답 노트 ----------
         let quizState = { active: false, mode: 'normal', count: 10, index: 0, correct: 0, score: 0, items: [], answers: [], level: "" };
         function getWrongs() { const w = Storage.get('quiz_wrongs', []); return Array.isArray(w) ? w.filter(id => DB.some(d => d.id === id)) : []; }
@@ -328,7 +306,7 @@
                     <div class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-school text-blue-500"></i> 기본 정보 · 소속 시·도교육청</h3>
-                            <span class="flex flex-wrap items-center gap-3">${office ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline">${escapeHTML(office.name)} 누리집 ↗</a>` : ''}<button type="button" data-act="openSetupWizard" class="min-h-[40px] px-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-sm font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>${setupDone ? '학급·명단 세팅 다시 열기' : '학생 명단 한 번에 넣기'}</button></span>
+                            <span class="flex flex-wrap items-center gap-3">${office ? `<a href="${escapeHTML(office.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline">${escapeHTML(office.name)} 누리집 ↗</a>` : ''}<button type="button" data-act="openSetupWizard" class="min-h-[40px] px-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-sm font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>${classInfoLabel()}</button></span>
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-400">문서 생성기의 [학교명]·[담임]·[학년반] 자동 입력, 가정통신문·자리 배치표 인쇄 머리글, 시도교육청 지침 바로가기에 쓰여요.</p>
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -404,7 +382,7 @@ ${usageCardHTML(card)}${vaultCardHTML(card)}                    <div id="ai-sett
 
                         <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 space-y-3">
                             <div class="flex items-center justify-between">
-                                <h4 class="text-sm font-extrabold text-blue-900 dark:text-blue-200"><i class="fa-solid fa-shield-halved mr-1"></i> 원클릭 통합 암호화 백업 (추천)</h4>
+                                <h4 class="text-sm font-extrabold text-blue-900 dark:text-blue-200"><i class="fa-solid fa-shield-halved mr-1"></i> 한 번에 백업하기 (추천)</h4>
                             </div>
                             <p class="text-xs text-blue-800 dark:text-blue-300">학급 명단, 생기부 초안, 내 양식, 체크리스트, <b>학부모 상담 기록</b>까지 단 하나의 AES-256 암호화 파일로 묶어 내보내거나 복원합니다.</p>
                             <div class="flex flex-wrap gap-2 items-center">
