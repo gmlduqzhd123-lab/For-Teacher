@@ -89,19 +89,19 @@
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">문서 양식</h2><p class="text-sm text-slate-500 dark:text-slate-400">양식을 고르고 빈칸만 채우면 완성돼요. 자주 쓰는 글은 내 양식으로 저장할 수 있어요.</p></div>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" data-act="promptImportSharedTemplate" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 transition"><i class="fa-solid fa-file-import mr-1"></i>공유받은 양식 코드 붙여넣기</button>
-                            <button type="button" data-act="openSetupWizard" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold"><i class="fa-solid fa-school mr-1"></i>${classInfoLabel()}</button>
+                            <button type="button" data-act="promptImportSharedTemplate" class="ui-btn"><i class="fa-solid fa-file-import mr-1"></i>공유받은 양식 코드 붙여넣기</button>
+                            <button type="button" data-act="openSetupWizard" class="ui-btn"><i class="fa-solid fa-school mr-1"></i>${classInfoLabel()}</button>
                         </div>
                     </div>
                     ${sharedNotice}
                     <div id="doc-current" class="doc-current"><h3 id="doc-current-title" tabindex="-1"></h3><button type="button" class="ui-btn" id="doc-change" data-act="changeDocTemplate" aria-controls="doc-chooser" aria-expanded="false">다른 양식</button></div>
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
+                        <div class="lg:col-span-1 panel space-y-4">
                             <div id="doc-chooser" class="space-y-4">
                             <p class="text-sm font-bold text-slate-900 dark:text-white">양식 고르기 (${DOC_TEMPLATES.length + custom.length}종)</p>
                             <div id="doc-pick">${docPickHTML()}</div>
-                            <label for="doc-template-select" class="block text-xs font-bold text-slate-500 dark:text-slate-400">전체 목록에서 고르기</label>
-                            <select id="doc-template-select" data-on-change="loadDocTemplate()" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 outline-none">
+                            <label for="doc-template-select" class="field">전체 목록에서 고르기</label>
+                            <select id="doc-template-select" data-on-change="loadDocTemplate()" class="field-in">
                                 <option value="">양식을 고르세요</option>
                                 <optgroup label="기본 실전 양식 (${DOC_TEMPLATES.length}종)">${DOC_TEMPLATES.map(t => `<option value="${t.id}">${escapeHTML(t.title)}</option>`).join('')}</optgroup>
                                 ${custom.length ? `<optgroup label="내 양식 (${custom.length}종)">${custom.map(t => `<option value="${escapeHTML(t.id)}">${escapeHTML(t.title)}</option>`).join('')}</optgroup>` : ''}
@@ -109,21 +109,21 @@
                             </div>
                             <div id="doc-inputs-container" class="space-y-3"></div>
                             <div class="flex flex-wrap gap-2">
-                                <button data-act="openTplEditor" data-arg="new" class="min-h-[40px] px-3 py-1.5 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold rounded-lg"><i class="fa-solid fa-plus"></i> 새 양식</button>
-                                <button id="tpl-copy-btn" data-act="openTplEditor" data-arg="copy" class="min-h-[40px] hidden px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-lg"><i class="fa-regular fa-clone"></i> 내 양식으로 복제</button>
-                                <button id="tpl-edit-btn" data-act="openTplEditor" data-arg="edit" class="min-h-[40px] hidden px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-lg"><i class="fa-solid fa-pen"></i> 수정</button>
-                                <button id="tpl-share-btn" data-act="shareCurrentDocTemplate" class="min-h-[40px] hidden px-3 py-1.5 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold rounded-lg"><i class="fa-solid fa-share-nodes"></i> 동료 공유</button>
-                                <button id="tpl-del-btn" data-act="deleteTpl" class="min-h-[40px] hidden px-3 py-1.5 bg-rose-50 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-lg"><i class="fa-solid fa-trash"></i> 삭제</button>
+                                <button data-act="openTplEditor" data-arg="new" class="ui-btn"><i class="fa-solid fa-plus"></i> 새 양식</button>
+                                <button id="tpl-copy-btn" data-act="openTplEditor" data-arg="copy" class="ui-btn hidden"><i class="fa-regular fa-clone"></i> 내 양식으로 복제</button>
+                                <button id="tpl-edit-btn" data-act="openTplEditor" data-arg="edit" class="ui-btn hidden"><i class="fa-solid fa-pen"></i> 수정</button>
+                                <button id="tpl-share-btn" data-act="shareCurrentDocTemplate" class="ui-btn hidden"><i class="fa-solid fa-share-nodes"></i> 동료 공유</button>
+                                <button id="tpl-del-btn" data-act="deleteTpl" class="ui-btn is-danger hidden"><i class="fa-solid fa-trash"></i> 삭제</button>
                             </div>
                             <div id="tpl-editor" class="hidden space-y-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                                 <p id="tpl-editor-title" class="text-xs font-bold text-slate-700 dark:text-slate-200">새 양식 만들기</p>
-                                <input id="tpl-title" type="text" maxlength="40" placeholder="양식 이름 (예: 우유 급식 신청 안내)" class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 outline-none">
-                                <textarea id="tpl-content" rows="8" placeholder="내용을 입력하세요. 바꿔 넣을 부분은 [학생이름] 처럼 대괄호로 감싸세요." class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 outline-none resize-y"></textarea>
+                                <input id="tpl-title" type="text" maxlength="40" placeholder="양식 이름 (예: 우유 급식 신청 안내)" class="field-in">
+                                <textarea id="tpl-content" rows="8" placeholder="내용을 입력하세요. 바꿔 넣을 부분은 [학생이름] 처럼 대괄호로 감싸세요." class="field-in resize-y"></textarea>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">자동 입력되는 빈칸: <b>[오늘]</b> [학교명] [담임] [학년반] — 학교명·담임·학년반은 '우리 반 정보'에서 넣어요.</p>
                                 <div class="flex gap-2"><button data-act="saveTpl" class="min-h-[40px] flex-1 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg">저장</button><button data-act="closeTplEditor" class="min-h-[40px] px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg">취소</button></div>
                             </div>
                         </div>
-                        <div class="doc-out lg:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col">
+                        <div class="doc-out lg:col-span-2 panel flex flex-col">
                             <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="text-sm font-bold text-slate-900 dark:text-white">완성된 글</span>
@@ -134,17 +134,17 @@
                                 </div>
                                 <div class="flex gap-2">
                                     ${aiButtonHTML('doc-output', 'letter')}
-                                    <button data-act="printDoc" class="doc-top-btn min-h-[40px] px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition"><i class="fa-solid fa-print"></i> 가정통신문 인쇄</button>
-                                    <button data-act="copyDocText" class="doc-top-btn min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition"><i class="fa-regular fa-copy"></i> 복사하기</button>
+                                    <button data-act="printDoc" class="ui-btn doc-top-btn"><i class="fa-solid fa-print"></i> 가정통신문 인쇄</button>
+                                    <button data-act="copyDocText" class="ui-btn-primary doc-top-btn"><i class="fa-regular fa-copy"></i> 복사하기</button>
                                 </div>
                             </div>
-                            <textarea id="doc-output" data-on-input="updateDocCounter()" class="w-full h-72 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 focus:outline-none resize-y" placeholder="양식을 고르고 빈칸을 채우세요."></textarea>
+                            <textarea id="doc-output" data-on-input="updateDocCounter()" class="field-in h-72 focus:outline-none resize-y" placeholder="양식을 고르고 빈칸을 채우세요."></textarea>
                             <p id="doc-counter" class="mt-2 text-xs text-slate-500 dark:text-slate-400 text-right">0자</p>
                             <p id="doc-sms-info" class="hidden mt-1 text-xs text-slate-600 dark:text-slate-300 text-right"></p>
                             <div class="mt-3 flex flex-wrap items-center justify-end gap-2 text-xs">
                                 <label for="doc-reply-date" class="font-bold text-slate-600 dark:text-slate-300">회신·제출 마감</label>
-                                <input id="doc-reply-date" type="date" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
-                                <button type="button" data-act="addReplyDeadline" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold">이번 주 할 일에 넣기</button>
+                                <input id="doc-reply-date" type="date" class="field-in w-auto">
+                                <button type="button" data-act="addReplyDeadline" class="ui-btn">이번 주 할 일에 넣기</button>
                             </div>
                         </div>
                     </div>
@@ -236,7 +236,7 @@
             } else {
                 container.innerHTML = Array.from(vars).map(v => {
                     const auto = AUTO_VARS[v.replace(/\s/g, '')]; const val = auto ? (auto() || '') : '';
-                    return `<div><label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">${escapeHTML(v)}${auto ? ' <span class="text-xs text-blue-500">자동</span>' : ''}</label><input type="text" data-var="${escapeHTML(v)}" value="${escapeHTML(val)}" data-on-input="updateDocOutput()" class="doc-var-input w-full p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm outline-none" placeholder="${escapeHTML(v)} 입력"></div>`;
+                    return `<div><label class="field mb-1">${escapeHTML(v)}${auto ? ' <span class="text-xs text-blue-500">자동</span>' : ''}</label><input type="text" data-var="${escapeHTML(v)}" value="${escapeHTML(val)}" data-on-input="updateDocOutput()" class="field-in doc-var-input" placeholder="${escapeHTML(v)} 입력"></div>`;
                 }).join('');
                 updateDocOutput();
             }
@@ -377,39 +377,38 @@
         function renderToolsClass(container) {
             const savedNames = Storage.get('class_names', '');
             const o = getSeatOpts(); const noRepeat = !!Storage.get('pick_norepeat', false);
-            const btn2 = 'px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-600 transition';
-            const field = 'w-full p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm outline-none';
+            const btn2 = 'ui-btn';
+            const field = 'field-in';
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">학급 도구</h2><p class="text-sm text-slate-500 dark:text-slate-400">타이머·랜덤 뽑기·자리 배치를 TV나 전자칠판에 <b>전체 화면</b>으로 띄울 수 있어요.</p></div>
                     ${Vault.namesLocked() ? namesLockHTML('학급 명단과 자리 배치가') : ''}
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm text-center flex flex-col items-center justify-center relative">
-                            <button data-act="openPresent" data-arg="timer" class="min-h-[40px] absolute top-4 right-4 ${btn2}" aria-label="타이머 전체 화면"><i class="fa-solid fa-expand"></i> 전체 화면</button>
-                            <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-4">타이머</h3>
+                        <div class="panel text-center">
+                            <div class="sec-head"><h3>타이머</h3><button type="button" data-act="openPresent" data-arg="timer" class="${btn2}" aria-label="타이머 전체 화면"><i class="fa-solid fa-expand" aria-hidden="true"></i>전체 화면</button></div>
                             <div id="timer-display" class="timer-display-text text-7xl md:text-8xl font-black text-slate-800 dark:text-white tracking-tighter tabular-nums mb-8">05:00</div>
                             <div class="flex flex-col items-center gap-3">
-                                <button type="button" data-act="toggleTimer" class="min-h-[52px] min-w-[180px] px-8 bg-blue-700 hover:bg-blue-800 text-white rounded-2xl text-base font-bold shadow"><i class="timer-toggle-icon fa-solid ${globalTimerInterval ? 'fa-pause' : 'fa-play'} mr-1.5" aria-hidden="true"></i><span class="timer-toggle-label">${globalTimerInterval ? '일시정지' : '시작'}</span></button>
+                                <button type="button" data-act="toggleTimer" class="ui-btn-primary min-w-[180px]"><i class="timer-toggle-icon fa-solid ${globalTimerInterval ? 'fa-pause' : 'fa-play'} mr-1.5" aria-hidden="true"></i><span class="timer-toggle-label">${globalTimerInterval ? '일시정지' : '시작'}</span></button>
                                 <div class="flex justify-center gap-2">
-                                    <button type="button" data-on-click="addTimer(-60)" class="min-h-[44px] px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-bold">-1분</button>
-                                    <button type="button" data-act="addTimer" data-arg-num="60" class="min-h-[44px] px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-bold">+1분</button>
-                                    <button type="button" data-act="resetTimer" class="min-h-[44px] px-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-bold"><i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>처음으로</button>
+                                    <button type="button" data-on-click="addTimer(-60)" class="ui-btn">-1분</button>
+                                    <button type="button" data-act="addTimer" data-arg-num="60" class="ui-btn">+1분</button>
+                                    <button type="button" data-act="resetTimer" class="ui-btn"><i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>처음으로</button>
                                 </div>
                             </div>
                             <p class="text-xs text-slate-400 mt-4">끝나면 알림음이 울려요 (기기 소리를 켜 두세요)</p>
                         </div>
-                        <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col">
+                        <div class="panel flex flex-col">
                             <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                                <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400">우리 반 명단 · 랜덤 뽑기</h3>
+                                <h3>발표자 뽑기</h3>
                                 <div class="flex gap-2">
-                                    <button data-act="openPresent" data-arg="pick" class="min-h-[40px] ${btn2}"><i class="fa-solid fa-expand"></i> 전체 화면</button>
-                                    <button data-act="pickRandom" class="min-h-[40px] px-4 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg shadow"><i class="fa-solid fa-wand-magic-sparkles"></i> 1명 뽑기</button>
+                                    <button data-act="openPresent" data-arg="pick" class="${btn2}"><i class="fa-solid fa-expand"></i> 전체 화면</button>
+                                    <button data-act="pickRandom" class="ui-btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> 1명 뽑기</button>
                                 </div>
                             </div>
-                            ${!parseNameList(savedNames).length && !Vault.namesLocked() ? `<button type="button" data-act="openSetupWizard" class="min-h-[40px] ${btn2} self-start mb-2">우리 반 정보 넣기</button>` : ''}
-                            <textarea id="class-names-input" ${Vault.namesLocked() ? 'disabled ' : ''}data-on-input="Storage.set('class_names', this.value); pickedNames.clear(); updatePickRemain();" class="w-full h-24 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm mb-3 resize-none" placeholder="예: 김하늘, 이바다, 박구름 (쉼표나 줄바꿈으로 구분)">${escapeHTML(savedNames)}</textarea>
+                            ${!parseNameList(savedNames).length && !Vault.namesLocked() ? `<button type="button" data-act="openSetupWizard" class="${btn2} self-start mb-2">우리 반 정보 넣기</button>` : ''}
+                            <textarea id="class-names-input" ${Vault.namesLocked() ? 'disabled ' : ''}data-on-input="Storage.set('class_names', this.value); pickedNames.clear(); updatePickRemain();" class="field-in h-24 resize-none" placeholder="예: 김하늘, 이바다, 박구름 (쉼표나 줄바꿈으로 구분)">${escapeHTML(savedNames)}</textarea>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
-                                <label class="flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"><input type="checkbox" ${noRepeat ? 'checked' : ''} data-on-change="Storage.set('pick_norepeat', this.checked); pickedNames.clear(); updatePickRemain();" class="w-4 h-4 rounded"> 한 번 뽑힌 학생은 제외</label>
+                                <label class="check"><input type="checkbox" ${noRepeat ? 'checked' : ''} data-on-change="Storage.set('pick_norepeat', this.checked); pickedNames.clear(); updatePickRemain();" class="w-4 h-4 rounded"> 한 번 뽑힌 학생은 제외</label>
                                 <span class="flex items-center gap-2"><span class="pick-remain text-slate-400"></span><button data-act="resetPicked" class="min-h-[40px] text-blue-600 dark:text-blue-400 font-bold hover:underline">뽑기 기록 초기화</button></span>
                             </div>
                             <div class="flex-1 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/50 rounded-2xl flex flex-col items-center justify-center p-4 min-h-[110px]">
@@ -419,29 +418,29 @@
                         </div>
                     </div>
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
+                        <div class="lg:col-span-2 panel space-y-4">
                             <div class="flex flex-wrap justify-between items-center gap-2">
-                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">랜덤 자리 배치기</h3>
+                                <h3>자리 배치</h3>
                                 <div class="flex flex-wrap gap-2">
-                                    <button data-act="openPresent" data-arg="seats" class="min-h-[40px] ${btn2}"><i class="fa-solid fa-expand"></i> 전체 화면</button>
-                                    <button data-act="exportSeatsImage" class="min-h-[40px] ${btn2}"><i class="fa-regular fa-image"></i> 이미지 저장</button>
-                                    <button data-act="printSeats" class="min-h-[40px] ${btn2}"><i class="fa-solid fa-print"></i> 인쇄</button>
-                                    <button data-act="generateSeats" class="min-h-[40px] px-5 py-2 bg-blue-600 text-white font-bold text-sm rounded-xl shadow"><i class="fa-solid fa-border-all"></i> 배치 생성</button>
+                                    <button data-act="openPresent" data-arg="seats" class="${btn2}"><i class="fa-solid fa-expand"></i> 전체 화면</button>
+                                    <button data-act="exportSeatsImage" class="${btn2}"><i class="fa-regular fa-image"></i> 이미지 저장</button>
+                                    <button data-act="printSeats" class="${btn2}"><i class="fa-solid fa-print"></i> 인쇄</button>
+                                    <button data-act="generateSeats" class="ui-btn-primary"><i class="fa-solid fa-border-all"></i> 배치 생성</button>
                                 </div>
                             </div>
-                            <details class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 bg-slate-50/60 dark:bg-slate-900/40" ${o.separate || o.front ? 'open' : ''}>
-                                <summary class="min-h-[40px] flex items-center gap-1.5 text-sm font-bold text-slate-600 dark:text-slate-300 cursor-pointer select-none"><i class="fa-solid fa-sliders"></i> 배치 옵션 (분단·짝·분리·앞자리 고정)</summary>
+                            <details class="guide-more" ${o.separate || o.front ? 'open' : ''}>
+                                <summary>배치 조건 (짝·앞자리·떨어뜨리기)</summary>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                                     <div class="space-y-3">
-                                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">한 줄에 앉는 인원
+                                        <label class="field">한 줄에 앉는 인원
                                             <select data-on-change="setSeatOpt('cols', Number(this.value))" class="${field} mt-1">${[2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${Number(o.cols) === n ? 'selected' : ''}>${n}명</option>`).join('')}</select>
                                         </label>
-                                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"><input type="checkbox" ${o.pairMode ? 'checked' : ''} data-on-change="setSeatOpt('pairMode', this.checked)" class="w-4 h-4 rounded"> 짝 배치 (2명씩 붙이고 사이에 통로)</label>
-                                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">앞자리 고정 학생 <span class="font-normal whitespace-nowrap">(시력·집중 등, 쉼표로 구분)</span>
+                                        <label class="check"><input type="checkbox" ${o.pairMode ? 'checked' : ''} data-on-change="setSeatOpt('pairMode', this.checked)" class="w-4 h-4 rounded"> 짝 배치 (2명씩 붙이고 사이에 통로)</label>
+                                        <label class="field">앞자리 고정 학생 <span class="font-normal whitespace-nowrap">(시력·집중 등, 쉼표로 구분)</span>
                                             <input type="text" value="${escapeHTML(o.front)}" data-on-change="setSeatOpt('front', this.value)" placeholder="예: 김학생, 박학생" class="${field} mt-1">
                                         </label>
                                     </div>
-                                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">떨어뜨려 앉힐 학생 <span class="font-normal whitespace-nowrap">(한 줄에 한 묶음, '-'로 연결)</span>
+                                    <label class="field">떨어뜨려 앉힐 학생 <span class="font-normal whitespace-nowrap">(한 줄에 한 묶음, '-'로 연결)</span>
                                         <textarea rows="5" data-on-change="setSeatOpt('separate', this.value)" placeholder="김학생-이학생&#10;박학생-최학생-정학생" class="${field} mt-1 resize-none">${escapeHTML(o.separate)}</textarea>
                                         <span class="block mt-1 font-normal text-xs text-slate-400">앞뒤·옆·대각선으로 붙지 않게 배치해요.</span>
                                     </label>
@@ -453,12 +452,12 @@
                             </div>
                         </div>
                         <!-- 재미용 기능: 업무 도구 사이에서 눈에 덜 띄도록 접어 둠 -->
-                        <details class="self-start bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 text-sm">
-                            <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-slate-500 dark:text-slate-400">쉬어 가기 · 엽쌤의 조퇴 사유 뽑기</summary>
+                        <details class="guide-more self-start">
+                            <summary>쉬어 가기 · 엽쌤의 조퇴 사유 뽑기</summary>
                             <div class="px-4 pb-4 text-center">
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">"금요일 오후, 완벽한 변명거리" (농담용)</p>
                                 <div id="leave-reason-display" class="w-full bg-slate-50 dark:bg-slate-900 p-3 rounded-xl mb-3 font-bold text-base h-14 flex items-center justify-center overflow-hidden text-slate-700 dark:text-slate-200"><span>?</span></div>
-                                <button data-act="pickLeaveReason" class="min-h-[40px] w-full py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl hover:bg-slate-200 transition">사유 뽑기</button>
+                                <button data-act="pickLeaveReason" class="ui-btn w-full">사유 뽑기</button>
                             </div>
                         </details>
                     </div>
@@ -618,11 +617,11 @@
             if (!res || !Array.isArray(res.names) || !res.names.length) {
                 if (big) return '<p class="text-white/70 text-lg font-medium mx-auto">배치 생성 버튼을 눌러주세요.</p>';
                 const n = getClassNames().length; // 빈 상태에서 바로 만들 수 있게 버튼을 안에 둠
-                return `<div class="mx-auto text-center space-y-3"><p class="text-sm text-slate-600 dark:text-slate-300">${n ? `학급 명단 ${n}명으로 자리를 만들 수 있어요.` : '학급 명단을 넣으면 자리를 무작위로 배치해요.'}</p>${n ? `<button type="button" data-act="generateSeats" class="min-h-[44px] px-5 bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm rounded-xl shadow"><i class="fa-solid fa-border-all mr-1" aria-hidden="true"></i>${n}명으로 바로 배치하기</button>` : `<button type="button" data-on-click="focusEl('#app-view textarea')" class="min-h-[44px] px-5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 font-bold text-sm rounded-xl">명단 입력하러 가기</button>`}</div>`;
+                return `<div class="mx-auto text-center space-y-3"><p class="text-sm text-slate-600 dark:text-slate-300">${n ? `학급 명단 ${n}명으로 자리를 만들 수 있어요.` : '학급 명단을 넣으면 자리를 무작위로 배치해요.'}</p>${n ? `<button type="button" data-act="generateSeats" class="ui-btn-primary"><i class="fa-solid fa-border-all mr-1" aria-hidden="true"></i>${n}명으로 바로 배치하기</button>` : `<button type="button" data-on-click="focusEl('#app-view textarea')" class="ui-btn">명단 입력하러 가기</button>`}</div>`;
             }
             const boxStyle = big ? `width:min(${Math.floor(80 / res.cols)}vw,150px);height:min(9vh,90px);font-size:clamp(11px,2.6vw,26px)` : '';
-            const baseBoxCls = big ? 'bg-white/10 border border-white/25 text-white hover:bg-white/20' : 'w-16 h-14 sm:w-20 sm:h-16 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 shadow-sm hover:border-blue-400';
-            return `<div class="w-max mx-auto flex flex-col gap-2 items-center">${seatRows(res).map((r, ri) => `<div class="flex gap-1.5">${r.map((n, ci) => {
+            const baseBoxCls = big ? 'bg-white/10 border border-white/25 text-white hover:bg-white/20' : 'seat-box bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 shadow-sm hover:border-blue-400';
+            return `<div class="w-max mx-auto flex flex-col gap-2 items-center" style="--cols:${res.cols}">${seatRows(res).map((r, ri) => `<div class="flex gap-1.5">${r.map((n, ci) => {
                 const flatIdx = ri * res.cols + ci;
                 const isSel = selectedSeatIdx === flatIdx;
                 const selCls = isSel ? (big ? 'ring-4 ring-amber-300 bg-amber-500/30 border-amber-300 scale-105' : 'ring-2 ring-amber-400 bg-amber-50 dark:bg-amber-900/40 border-amber-400 scale-105') : '';
@@ -711,7 +710,7 @@
                     <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
                         <div><h2 class="text-2xl font-bold mb-1 text-slate-900 dark:text-white">업무 체크리스트</h2><p class="text-sm text-slate-500 dark:text-slate-400">굵직한 행사의 세부 업무를 관리하고 동학년 선생님들과 링크·텍스트로 공유하세요.</p></div>
                         <div class="flex gap-2 shrink-0 items-center">
-                            <button type="button" data-act="addBoardTask" class="min-h-[44px] px-4 bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold rounded-xl shadow transition">+ 새 할 일 추가</button>
+                            <button type="button" data-act="addBoardTask" class="ui-btn-primary">+ 새 할 일 추가</button>
                             <details class="search-tools-menu relative"><summary class="min-h-[44px] px-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer list-none"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i>공유 ▾</summary>
                                 <div class="search-tools-pop absolute right-0 z-20 mt-1 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex flex-col gap-1 min-w-[190px]">
                                     <button type="button" data-act="copyBoardAsText" class="min-h-[44px] w-full text-left px-3 rounded-lg text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"><i class="fa-regular fa-copy mr-1.5" aria-hidden="true"></i>메신저용 복사</button>
@@ -724,24 +723,11 @@
                     </div>
                     ${sharedNotice}
 
-                    <div class="bg-slate-100 dark:bg-slate-800/50 p-4 rounded-2xl flex flex-col md:flex-row items-center gap-3 w-full">
-                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0"><i class="fa-solid fa-download"></i> 준비된 목록 불러오기</span>
-                        <div class="flex flex-nowrap gap-2 overflow-x-auto w-full hide-scrollbar pr-4">
-                            <button data-act="loadBoardPreset" data-arg="newSemester" class="shrink-0 whitespace-nowrap min-h-[44px] px-3.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold rounded-lg shadow-sm border border-slate-200 dark:border-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition">3월 신학기 첫 주</button>
-                            <button data-act="loadBoardPreset" data-arg="openClass" class="shrink-0 whitespace-nowrap min-h-[44px] px-3.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold rounded-lg shadow-sm border border-slate-200 dark:border-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition">공개 수업 준비</button>
-                            <button data-act="loadBoardPreset" data-arg="fieldTrip" class="shrink-0 whitespace-nowrap min-h-[44px] px-3.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold rounded-lg shadow-sm border border-slate-200 dark:border-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition">현장체험학습 인솔</button>
-                            <button data-act="loadBoardPreset" data-arg="sportsDay" class="shrink-0 whitespace-nowrap min-h-[44px] px-3.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold rounded-lg shadow-sm border border-slate-200 dark:border-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition">가을 체육대회</button>
-                            <button data-act="loadBoardPreset" data-arg="recordsEnd" class="shrink-0 whitespace-nowrap min-h-[44px] px-3.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold rounded-lg shadow-sm border border-slate-200 dark:border-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition">학기말 생기부 마감</button>
-                            <div class="shrink-0 w-2"></div>
-                        </div>
-                    </div>
+                    <div><p class="sec-note">준비된 목록 불러오기</p><div class="btn-row mt-2"><button type="button" class="ui-btn" data-act="loadBoardPreset" data-arg="newSemester">3월 신학기 첫 주</button><button type="button" class="ui-btn" data-act="loadBoardPreset" data-arg="openClass">공개 수업 준비</button><button type="button" class="ui-btn" data-act="loadBoardPreset" data-arg="fieldTrip">현장체험학습 인솔</button><button type="button" class="ui-btn" data-act="loadBoardPreset" data-arg="sportsDay">가을 체육대회</button><button type="button" class="ui-btn" data-act="loadBoardPreset" data-arg="recordsEnd">학기말 생기부 마감</button></div></div>
 
-                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm">
-                        <div class="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100 dark:border-slate-700">
-                            <i class="fa-solid fa-thumbtack text-blue-500"></i>
-                            <input type="text" id="board-title" value="${escapeHTML(Storage.get('board_title', ''))}" data-on-change="Storage.set('board_title', this.value)" placeholder="목록 이름 (예: 운동부 대회 출전 준비)" aria-label="목록 이름" class="text-lg font-bold bg-transparent border-none outline-none w-full text-slate-900 dark:text-white">
-                        </div>
-                        <div id="board-list" class="space-y-3"></div>
+                    <div class="panel">
+                        <input type="text" id="board-title" class="board-title" value="${escapeHTML(Storage.get('board_title', ''))}" data-on-change="Storage.set('board_title', this.value)" placeholder="목록 이름 (예: 운동부 대회 출전 준비)" aria-label="목록 이름">
+                        <div id="board-list"></div>
                     </div>
                 </div>
             ` + FOOTER_HTML;
@@ -777,22 +763,22 @@
             const tasks = Object.values(getBoardTasks()).filter(t => t && String(t.title || '').trim());
             const boardTitle = String(Storage.get('board_title', '') || '').trim();
             const customs = getCustomTemplates();
-            const f = 'mt-1 w-full p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100';
+            const f = 'field-in';
             c.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
-                        <div><h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">동학년 공유 묶음 만들기</h3><p class="text-xs text-slate-600 dark:text-slate-300 mt-1">행사 하나에 필요한 체크리스트·양식·일정을 링크 하나로 보내요. 내용은 링크 안에만 담기고 서버로 보내지 않아요. 학생 이름 같은 개인정보는 넣지 마세요.</p></div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                        <div><h3 id="setup-wizard-title">동학년 공유 묶음 만들기</h3><p class="text-xs text-slate-600 dark:text-slate-300 mt-1">행사 하나에 필요한 체크리스트·양식·일정을 링크 하나로 보내요. 내용은 링크 안에만 담기고 서버로 보내지 않아요. 학생 이름 같은 개인정보는 넣지 마세요.</p></div>
+                        <button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button>
                     </div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">묶음 이름<input id="bd-name" maxlength="60" value="${escapeHTML(boardTitle || '')}" placeholder="예: 가을 체육대회 준비 세트" class="${f}"></label>
+                    <label class="field">묶음 이름<input id="bd-name" maxlength="60" value="${escapeHTML(boardTitle || '')}" placeholder="예: 가을 체육대회 준비 세트" class="${f}"></label>
                     <label class="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100 ${tasks.length ? '' : 'opacity-50'}"><input id="bd-board" type="checkbox" ${tasks.length ? 'checked' : 'disabled'} class="w-4 h-4"> 지금 체크리스트${tasks.length ? ` (${escapeHTML(boardTitle || '업무 체크리스트')} · ${tasks.length}개)` : ' (할 일이 없어요)'}</label>
                     <fieldset class="space-y-1.5"><legend class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">양식 (최대 3개, 내 양식은 내용까지 담김)</legend>
-                        <div class="max-h-40 overflow-y-auto space-y-1 p-2 rounded-xl border border-slate-200 dark:border-slate-700">${[...customs.map(t => ({ id: t.id, title: t.title, mine: true })), ...DOC_TEMPLATES.map(t => ({ id: t.id, title: t.title }))].map(t => `<label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input type="checkbox" class="bd-tpl w-4 h-4" value="${escapeHTML(t.id)}" data-mine="${t.mine ? 1 : 0}" data-on-change="limitBundleTemplates(this)"> ${t.mine ? '<b>[내 양식]</b> ' : ''}${escapeHTML(t.title)}</label>`).join('')}</div>
+                        <div class="max-h-40 overflow-y-auto space-y-1 p-2 rounded-xl border border-slate-200 dark:border-slate-700">${[...customs.map(t => ({ id: t.id, title: t.title, mine: true })), ...DOC_TEMPLATES.map(t => ({ id: t.id, title: t.title }))].map(t => `<label class="check"><input type="checkbox" class="bd-tpl w-4 h-4" value="${escapeHTML(t.id)}" data-mine="${t.mine ? 1 : 0}" data-on-change="limitBundleTemplates(this)"> ${t.mine ? '<b>[내 양식]</b> ' : ''}${escapeHTML(t.title)}</label>`).join('')}</div>
                     </fieldset>
                     <fieldset class="space-y-2"><legend class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">일정 (선택, 최대 3개 — 받는 사람의 '이번 주 할 일'에 들어가요)</legend>
                         ${[0, 1, 2].map(i => `<div class="grid grid-cols-[1fr_auto] gap-2"><input class="bd-date-title ${f} !mt-0" maxlength="60" placeholder="예: 체육대회 물품 신청 마감" aria-label="일정 ${i + 1} 이름"><input type="date" class="bd-date ${f} !mt-0" aria-label="일정 ${i + 1} 날짜"></div>`).join('')}
                     </fieldset>
-                    <div class="flex justify-end"><button type="button" data-act="copyBundleLink" class="px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-bold"><i class="fa-solid fa-link mr-1"></i>묶음 링크 복사</button></div>
+                    <div class="flex justify-end"><button type="button" data-act="copyBundleLink" class="ui-btn-primary"><i class="fa-solid fa-link mr-1"></i>묶음 링크 복사</button></div>
                 </div>`;
             m.classList.remove('hidden');
         }
@@ -821,13 +807,13 @@
             c.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
-                        <div><span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200">공유받은 묶음</span><h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white mt-1.5">${escapeHTML(bundle.name)}</h3><p class="text-xs text-slate-600 dark:text-slate-300 mt-1">가져올 것만 골라 주세요. 미리 보기만 하고 닫아도 아무것도 바뀌지 않아요.</p></div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                        <div><span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200">공유받은 묶음</span><h3 id="setup-wizard-title">${escapeHTML(bundle.name)}</h3><p class="text-xs text-slate-600 dark:text-slate-300 mt-1">가져올 것만 골라 주세요. 미리 보기만 하고 닫아도 아무것도 바뀌지 않아요.</p></div>
+                        <button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button>
                     </div>
                     ${bundle.board ? `<label class="block p-3 rounded-xl border border-slate-200 dark:border-slate-700"><span class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><input id="bp-board" type="checkbox" checked class="w-4 h-4"> 체크리스트 · ${escapeHTML(bundle.board.title)} (${bundle.board.items.length}개)</span><ul class="mt-1.5 pl-6 list-disc text-xs text-slate-600 dark:text-slate-300 max-h-28 overflow-y-auto">${bundle.board.items.map(it => `<li>${escapeHTML(it.title)}</li>`).join('')}</ul><span class="block mt-1 text-xs text-rose-700 dark:text-rose-300">가져오면 지금 내 목록을 바꿔요.</span></label>` : ''}
-                    ${bundle.tpls.length || bundle.builtin.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1"><p class="text-sm font-bold text-slate-900 dark:text-white">양식</p>${bundle.tpls.map((t, i) => `<label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input type="checkbox" class="bp-tpl w-4 h-4" value="${i}" checked> [내 양식으로 추가] ${escapeHTML(t.title)}</label>`).join('')}${bundle.builtin.map(id => `<p class="text-xs text-slate-700 dark:text-slate-200">· [기본 양식] ${escapeHTML(DOC_TEMPLATES.find(t => t.id === id)?.title || id)} — <button type="button" data-id="${escapeHTML(id)}" data-on-click="closeSetupWizard(); router.navigate('tools-doc', this.dataset.id)" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">열기</button></p>`).join('')}</div>` : ''}
-                    ${bundle.dates.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1"><p class="text-sm font-bold text-slate-900 dark:text-white">일정 → 이번 주 할 일</p>${bundle.dates.map((d, i) => `<label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input type="checkbox" class="bp-date w-4 h-4" value="${i}" checked> ${escapeHTML(d.title)} · ${fmt(d.date)}</label>`).join('')}</div>` : ''}
-                    <div class="flex justify-end gap-2"><button type="button" data-act="closeSetupWizard" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold">닫기</button><button type="button" id="bp-import" class="px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-bold">고른 것 가져오기</button></div>
+                    ${bundle.tpls.length || bundle.builtin.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1"><p class="text-sm font-bold text-slate-900 dark:text-white">양식</p>${bundle.tpls.map((t, i) => `<label class="check"><input type="checkbox" class="bp-tpl w-4 h-4" value="${i}" checked> [내 양식으로 추가] ${escapeHTML(t.title)}</label>`).join('')}${bundle.builtin.map(id => `<p class="text-xs text-slate-700 dark:text-slate-200">· [기본 양식] ${escapeHTML(DOC_TEMPLATES.find(t => t.id === id)?.title || id)} — <button type="button" data-id="${escapeHTML(id)}" data-on-click="closeSetupWizard(); router.navigate('tools-doc', this.dataset.id)" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">열기</button></p>`).join('')}</div>` : ''}
+                    ${bundle.dates.length ? `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1"><p class="text-sm font-bold text-slate-900 dark:text-white">일정 → 이번 주 할 일</p>${bundle.dates.map((d, i) => `<label class="check"><input type="checkbox" class="bp-date w-4 h-4" value="${i}" checked> ${escapeHTML(d.title)} · ${fmt(d.date)}</label>`).join('')}</div>` : ''}
+                    <div class="flex justify-end gap-2"><button type="button" data-act="closeSetupWizard" class="ui-btn">닫기</button><button type="button" id="bp-import" class="ui-btn-primary">고른 것 가져오기</button></div>
                 </div>`;
             document.getElementById('bp-import').onclick = () => importBundle(bundle);
             m.classList.remove('hidden');
@@ -886,14 +872,12 @@
         function renderBoardTasks(tasks) {
             const list = document.getElementById('board-list'); if(!list) return;
             const keys = Object.keys(tasks);
-            if(keys.length === 0) { list.innerHTML = `<p class="text-sm text-slate-400 dark:text-slate-500 text-center py-6 leading-relaxed">아직 할 일이 없어요.<br>위에서 준비된 목록을 고르거나 <b>+ 새 할 일 추가</b>를 눌러 시작하세요.</p>`; return; }
+            if(keys.length === 0) { list.innerHTML = `<p class="sec-note py-3">아직 할 일이 없어요. 위에서 준비된 목록을 고르거나 <b>+ 새 할 일 추가</b>를 눌러 시작하세요.</p>`; return; }
             list.innerHTML = keys.map(k => `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 group transition hover:border-blue-300 dark:hover:border-blue-500">
-                    <div class="flex items-center gap-3 w-full">
-                        <input type="checkbox" data-id="${escapeHTML(k)}" ${tasks[k].done ? 'checked' : ''} data-on-change="toggleBoardTask(this.dataset.id)" class="w-5 h-5 rounded text-blue-600 border-slate-300 dark:border-slate-600 cursor-pointer">
-                        <input type="text" data-id="${escapeHTML(k)}" value="${escapeHTML(tasks[k].title)}" data-on-change="updateBoardTaskTitle(this.dataset.id, this.value)" placeholder="할 일을 입력하세요" class="bg-transparent border-none outline-none w-full text-sm font-medium ${tasks[k].done ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-800 dark:text-slate-200'}">
-                    </div>
-                    <button data-id="${escapeHTML(k)}" data-act="deleteBoardTask" data-arg-key="id" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 transition" aria-label="삭제"><i class="fa-solid fa-trash"></i></button>
+                <div class="board-row${tasks[k].done ? ' is-done' : ''}">
+                    <input type="checkbox" data-id="${escapeHTML(k)}" ${tasks[k].done ? 'checked' : ''} data-on-change="toggleBoardTask(this.dataset.id)" aria-label="${escapeHTML(tasks[k].title || '할 일')} 완료">
+                    <input type="text" data-id="${escapeHTML(k)}" value="${escapeHTML(tasks[k].title)}" data-on-change="updateBoardTaskTitle(this.dataset.id, this.value)" placeholder="할 일을 적으세요" aria-label="할 일">
+                    <button type="button" class="icon-btn" data-id="${escapeHTML(k)}" data-act="deleteBoardTask" data-arg-key="id" aria-label="삭제"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
                 </div>
             `).join('');
         }
@@ -922,15 +906,12 @@
                     <div><h2 class="text-2xl font-bold mb-1 text-slate-900 dark:text-white">에듀테크 도구</h2><p class="text-sm text-slate-500 dark:text-slate-400">수업에 쓸 만한 앱과, 그 앱에 이렇게 물어보면 되는 예시예요.</p></div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         ${EDUTECH_TOOLS.map((tool, i) => `
-                            <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                            <div class="panel flex flex-col justify-between">
                                 <div class="mb-4">
-                                    <div class="flex justify-between items-start mb-2"><h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-cube text-blue-500"></i> ${tool.name}</h3><a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center text-xs bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 px-2 py-1 rounded font-bold">바로가기</a></div>
+                                    <div class="flex justify-between items-start mb-2"><h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-cube text-blue-500"></i> ${tool.name}</h3><a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="ui-btn inline-flex items-center">바로가기</a></div>
                                     <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-4">${tool.desc}</p>
-                                    <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700 relative group">
-                                        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase block mb-1">이렇게 물어보세요</span>
-                                        <p class="text-sm italic pr-8 text-slate-700 dark:text-slate-300">"${tool.prompt}"</p>
-                                        <button data-on-click="copyEdutechPrompt(${i})" class="min-h-[40px] min-w-[40px] absolute top-2 right-2 p-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-slate-500 hover:text-blue-500 shadow-sm transition" aria-label="질문 예시 복사"><i class="fa-solid fa-copy"></i></button>
-                                    </div>
+                                    <p class="sec-note">이렇게 물어보세요</p>
+                                    <div class="flex items-start gap-2"><p class="flex-1 min-w-0">“${tool.prompt}”</p><button type="button" class="icon-btn" data-on-click="copyEdutechPrompt(${i})" aria-label="질문 예시 복사"><i class="fa-regular fa-copy" aria-hidden="true"></i></button></div>
                                 </div>
                             </div>
                         `).join('')}
@@ -1376,7 +1357,7 @@
                                         <button type="button" data-on-click="shareKeyword(${item.id})">공유하기</button>
                                     </div>
                                 </details>
-                                <button type="button" data-on-click="closeModal(true)" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                                <button type="button" class="term-close" data-on-click="closeModal(true)" aria-label="닫기">닫기</button>
                             </div>
                         </div>
                         <h2 id="modal-title">${escapeHTML(item.keyword)}</h2>
@@ -1778,7 +1759,7 @@
                     <section class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-3" aria-label="신규 교사 30일 코스">
                         <div class="flex flex-wrap items-end justify-between gap-2">
                             <div><h3 class="text-base font-bold text-slate-900 dark:text-white">날짜에 맞춘 30일 코스</h3><p class="text-xs text-slate-600 dark:text-slate-300">첫 출근일을 넣으면 날짜에 맞춰 <b>오늘 할 것 1개</b>를 홈 '이번 주 할 일'에 띄워요. 마감 알림을 켜 두면 앱을 열 때 알려 줘요.</p></div>
-                            <div class="flex flex-wrap items-center gap-2"><label for="newbie-date" class="text-xs font-bold text-slate-600 dark:text-slate-300">첫 출근일</label><input id="newbie-date" type="date" value="${escapeHTML(date)}" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100"><button type="button" data-act="setAppointDate" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">${date ? '바꾸기' : '켜기'}</button>${date ? `<button type="button" data-on-click="clearAppointDate()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">끄기</button>` : ''}</div>
+                            <div class="flex flex-wrap items-center gap-2"><label for="newbie-date" class="field">첫 출근일</label><input id="newbie-date" type="date" value="${escapeHTML(date)}" class="field-in"><button type="button" data-act="setAppointDate" class="ui-btn-primary">${date ? '바꾸기' : '켜기'}</button>${date ? `<button type="button" data-on-click="clearAppointDate()" class="ui-btn">끄기</button>` : ''}</div>
                         </div>
                         ${plan ? `
                         <p class="text-sm font-bold text-slate-800 dark:text-slate-100">${plan.dayNo < 1 ? `첫 출근까지 ${1 - plan.dayNo}일 남았어요.` : plan.finished ? '30일 코스를 모두 마쳤어요!' : plan.todayItem ? `${plan.dayNo}일째 · 오늘 할 것: <button type="button" data-on-click="openNewbieItem(${plan.todayItem.idx})" class="text-blue-700 dark:text-blue-300 underline">${escapeHTML(plan.todayItem.info.title)}</button>` : `${plan.dayNo}일째 · 오늘은 쉬어 가요${plan.next ? ` (다음: ${plan.next.day}일째 ${escapeHTML(plan.next.info.title)})` : ''}`}</p>
@@ -1789,41 +1770,30 @@
             const st = startCourseState();
             const active = START_COURSES.find(c => c.id === (router.param || st.active)) || null;
             const cards = START_COURSES.map(c => {
-                const pr = startCourseProgress(c); const pct = pr.total ? Math.round(pr.done / pr.total * 100) : 0;
+                const pr = startCourseProgress(c);
                 const on = active && active.id === c.id;
-                return `<button type="button" data-on-click="chooseStartCourse('${c.id}')" aria-pressed="${!!on}" class="text-left p-3 sm:p-4 rounded-2xl border ${on ? 'border-blue-600 ring-2 ring-blue-500/20 bg-blue-50/60 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400'} transition">
-                    <span class="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white"><i class="fa-solid ${c.icon} text-blue-600 dark:text-blue-400"></i>${c.label}</span>
-                    <span class="block text-xs sm:text-xs text-slate-500 dark:text-slate-400 mt-1">${c.who}</span>
-                    <span class="mt-3 flex items-center gap-2"><span class="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden"><span class="block h-full bg-blue-600" style="width:${pct}%"></span></span><span class="text-xs font-bold text-slate-600 dark:text-slate-300">${pr.done}/${pr.total}</span></span>
-                </button>`;
+                return `<button type="button" class="course-pick" data-on-click="chooseStartCourse('${c.id}')" aria-pressed="${!!on}"><b>${c.label}</b><small>${c.who}</small><span>${pr.done}/${pr.total}</span></button>`;
             }).join('');
             const doneMap = active ? (st.done[active.id] || {}) : {};
             const list = active ? active.items.map((it, i) => ({ it, i, info: startCourseItemInfo(it) })).filter(x => x.info).map(({ it, i, info }, n) => {
                 const done = !!doneMap[startCourseItemKey(it)];
-                return `<li class="flex items-center gap-3 p-3 rounded-2xl border ${done ? 'bg-blue-50/60 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800/40' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
-                    <input type="checkbox" ${done ? 'checked' : ''} data-on-change="toggleStartCourseItem('${active.id}', ${i})" aria-label="${escapeHTML(info.title)} 완료" class="w-5 h-5 shrink-0 accent-blue-600 cursor-pointer">
-                    <span class="w-7 text-xs font-extrabold text-slate-400 shrink-0">${String(n + 1).padStart(2, '0')}</span>
-                    <button type="button" data-on-click="openStartCourseItem('${active.id}', ${i})" class="flex-1 min-w-0 text-left group">
-                        <span class="flex flex-wrap items-center gap-x-2"><span class="text-sm font-bold ${done ? 'text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-white'} group-hover:text-blue-600">${escapeHTML(info.title)}</span><span class="text-xs font-semibold text-slate-400 whitespace-nowrap"><i class="fa-solid ${info.icon} mr-0.5"></i>${info.kind}</span></span>
-                        <span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(it.why)}</span>
-                    </button>
-                    <span class="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">›</span>
-                </li>`;
+                return `<li class="course-row${done ? ' is-done' : ''}"><input type="checkbox" ${done ? 'checked' : ''} data-on-change="toggleStartCourseItem('${active.id}', ${i})" aria-label="${escapeHTML(info.title)} 완료">
+                    <button type="button" data-on-click="openStartCourseItem('${active.id}', ${i})"><b>${n + 1}. ${escapeHTML(info.title)}</b><small>${escapeHTML(it.why)}</small></button><span>${info.kind}</span></li>`;
             }).join('') : '';
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
                     <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white">역할별 시작 코스</h2><p class="text-sm text-slate-500 dark:text-slate-400">지금 내 상황에 맞는 코스를 고르면, 먼저 알아 둘 용어·상황 가이드·도구를 순서대로 안내합니다. 열어 본 항목은 자동으로 체크돼요.</p></div>
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">${cards}</div>
+                    <div class="course-picks">${cards}</div>
                     ${active ? `
                     <section class="space-y-3" aria-label="${active.label} 코스">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-lg font-bold text-slate-900 dark:text-white">${active.label}</h3>
-                            <button type="button" data-on-click="copyStartCourseLink('${active.id}')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"><i class="fa-solid fa-link mr-1"></i>코스 링크 복사</button>
+                            <button type="button" data-on-click="copyStartCourseLink('${active.id}')" class="ui-btn"><i class="fa-solid fa-link mr-1"></i>코스 링크 복사</button>
                         </div>
-                        <ol class="space-y-2">${list}</ol>
+                        <ol class="course-list">${list}</ol>
                         ${active.id === 'newbie' ? newbie30HTML() : ''}
                         <p class="text-xs text-slate-400 dark:text-slate-500">각 항목의 내용은 시도교육청·학교마다 다를 수 있으니 상세 화면의 근거와 학교 안내를 함께 확인하세요.</p>
-                    </section>` : `<p class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-dashed border-slate-300 dark:border-slate-600 text-sm text-slate-500 dark:text-slate-400 text-center">위에서 코스를 하나 골라 주세요.</p>`}
+                    </section>` : ''}
                 </div>
             ` + FOOTER_HTML;
         }
@@ -1880,13 +1850,13 @@
             aiCtx = { targetId, mode: AI_MODES[mode] ? mode : 'record', masked: '', map: [], result: '' };
             const { masked, map } = aiMask(text); aiCtx.masked = masked; aiCtx.map = map;
             const hasKey = !!aiGetKey();
-            const field = 'w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 outline-none';
+            const field = 'field-in';
             c.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
-                        <div><h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">AI 문장 도우미 <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 align-middle">선택 기능</span></h3>
+                        <div><h3 id="setup-wizard-title">AI 문장 도우미 <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 align-middle">선택 기능</span></h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">개인정보를 가린 글만 Anthropic(Claude)으로 보내고, 결과는 이 기기에서 이름을 되돌려 보여 줍니다.</p></div>
-                        <button type="button" data-act="closeSetupWizard" class="shrink-0 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button>
                     </div>
                     ${hasKey ? '' : aiKeyFormHTML()}
                     <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="다듬는 방식">${Object.entries(AI_MODES).map(([key, v]) => `<button type="button" role="radio" aria-checked="${key === aiCtx.mode}" data-on-click="selectAiMode(this, '${key}')" class="${key === aiCtx.mode ? AI_BTN_ON : AI_BTN_OFF}">${v.label}</button>`).join('')}</div>
@@ -1899,28 +1869,28 @@
                         <p class="text-xs font-bold text-blue-700 dark:text-blue-300 mb-1">다듬은 글</p>
                         <textarea id="ai-result" rows="6" class="${field}"></textarea>
                         <div class="flex flex-wrap justify-end gap-2 mt-2">
-                            <button type="button" data-on-click="copyFieldValue('ai-result', '다듬은 글을 복사했습니다.')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200">복사</button>
-                            <button type="button" data-act="applyAiResult" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">원래 글을 이걸로 바꾸기</button>
+                            <button type="button" data-on-click="copyFieldValue('ai-result', '다듬은 글을 복사했습니다.')" class="ui-btn">복사</button>
+                            <button type="button" data-act="applyAiResult" class="ui-btn-primary">원래 글을 이걸로 바꾸기</button>
                         </div>
                     </div>
                     <p id="ai-status" class="text-sm text-slate-500 dark:text-slate-400" aria-live="polite"></p>
                     <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
                         <button type="button" data-nav="mybox" data-nav-param="ai" class="text-xs font-bold text-slate-500 hover:underline">API 키 관리</button>
-                        <button type="button" id="ai-run-btn" data-act="runAiAssist" ${masked ? '' : 'disabled'} class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-sm font-bold">다듬기 요청</button>
+                        <button type="button" id="ai-run-btn" data-act="runAiAssist" ${masked ? '' : 'disabled'} class="ui-btn-primary disabled:opacity-40">다듬기 요청</button>
                     </div>
                 </div>`;
             m.classList.remove('hidden');
         }
-        const AI_BTN_ON = 'px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white';
-        const AI_BTN_OFF = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+        const AI_BTN_ON = 'cat-btn';
+        const AI_BTN_OFF = 'cat-btn';
         function aiKeyFormHTML() {
             return `
                     <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 space-y-2">
-                        <label for="ai-key-input" class="block text-xs font-bold text-blue-900 dark:text-blue-200">내 Anthropic API 키</label>
-                        <input id="ai-key-input" type="password" autocomplete="off" placeholder="sk-ant-..." class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
-                        <label class="flex items-center gap-2 text-xs sm:text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap"><input id="ai-key-remember" type="checkbox" class="w-4 h-4 shrink-0"> 이 기기에 기억하기 (끄면 창 닫을 때 삭제)</label>
+                        <label for="ai-key-input" class="field">내 Anthropic API 키</label>
+                        <input id="ai-key-input" type="password" autocomplete="off" placeholder="sk-ant-..." class="field-in">
+                        <label class="check whitespace-nowrap"><input id="ai-key-remember" type="checkbox" class="w-4 h-4 shrink-0"> 이 기기에 기억하기 (끄면 창 닫을 때 삭제)</label>
                         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">키는 <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="underline font-bold">Anthropic 콘솔</a>에서 만들 수 있고 사용량만큼 요금이 청구됩니다. 키는 이 기기에만 저장되며 백업 파일에 들어가지 않습니다. 공용 컴퓨터에서는 기억하기를 켜지 마세요.</p>
-                        <button type="button" data-act="saveAiKeyFromForm" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">키 저장</button>
+                        <button type="button" data-act="saveAiKeyFromForm" class="ui-btn-primary">키 저장</button>
                     </div>`;
         }
         function saveAiKeyFromForm() {
@@ -1980,7 +1950,7 @@
             closeSetupWizard(); showToast('다듬은 글로 바꿨습니다.');
         }
         function aiButtonHTML(targetId, mode) {
-            return aiGetKey() ? `<button type="button" data-on-click="openAiAssist('${targetId}', '${mode}')" class="px-3 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold rounded-xl"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AI로 다듬기</button>` : '';
+            return aiGetKey() ? `<button type="button" data-on-click="openAiAssist('${targetId}', '${mode}')" class="ui-btn"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AI로 다듬기</button>` : '';
         }
 
         // 사용 통계: 이 기기 안에서만 집계(서버 전송 없음). 끌 수 있고, 원하면 요약만 직접 보내기
@@ -2028,7 +1998,7 @@
                             <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-chart-simple text-blue-500"></i> 내 사용 통계 <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">이 기기에만 저장</span></h3>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" data-act="toggleUsageStats" aria-pressed="${on}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${on ? '집계 켜짐' : '집계 꺼짐'}</button>
-                                <button type="button" data-on-click="clearUsageStats()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">지우기</button>
+                                <button type="button" data-on-click="clearUsageStats()" class="ui-btn">지우기</button>
                             </div>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">어느 화면을 자주 쓰는지, 검색했는데 결과가 없던 말은 무엇인지 <b>이 기기 안에서만</b> 셉니다. 어디로도 자동 전송하지 않고 백업에도 넣지 않습니다. 숫자·이메일이 들어간 검색어와 학급 명단의 이름이 들어간 검색어는 기록하지 않습니다.</p>
@@ -2044,7 +2014,7 @@
                                 ${zero.length ? `<ul class="flex flex-wrap gap-1.5">${zero.map(([q, r]) => `<li><button type="button" data-q="${escapeHTML(q)}" data-on-click="openFeedback('request', this.dataset.q)" title="이 용어 추가 요청하기" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-xs font-semibold hover:underline">${escapeHTML(q)} <span class="opacity-60">${r.n}</span></button></li>`).join('')}</ul><p class="mt-2 text-xs text-slate-400">누르면 그 말을 넣어 용어 추가 요청 창이 열려요.</p>` : '<p class="text-xs text-slate-400">아직 없음</p>'}
                             </div>
                         </div>
-                        <div class="flex justify-end"><button type="button" data-act="shareUsageSummary" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs font-bold">요약을 개발자에게 보내기 (선택)</button></div>` : `<p class="text-xs text-slate-400">${on ? '앱을 쓰면 여기에 쌓입니다.' : '집계가 꺼져 있습니다.'}</p>`}
+                        <div class="flex justify-end"><button type="button" data-act="shareUsageSummary" class="ui-btn">요약을 개발자에게 보내기 (선택)</button></div>` : `<p class="text-xs text-slate-400">${on ? '앱을 쓰면 여기에 쌓입니다.' : '집계가 꺼져 있습니다.'}</p>`}
                     </div>
 
 `;
@@ -2190,7 +2160,7 @@
             content.innerHTML = `
                 <div class="term">
                     <header>
-                        <div class="term-bar"><p>${m}월 할 일</p><div><button type="button" data-on-click="closeModal(true)" title="닫기" aria-label="닫기"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>
+                        <div class="term-bar"><p>${m}월 할 일</p><div><button type="button" class="term-close" data-on-click="closeModal(true)" aria-label="닫기">닫기</button></div></div>
                         <h2 id="modal-title">${escapeHTML(task.title)}</h2>
                         <p class="term-lead">${escapeHTML(h.t || '학교마다 시기와 방법이 달라요. 학년부장이나 업무 담당자에게 먼저 확인해 보세요.')}</p>
                     </header>
@@ -2238,15 +2208,15 @@
                         }).join('')}
                     </div>
 
-                    <details id="year-ics" ${yearIcsOpen ? 'open' : ''} data-on-toggle="setYearIcsOpen(this.open)" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                    <details id="year-ics" ${yearIcsOpen ? 'open' : ''} data-on-toggle="setYearIcsOpen(this.open)" class="panel">
                         <summary class="min-h-[52px] px-5 py-3 flex items-center gap-2 cursor-pointer list-none"><i class="fa-regular fa-calendar-plus text-blue-500" aria-hidden="true"></i><span class="text-sm font-bold text-slate-900 dark:text-white">내 달력에 한 번에 넣기</span><span class="text-xs text-slate-500 dark:text-slate-400">.ics 파일</span><i class="fa-solid fa-chevron-down ml-auto text-xs text-slate-400 year-ics-chevron" aria-hidden="true"></i></summary>
                         <div class="px-5 pb-5 space-y-4">
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                             <p class="text-xs text-slate-500 dark:text-slate-400">구글 캘린더·휴대폰 달력용 .ics 파일을 만들어요. 위에서 고른 역할 필터가 적용됩니다.</p>
                             <div class="flex flex-wrap gap-2 items-center">
-                                <select data-on-change="Storage.set('ics_year', Number(this.value)); rerenderKeepScroll()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200" aria-label="학년도">${[sy - 1, sy, sy + 1].map(y => `<option value="${y}" ${y === sy ? 'selected' : ''}>${y}학년도</option>`).join('')}</select>
-                                <button data-on-click="toggleIcsPanel()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"><i class="fa-solid fa-calendar-day"></i> 날짜 조정 ${icsPanelOpen ? '닫기' : ''}</button>
-                                <button data-act="exportYearICS" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow"><i class="fa-solid fa-download"></i> 달력 파일 받기</button>
+                                <select data-on-change="Storage.set('ics_year', Number(this.value)); rerenderKeepScroll()" class="field-in" aria-label="학년도">${[sy - 1, sy, sy + 1].map(y => `<option value="${y}" ${y === sy ? 'selected' : ''}>${y}학년도</option>`).join('')}</select>
+                                <button data-on-click="toggleIcsPanel()" class="ui-btn"><i class="fa-solid fa-calendar-day"></i> 날짜 조정 ${icsPanelOpen ? '닫기' : ''}</button>
+                                <button data-act="exportYearICS" class="ui-btn-primary"><i class="fa-solid fa-download"></i> 달력 파일 받기</button>
                             </div>
                         </div>
                         ${icsPanelOpen ? `
@@ -2254,7 +2224,7 @@
                             <table class="w-full text-xs min-w-[420px]">
                                 <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400"><tr><th class="p-2 text-left">월</th><th class="p-2 text-left">업무</th><th class="p-2 text-left">날짜</th></tr></thead>
                                 <tbody>${YEAR_MONTHS.flatMap(m => (YEAR_TASKS[m] || []).map((task, idx) => ({ m, task, idx }))).filter(({ task }) => roleMatch(task)).map(({ m, task, idx }) => `
-                                    <tr class="border-t border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300"><td class="p-2 font-bold">${m}월</td><td class="p-2">${escapeHTML(task.title)}</td><td class="p-2"><input type="date" value="${getTaskDate(sy, m, idx)}" data-on-change="setTaskDate(${sy}, ${m}, ${idx}, this.value)" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></td></tr>`).join('')}</tbody>
+                                    <tr class="border-t border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300"><td class="p-2 font-bold">${m}월</td><td class="p-2">${escapeHTML(task.title)}</td><td class="p-2"><input type="date" value="${getTaskDate(sy, m, idx)}" data-on-change="setTaskDate(${sy}, ${m}, ${idx}, this.value)" class="field-in"></td></tr>`).join('')}</tbody>
                             </table>
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-400">기본값은 각 달 1일이에요. 우리 학교·교육청 학사일정에 맞춰 바꾸면 기기에 저장돼요.</p>` : ''}

@@ -67,6 +67,12 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 - 아이콘 글꼴은 쓰는 것만 남긴 축소본(`vendor/fontawesome/icons.css`)입니다. 새 `fa-…` 아이콘을 쓰면 `scripts/subset-icons.mjs` 맨 위의 두 줄을 실행하고 결과를 함께 커밋합니다. 빠뜨리면 `action-check`가 알려 줍니다.
 - `js/font-load.js`가 시작 자료를 미리 요청하고, 처음 온 방문이면 Pretendard 글꼴을 첫 화면 뒤에 받습니다. 오프라인용 저장은 그 뒤에 합니다.
 
+## 학급 명단과 학생 이름
+
+- 명단(`class_names`)은 선생님이 적은 그대로 저장합니다. 읽을 때는 `parseNameList()`로 이름만, 번호가 필요하면 `classRoster()`나 `studentLabel()`을 씁니다. `Storage.get('class_names')`를 직접 나누지 마세요.
+- 글에서 이름을 가리거나 찾을 때는 반드시 `bareName()`으로 번호를 뗀 이름을 씁니다. 번호가 붙은 채로 비교하면 가려지지 않습니다.
+- 예전에 '1.강하늘'로 저장된 기록은 `getCounsel()`·`getAttendance()`·`getRecordDrafts()`가 읽을 때 같은 학생으로 이어 줍니다.
+
 ## 개인 기록 잠금 범위
 
 - 기본: 상담 기록, 상담 일정, 생기부 초안, 출결 증빙(`Vault.BASE`)
@@ -78,6 +84,10 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 - 색은 `css/app.css`의 `:root`와 `.dark`에 있는 변수로만 정합니다. 남색 `--paper-deep`은 띠와 선택 표시, 파랑 `--paper-primary`는 주 버튼, 빨강 `--sos`·`--paper-danger`는 긴급·삭제에만 씁니다.
 - Tailwind의 파랑과 모서리는 `tailwind.config.cjs`에서 사이트 색으로 맞춰 두었습니다(모서리 6px·8px, 카드 그림자 없음). 화면마다 다른 색을 쓰지 말고 파랑 한 가지에, 주의는 노랑, 삭제·긴급은 빨강만 씁니다.
 - 순서·풀이·목록은 새로 꾸미지 말고 있는 모양을 씁니다: 글 묶음 `.guide`·`.term`, 줄 목록 `.home-rows`·`.result-rows`·`.doc-pick-item`, 접는 칸 `.guide-more`, 버튼 `.ui-btn`·`.ui-btn-primary`, 분류 버튼 `.cat-btn`.
+- 글씨는 본문 16px(`text-sm`), 설명·이름표·버튼 15px(`text-xs`)입니다. Tailwind 기본값과 다르니 `tailwind.config.cjs`를 확인하세요. 더 작은 글씨는 아래 메뉴와 하단 문구에만 씁니다.
+- 입력 화면은 `.page` 안에 구역 `.sec`(굵은 윗선), 칸 이름 `.field`, 입력 칸 `.field-in`, 버튼 줄 `.btn-row`, 기록 줄 `.recs`·`.rec`를 씁니다. 예전 화면의 구역은 `.panel`입니다. 상자와 그림자는 쓰지 않습니다.
+- 빠진 칸은 알림 대신 `fieldError(칸 id, 설명)`로 그 칸에 표시하고, 저장한 기록은 `showNewRecord(id)`로 바로 보여 줍니다.
+- 창은 제목(`#setup-wizard-title`)과 '닫기' 글자 버튼으로 시작합니다. 지우는 버튼은 `.ui-btn.is-danger`입니다.
 - 버튼 이름은 하나로 씁니다. 우리 반 정보 창은 `classInfoLabel()`(우리 반 정보 넣기/고치기), 교실 TV로 크게 띄우는 것은 '전체 화면'입니다. 템플릿·보드·클릭·세팅 같은 말 대신 양식·체크리스트·누르기·준비를 씁니다.
 - 없앤 화면의 옛 주소는 `js/app-2-home.js`의 `GONE_VIEWS`에서 다른 화면으로 돌려 줍니다.
 - 글꼴은 Pretendard(본문·굵게 두 가지)이고, 받기 전에는 기기 기본 고딕으로 보입니다.

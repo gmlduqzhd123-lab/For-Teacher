@@ -197,6 +197,17 @@ for (const viewport of viewports) {
     if (!document.querySelector('.record-edit label').textContent.startsWith('4. 박별')) issues.push('student numbers must stay as written');
     router.navigate('timetable'); const subject = [...document.querySelectorAll('#app-view input[type=text]')].find(el => el.getBoundingClientRect().height > 0);
     if (subject.getBoundingClientRect().width < (wide ? 60 : 150)) issues.push('timetable cells are too narrow');
+    // 창은 모두 '닫기' 글자 버튼, 빠른 이동은 처음에 8개만, 우리 반 정보는 창 한 곳에서만 고침
+    for (const [name, open, shut] of [['calc', () => openCalcModal(), closeSetupWizard], ['class info', () => openSetupWizard(), closeSetupWizard], ['year prep', () => openYearPrep(), closeSetupWizard], ['feedback', () => openFeedback('error'), closeSetupWizard], ['audit', () => openRecordAudit(), closeSetupWizard], ['term', () => openDetail(3), () => closeModal(true)]]) {
+      open(); const box = [...document.querySelectorAll('[role="dialog"]')].find(d => !d.classList.contains('hidden')), shutButton = [...box.querySelectorAll('button')].find(b => b.textContent.trim() === '닫기');
+      if (!shutButton || shutButton.getBoundingClientRect().height < 44) issues.push(`${name}: the window needs a 닫기 button`);
+      shut();
+    }
+    const shown = id => (document.getElementById(id)?.getBoundingClientRect().height || 0) > 0;
+    router.navigate('tools-doc', 't7'); if (shown('tpl-edit-btn') || shown('tpl-del-btn') || !shown('tpl-copy-btn')) issues.push('built-in forms can be copied but not edited or deleted');
+    router.navigate('mybox', 'settings'); if ([...document.querySelectorAll('#app-view [data-act="openSetupWizard"]')].filter(b => b.getBoundingClientRect().height > 0).length !== 1) issues.push('settings must show one class info button');
+    openCommandPalette(); if (document.querySelectorAll('#command-palette-list button').length !== 8) issues.push('quick menu must start with 8 items'); closeCommandPalette();
+    router.navigate('mybox', 'settings'); if ([...document.querySelectorAll('#app-view input')].some(el => el.value === getSettings().schoolName && el.value)) issues.push('class info must be edited in one place');
     pendingRecordDraft = null; recordStudent = ''; counselFormOpen = false; for (const [k, v] of Object.entries(keep)) { if (v === null) localStorage.removeItem(Storage.PREFIX + k); else Storage.set(k, v); }
     for (const view of ['counsel', 'attendance']) { router.navigate(view); if (document.querySelectorAll('#app-view [data-save-badge]').length !== 1) issues.push(`${view}: storage notice must appear once`); }
     router.navigate('home');

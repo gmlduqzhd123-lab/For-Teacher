@@ -268,9 +268,9 @@
                 <div class="max-w-md mx-auto mt-6 p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4 animate-fade-in">
                     <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 flex items-center justify-center text-lg"><i class="fa-solid fa-lock"></i></span>
                     <div><h2 class="text-lg font-black text-slate-900 dark:text-white">개인 기록이 잠겨 있어요</h2><p class="text-xs text-slate-500 dark:text-slate-400">${where}은(는) 암호화되어 이 기기에 저장되어 있습니다.</p></div></div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">잠금 비밀번호<input id="vault-pw" type="password" autocomplete="current-password" class="mt-1 w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" data-on-keydown="unlockVaultOnEnter(event)"></label>
+                    <label class="field">잠금 비밀번호<input id="vault-pw" type="password" autocomplete="current-password" class="field-in" data-on-keydown="unlockVaultOnEnter(event)"></label>
                     <p id="vault-msg" class="text-xs text-rose-600 min-h-[1rem]" aria-live="polite"></p>
-                    <button type="button" data-act="unlockVaultFromForm" class="w-full min-h-[44px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">잠금 풀기</button>
+                    <button type="button" data-act="unlockVaultFromForm" class="ui-btn-primary w-full">잠금 풀기</button>
                     <p class="text-xs text-slate-400 dark:text-slate-500">15분 동안 쓰지 않거나 화면을 새로 열면 다시 잠깁니다. 비밀번호를 잊으면 나의 교직함 › 개인 기록 잠금에서 보호 저장소를 초기화할 수 있지만, 잠긴 기록은 되살릴 수 없습니다.</p>
                 </div>`;
         }
@@ -279,7 +279,7 @@
             return `
                 <form class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800/50 space-y-2" data-on-submit="event.preventDefault(); unlockVaultFromForm()">
                     <p class="text-sm font-bold text-blue-900 dark:text-blue-100"><i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>${escapeHTML(what)} 잠겨 있어요</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2"><label class="sr-only" for="vault-pw">잠금 비밀번호</label><input id="vault-pw" type="password" autocomplete="current-password" placeholder="잠금 비밀번호" class="w-full min-w-0 min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100"><button type="submit" class="min-h-[44px] px-4 rounded-xl bg-blue-600 text-white text-sm font-bold">잠금 풀기</button></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2"><label class="sr-only" for="vault-pw">잠금 비밀번호</label><input id="vault-pw" type="password" autocomplete="current-password" placeholder="잠금 비밀번호" class="field-in min-w-0"><button type="submit" class="ui-btn-primary">잠금 풀기</button></div>
                     <p id="vault-msg" class="text-xs text-rose-700 dark:text-rose-300" aria-live="polite"></p>
                 </form>`;
         }
@@ -323,7 +323,7 @@
         }
         function vaultCardHTML(card) {
             const st = Vault.state;
-            const field = 'w-full p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm mt-1';
+            const field = 'field-in';
             return `
                     <div id="vault-card" class="${card}">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -333,14 +333,14 @@
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">상담 기록, 상담주간 일정(학생·학부모 이름), 생기부 초안, 출결 증빙을 비밀번호로 암호화해 저장합니다. 암호화 사본을 다시 읽어 확인한 다음에만 암호화되지 않은 원래 기록을 지웁니다. 잠긴 동안에는 두 도구를 열 때 비밀번호가 필요하고, 일반 백업에는 이 기록이 들어가지 않습니다(통합 암호화 백업에는 포함).</p>
                         ${st === 'off' ? `
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">새 비밀번호 (8자 이상)<input id="vault-new-pw" type="password" autocomplete="new-password" class="${field}"></label>
-                            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">비밀번호 확인<input id="vault-new-pw2" type="password" autocomplete="new-password" class="${field}"></label>
+                            <label class="field">새 비밀번호 (8자 이상)<input id="vault-new-pw" type="password" autocomplete="new-password" class="${field}"></label>
+                            <label class="field">비밀번호 확인<input id="vault-new-pw2" type="password" autocomplete="new-password" class="${field}"></label>
                         </div>
                         <label class="flex items-start gap-2.5 min-h-[44px] text-sm text-slate-700 dark:text-slate-200 cursor-pointer"><input id="vault-new-wide" type="checkbox" class="w-5 h-5 mt-0.5 shrink-0 accent-blue-600"><span><b>학급 명단·자리 배치·물어볼 것 노트도 잠그기</b><span class="block text-xs text-slate-600 dark:text-slate-300">여러 사람이 쓰는 교실 컴퓨터라면 켜세요. 잠금을 풀어야 발표자 뽑기와 자리 배치를 쓸 수 있어요.</span></span></label>
-                        <button type="button" data-act="enableVaultFromForm" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">잠금 켜기</button>` : ''}
+                        <button type="button" data-act="enableVaultFromForm" class="ui-btn-primary">잠금 켜기</button>` : ''}
                         ${st === 'unlocked' ? `<label class="flex items-start gap-2.5 min-h-[44px] text-sm text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" ${Vault.wide ? 'checked' : ''} data-on-change="toggleVaultWide(this.checked)" class="w-5 h-5 mt-0.5 shrink-0 accent-blue-600"><span><b>학급 명단·자리 배치·물어볼 것 노트도 잠그기</b><span class="block text-xs text-slate-600 dark:text-slate-300">여러 사람이 쓰는 교실 컴퓨터라면 켜세요. 잠금을 풀어야 발표자 뽑기와 자리 배치를 쓸 수 있어요.</span></span></label>` : ''}
-                        ${st === 'unlocked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-on-click="Vault.lock('개인 기록을 잠갔습니다.')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">지금 잠그기</button><button type="button" data-act="disableVaultFromUi" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">보호 끄기</button></div>` : ''}
-                        ${st === 'locked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-nav="counsel" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">잠금 풀러 가기</button><button type="button" data-act="resetVaultFromUi" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:underline">비밀번호를 잊었어요 (초기화)</button></div>` : ''}
+                        ${st === 'unlocked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-on-click="Vault.lock('개인 기록을 잠갔습니다.')" class="ui-btn-primary">지금 잠그기</button><button type="button" data-act="disableVaultFromUi" class="ui-btn">보호 끄기</button></div>` : ''}
+                        ${st === 'locked' ? `<div class="flex flex-wrap gap-2"><button type="button" data-nav="counsel" class="ui-btn-primary">잠금 풀러 가기</button><button type="button" data-act="resetVaultFromUi" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:underline">비밀번호를 잊었어요 (초기화)</button></div>` : ''}
                     </div>
 
 `;
@@ -1000,16 +1000,16 @@
             c.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
-                        <div><h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">반 전체 생기부 마감 점검</h3>
+                        <div><h3 id="setup-wizard-title">반 전체 생기부 마감 점검</h3>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">학생 ${rows.length}명 · 통과 ${count('ok')} · 주의 ${count('warn')} · 금지어 ${count('ban')} · 바이트 초과 ${count('over')} · 빈칸 ${count('empty')}</p></div>
-                        <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" class="ui-btn" data-act="closeSetupWizard" aria-label="닫기">닫기</button>
                     </div>
                     ${rows.length ? `<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700"><table class="w-full text-xs min-w-[460px]">
                         <thead class="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300"><tr><th class="p-2 text-left">학생</th>${RECORD_AREAS.map(a => `<th class="p-2 text-left">${a.short}</th>`).join('')}</tr></thead>
                         <tbody>${rows.map(r => `<tr class="border-t border-slate-100 dark:border-slate-700"><td class="p-2 font-bold text-slate-800 dark:text-slate-100">${escapeHTML(r.student)}</td>${r.cells.map(x => `<td class="p-1.5"><button type="button" data-st="${escapeHTML(r.student)}" data-area="${x.area}" data-on-click="openRecordDraft(this.dataset.st, this.dataset.area)" class="min-h-[40px] w-full text-left px-2 py-1 rounded-lg font-bold ${label[x.status][1]}" title="눌러서 이 칸 고치기">${label[x.status][0]}${x.status === 'over' ? ` ${x.bytes}/${x.limit}` : x.status === 'ban' ? ` ${x.ban}` : x.status === 'warn' ? ` ${x.warn}` : ''}</button></td>`).join('')}</tr>`).join('')}</tbody>
                     </table></div>` : '<p class="text-sm text-slate-600 dark:text-slate-300">학생 명단이 없어요. 학생 명단을 먼저 넣어 주세요.</p>'}
                     <p class="text-xs text-slate-500 dark:text-slate-400">칸을 누르면 그 학생의 그 영역으로 이동해요. 금지어·주의는 단순 패턴 점검이므로 최종 판단은 당해 연도 기재요령을 따르세요.</p>
-                    <div class="flex justify-end gap-2"><button type="button" data-act="printRecordAudit" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 점검표 인쇄</button></div>
+                    <div class="flex justify-end gap-2"><button type="button" data-act="printRecordAudit" class="ui-btn"><i class="fa-solid fa-print"></i> 점검표 인쇄</button></div>
                 </div>`;
             m.classList.remove('hidden');
         }
