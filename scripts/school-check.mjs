@@ -85,6 +85,7 @@ ctx.parseNameList = t => String(t || '').split(',').filter(Boolean); ctx.getTime
 assert.equal(prep('2027-02-10'), false); assert.equal(prep('2027-02-20'), true); assert.equal(prep('2027-02-20', { yearPrepDone: '2027' }), false);
 assert.equal(prep('2027-03-02', { yearRolledFrom: '2026' }), true); assert.equal(prep('2027-03-02'), false, '올해 처음 쓰는 선생님'); assert.equal(prep('2027-03-02', { yearRolledFrom: '2026', yearPrepLater: '2027-03-09' }), false); assert.equal(prep('2027-05-10', { yearRolledFrom: '2026' }), false);
 
+assert.equal(run(`yearPrepYear(new Date('2026-12-26T09:00:00+09:00'))`), 2027, '연말에는 다음 학년도 준비'); assert.equal(run(`yearPrepYear(new Date('2027-01-10T09:00:00+09:00'))`), 2027); assert.equal(run(`yearPrepYear(new Date('2027-09-01T09:00:00+09:00'))`), 2027);
 // 9) 물어볼 것 노트: 명단에 있는 학생 이름 가리기
 classNames = ['김하늘', '이수']; assert.equal(run(`maskStudentNames('김하늘 연수 이수 문의')`), '○○ 연수 이수 문의');
 classNames = ['1.김하늘', '2번 박바다']; assert.equal(run(`maskStudentNames('김하늘과 박바다 문의')`), '○○과 ○○ 문의', '번호를 붙인 명단');

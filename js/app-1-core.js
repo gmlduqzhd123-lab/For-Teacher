@@ -90,6 +90,19 @@
         function retryPersist() { persistAsked = false; requestPersistOnce(); }
         function debounce(func, wait) { let timeout; return function(...args) { clearTimeout(timeout); timeout = setTimeout(() => func.apply(this, args), wait); }; }
         function hashCode(str) { let hash = 0; for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; } return hash; }
+        // 빠졌거나 잘못 적은 칸을 표시하고 그 칸으로 옮김. 고치기 시작하면 표시가 사라짐
+        function fieldError(id, message) {
+            const el = document.getElementById(id); if (!el) { showToast(message, 'error'); return; }
+            document.getElementById(`${id}-error`)?.remove();
+            const p = document.createElement('p'); p.id = `${id}-error`; p.className = 'field-error'; p.setAttribute('role', 'alert'); p.textContent = message;
+            el.after(p); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', p.id);
+            el.addEventListener('input', () => { p.remove(); el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }, { once: true });
+            el.scrollIntoView({ block: 'center', behavior: 'instant' }); el.focus({ preventScroll: true });
+        }
+        function showNewRecord(id) {
+            const el = document.querySelector(`[data-rec="${CSS.escape(id)}"]`); if (!el) return;
+            el.classList.add('is-new'); el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
         // 편향 없는 셔플 (Fisher-Yates)
         function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 

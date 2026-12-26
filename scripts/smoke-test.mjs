@@ -180,6 +180,24 @@ for (const viewport of viewports) {
     const typed = document.querySelector('.doc-var-input'); typed.value = '확인'; typed.dispatchEvent(new Event('input', { bubbles: true }));
     document.getElementById('doc-change').click();
     if (!inView(document.querySelector('.doc-pick-item')) || document.querySelector('.doc-var-input').value !== '확인') issues.push('reopening the form list must keep what was typed');
+    // 기록 화면: 빠진 칸 표시, 저장한 기록이 바로 보임, 문장 조각을 눌러도 화면이 튀지 않음, 시간표 칸이 넉넉함
+    const keep = Object.fromEntries(['class_names', 'counsel_records', 'attendance_evidence', 'record_drafts', 'timetable'].map(k => [k, Storage.get(k, null)]));
+    Storage.set('class_names', '1.강하늘, 2.김바다, 4.박별'); Storage.set('counsel_records', []); Storage.set('attendance_evidence', []); Storage.set('record_drafts', {});
+    const scroller = document.getElementById('app-view'), press = label => [...document.querySelectorAll('#app-view button')].find(b => b.textContent.trim() === label && b.getBoundingClientRect().height > 0)?.click();
+    for (const [view, student, fill] of [['counsel', 'cs-student', () => { document.getElementById('cs-topic').value = '교우관계'; }], ['attendance', 'att-student', () => {}]]) {
+      router.navigate(view); press('기록 저장'); const field = document.getElementById(student);
+      if (field.getAttribute('aria-invalid') !== 'true' || document.activeElement !== field || !document.getElementById(`${student}-error`)) issues.push(`${view}: a missing name must be marked on its field`);
+      for (const name of ['1.강하늘', '김바다', '강하늘']) { if (!document.getElementById(student).getBoundingClientRect().height) press('새 상담 기록 쓰기'); document.getElementById(student).value = name; fill(); press('기록 저장'); }
+      const saved = document.querySelector('.rec.is-new'); if (!saved || !inView(saved) || !saved.textContent.includes('강하늘') || /1\.강하늘/.test(scroller.textContent)) issues.push(`${view}: the saved record must be shown at once under one name`);
+    }
+    router.navigate('tools-record'); switchRecordStudent('박별'); const phrase = [...document.querySelectorAll('.phrase')].filter(b => b.getBoundingClientRect().height > 0)[2]; phrase.scrollIntoView({ block: 'end', behavior: 'instant' }); const at = scroller.scrollTop; phrase.click();
+    const edit = document.getElementById('record-editor');
+    if (!edit.value.includes(phrase.dataset.p) || Math.abs(scroller.scrollTop - at) > 2 || !phrase.classList.contains('is-used')) issues.push('a phrase must be added without moving the screen');
+    if (innerWidth < 1024 && !inView(edit)) issues.push('the record editor must stay visible while choosing phrases');
+    if (!document.querySelector('.record-edit label').textContent.startsWith('4. 박별')) issues.push('student numbers must stay as written');
+    router.navigate('timetable'); const subject = [...document.querySelectorAll('#app-view input[type=text]')].find(el => el.getBoundingClientRect().height > 0);
+    if (subject.getBoundingClientRect().width < (wide ? 60 : 150)) issues.push('timetable cells are too narrow');
+    pendingRecordDraft = null; recordStudent = ''; counselFormOpen = false; for (const [k, v] of Object.entries(keep)) { if (v === null) localStorage.removeItem(Storage.PREFIX + k); else Storage.set(k, v); }
     for (const view of ['counsel', 'attendance']) { router.navigate(view); if (document.querySelectorAll('#app-view [data-save-badge]').length !== 1) issues.push(`${view}: storage notice must appear once`); }
     router.navigate('home');
     const menu = document.getElementById('mobile-menu-modal').textContent;
