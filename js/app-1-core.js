@@ -82,6 +82,7 @@
         }, true));
         function closeOnBackdrop(event, el, closer) { if (event.target === el) window[closer](); }
         function closeModalIfOpen() { if (isModalOpen()) closeModal(); }
+        function goView(view, param) { if (isModalOpen()) closeModal(false); router.navigate(view, param || null); }
         function focusEl(selector) { document.querySelector(selector)?.focus(); }
         function removeParent(el) { el.parentElement?.remove(); }
         function reloadPage() { location.reload(); }
@@ -581,16 +582,20 @@
         };
         const NO_TOOLS = [9, 14, 15, 17, 18, 19, 24, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 53, 54, 55, 57, 58, 61, 62, 63, 64, 66, 67, 75, 76, 84, 85, 86, 87, 91, 98, 111, 112, 114, 115, 116, 117, 122, 125, 128, 129, 130, 132, 133, 136, 137, 138, 139, 146, 148, 152, 3004, 3005, 3006, 3011, 3012, 3013, 3014, 3015, 3016, 3021, 3025, 3028, 3029, 3031, 3032, 3033, 3036, 3040, 3041, 3043, 3044, 3045, 3046, 3048, 3049];
         const CALC_NAMES = { att: '출석일수 계산기', sick: '병가 일수 계산기', trip: '체험학습 일수 계산기', duty: '복무 신청 도우미' };
-        function termTools(id) {
-            return (TERM_TOOLS[canonicalTermId(id)] || '').split(' ').filter(Boolean).map(key => {
-                const [, kind, no] = /^([swt])(\d+)$/.exec(key) || [];
-                if (kind === 's') { const s = SITUATIONS.find(x => x.publicId === `situation:${no}`); return s && { label: `상황 가이드: ${s.title}`, view: 'situations', param: s.publicId }; }
-                if (kind === 'w') { const c = NAVIGATOR_COURSES.find(x => x.publicId === `workflow:${no}`); return c && { label: `업무 순서: ${c.title}`, view: 'navigator', param: c.publicId }; }
-                if (kind === 't') { const t = DOC_TEMPLATES.find(x => x.id === key); return t && { label: `양식: ${t.title}`, view: 'tools-doc', param: t.id }; }
-                if (key.startsWith('calc-')) return CALC_NAMES[key.slice(5)] && { label: CALC_NAMES[key.slice(5)], calc: key.slice(5) };
-                const page = MENU_PAGES.find(p => p[0] === key); return page && { label: page[1], view: key, param: '' };
-            }).filter(Boolean);
+        function toolLink(key) {
+            const [, kind, no] = /^([swt])(\d+)$/.exec(key) || [];
+            if (kind === 's') { const s = SITUATIONS.find(x => x.publicId === `situation:${no}`); return s && { label: `상황 가이드: ${s.title}`, view: 'situations', param: s.publicId }; }
+            if (kind === 'w') { const c = NAVIGATOR_COURSES.find(x => x.publicId === `workflow:${no}`); return c && { label: `업무 순서: ${c.title}`, view: 'navigator', param: c.publicId }; }
+            if (kind === 't') { const t = DOC_TEMPLATES.find(x => x.id === key); return t && { label: `양식: ${t.title}`, view: 'tools-doc', param: t.id }; }
+            if (key.startsWith('calc-')) return CALC_NAMES[key.slice(5)] && { label: CALC_NAMES[key.slice(5)], calc: key.slice(5) };
+            const page = MENU_PAGES.find(p => p[0] === key); return page && { label: page[1], view: key, param: '' };
         }
+        const termTools = id => (TERM_TOOLS[canonicalTermId(id)] || '').split(' ').filter(Boolean).map(toolLink).filter(Boolean);
+        const viewLinkHTML = t => `<button type="button" class="term-link" data-view="${escapeHTML(t.view)}" data-param="${escapeHTML(t.param)}" data-on-click="goView(this.dataset.view, this.dataset.param)">${escapeHTML(t.label)}</button>`;
+        // 상황 가이드·업무 순서가 함께 쓰는 본문. 제목·목록 모양은 용어 창과 같음 (css .guide)
+        const guideListHTML = (title, items, tag = 'ul', cls = '') => items.length ? `<section${cls ? ` class="${cls}"` : ''}><h4>${title}</h4><${tag}>${items.map(x => `<li>${escapeHTML(x)}</li>`).join('')}</${tag}></section>` : '';
+        const guideLinksHTML = (keys, keyword) => `<div class="term-links">${keys.map(toolLink).filter(Boolean).map(viewLinkHTML).join('')}${keyword ? `<button type="button" class="term-link" data-kw="${escapeHTML(keyword)}" data-act="openDetailByKeyword" data-arg-key="kw">용어: ${escapeHTML(keyword)}</button>` : ''}</div>`;
+        const guideTabsHTML = now => `<nav class="page-tabs" aria-label="가이드 종류">${[['situations', '상황 가이드'], ['navigator', '업무 순서']].map(([v, t]) => `<button type="button" data-view="${v}" data-on-click="router.navigate(this.dataset.view)"${v === now ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>`;
         // 용어 창의 '누구에게 물어볼까요?'. [교내, 교육청·외부, 용어 번호들]. 빈칸이면 그 줄을 숨김
         //   부서 이름은 지역마다 달라 '○○ 담당'으로 적음. 전화번호는 공식 페이지에서 확인한 전국 번호만 넣음 (지역 번호 금지)
         const TERM_ASK = [
@@ -1123,13 +1128,13 @@
         function buildSmartSearchAnswerHTML(rawQuery) {
             const res = parseSmartCalcQuery(rawQuery);
             if (!res) return '';
-            return `<div class="p-3.5 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            return `<div class="p-3.5 rounded-2xl bg-blue-50/90 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
-                    <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-extrabold shrink-0">즉시 계산</span>
+                    <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-extrabold shrink-0">즉시 계산</span>
                     <span class="font-extrabold text-slate-900 dark:text-white">${escapeHTML(res.title)}</span>
-                    <span class="${res.warn ? 'text-rose-600 dark:text-rose-400 font-extrabold' : 'text-indigo-700 dark:text-indigo-300 font-semibold'}">· ${escapeHTML(res.sub)}</span>
+                    <span class="${res.warn ? 'text-rose-600 dark:text-rose-400 font-extrabold' : 'text-blue-700 dark:text-blue-300 font-semibold'}">· ${escapeHTML(res.sub)}</span>
                 </div>
-                <button type="button" data-on-click="openCalcModal('${res.tab}')" class="shrink-0 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100">계산기 열기 →</button>
+                <button type="button" data-on-click="openCalcModal('${res.tab}')" class="shrink-0 px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-700 text-blue-700 dark:text-blue-300 font-bold hover:bg-blue-100">계산기 열기 →</button>
             </div>`;
         }
 
@@ -1531,9 +1536,9 @@
             return `${reviewStatusText(info)} · ${when} · ${office ? `${office.name} 지침 대조 권장` : '시도교육청별 지침 확인 권장'}`;
         }
         function reviewDetailsHTML(publicId, title = reviewLabel(publicId)) {
-            return `<details class="mb-3 text-xs">
-                <summary class="font-bold cursor-pointer text-slate-600 dark:text-slate-300">${escapeHTML(title)}</summary>
-                <div class="mt-2">${reviewPanelHTML(publicId)}</div>
+            return `<details class="guide-more">
+                <summary>${escapeHTML(title)}</summary>
+                ${reviewPanelHTML(publicId)}
             </details>`;
         }
         // 용어 창: 설명을 먼저 읽도록 근거·검수 정보는 설명 뒤에, 대조 완료 항목은 한 줄로 접어 둠 (누르면 근거 링크)
@@ -1583,7 +1588,7 @@
                             <summary class="text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">검수 우선 ${q.length}개 (${done}개 완료) · 대조표 받기</summary>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">용어를 열어 확인일, 적용 범위와 대조한 근거를 볼 수 있어요. 수정이 필요한 내용은 &lsquo;틀린 내용 신고&rsquo;로 알려 주세요.</p>
                             <ul class="mt-2 space-y-1">${q.map(x => `<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><button type="button" data-id="${x.item.id}" data-on-click="openDetail(Number(this.dataset.id))" class="font-semibold text-slate-800 dark:text-slate-100 hover:underline">${escapeHTML(x.item.keyword)}</button><span class="text-slate-500 dark:text-slate-400">${x.sources.map(src => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHTML(src.title)} ↗</a>`).join(' · ')}</span></li>`).join('')}</ul>
-                            <div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="exportReviewSheet" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-file-csv"></i> 대조표 엑셀(CSV)</button><button type="button" data-act="printReviewSheet" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 대조표 인쇄</button></div>
+                            <div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="exportReviewSheet" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold"><i class="fa-solid fa-file-csv"></i> 대조표 엑셀(CSV)</button><button type="button" data-act="printReviewSheet" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-print"></i> 대조표 인쇄</button></div>
                         </details>`;
         }
         function reviewSheetRows() {
