@@ -773,7 +773,18 @@
         ];
         let recordArea = 'behavior';
 
-        function getRecordDrafts() { return Storage.get('record_drafts', {}); }
+        // 예전에 번호째 저장된 학생 초안('student:1.강하늘:behavior')은 이름만으로 이어 읽음. 두 글이 서로 다르면 합치지 않고 둘 다 둠
+        function getRecordDrafts() {
+            const saved = Storage.get('record_drafts', {}), known = parseNameList(Storage.get('class_names', '')), out = { ...saved };
+            Object.keys(saved).forEach(key => {
+                const [, name, area] = /^student:([^:]*):(.+)$/.exec(key) || []; if (!name) return;
+                const now = `student:${studentName(name, known)}:${area}`; if (now === key) return;
+                const mine = String(saved[key] || ''), other = String(out[now] || '');
+                if (mine.trim() && other.trim() && mine !== other) return;
+                out[now] = other.trim() ? other : mine; delete out[key];
+            });
+            return out;
+        }
         function getRecordLimit(area) { return Number((Storage.get('record_limits', {}))[area]) || 1500; }
         function checkRecord(text) {
             const found = [];
@@ -794,7 +805,7 @@
             const area = RECORD_AREAS.find(a => a.id === recordArea) || RECORD_AREAS[0];
             const allDrafts = getRecordDrafts();
             const draft = allDrafts[recordDraftKey(area.id, recordStudent)] || '';
-            const students = getRecordStudents();
+            const students = getRecordStudents(), roster = classRoster();
             const curIdx = recordStudent ? students.indexOf(recordStudent) : -1;
             const prevStudent = curIdx > 0 ? students[curIdx - 1] : '';
             const nextStudent = curIdx >= 0 && curIdx < students.length - 1 ? students[curIdx + 1] : (curIdx === -1 && students.length ? students[0] : '');
@@ -828,7 +839,7 @@
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200"><i class="fa-solid fa-user-check text-blue-600 mr-1"></i>작성 대상:</span>
                                 <button type="button" data-act="switchRecordStudent" data-arg="" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold transition ${!recordStudent ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">공통 연습장</button>
-                                ${recordStudent ? `<span class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow">${escapeHTML(recordStudent)} (${curIdx + 1}/${students.length}번)</span>` : ''}
+                                ${recordStudent ? `<span class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow">${escapeHTML(studentLabel(recordStudent, roster))} (${curIdx + 1}/${students.length})</span>` : ''}
                             </div>
                             ${students.length ? `<div class="flex items-center gap-1.5">
                                 <button type="button" ${prevStudent ? `data-st="${escapeHTML(prevStudent)}" data-act="switchRecordStudent" data-arg-key="st"` : 'disabled'} class="min-h-[40px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 disabled:opacity-40">← 이전 학생</button>
@@ -838,7 +849,7 @@
                         ${students.length ? `<div class="flex flex-wrap gap-1.5">${students.map((st, idx) => {
                             const hasDraft = RECORD_AREAS.some(a => (allDrafts[recordDraftKey(a.id, st)] || '').trim().length > 0);
                             const active = recordStudent === st;
-                            return `<button type="button" data-st="${escapeHTML(st)}" data-act="switchRecordStudent" data-arg-key="st" class="min-h-[40px] px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${active ? 'bg-blue-600 text-white shadow' : hasDraft ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}"><span>${idx + 1}. ${escapeHTML(st)}</span>${hasDraft ? '<i class="fa-solid fa-check text-xs"></i>' : ''}</button>`;
+                            return `<button type="button" data-st="${escapeHTML(st)}" data-act="switchRecordStudent" data-arg-key="st" class="min-h-[40px] px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${active ? 'bg-blue-600 text-white shadow' : hasDraft ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}"><span>${escapeHTML(studentLabel(st, roster))}</span>${hasDraft ? '<i class="fa-solid fa-check text-xs"></i>' : ''}</button>`;
                         }).join('')}</div>` : `<p class="text-xs text-slate-400">'우리 반 정보'에 학생 명단을 넣으면 번호순으로 한 명씩 눌러 쓸 수 있어요.</p>`}
                     </div>
 
@@ -1054,7 +1065,7 @@
         function exportRecordsCSV() {
             captureRecordDraft(); saveRecordDraftNow();
             const drafts = getRecordDrafts();
-            const students = getRecordStudents();
+            const students = getRecordStudents(), roster = classRoster();
             // 엑셀이 =,+,-,@로 시작하는 칸을 수식으로 실행하지 않도록 앞에 '를 붙임
             const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
             const rows = [['번호', '학생명', '행동특성 및 종합의견', '행발 바이트', '교과 세부능력 및 특기사항', '세특 바이트', '창의적 체험활동 특기사항', '창체 바이트']];
@@ -1062,11 +1073,11 @@
                 const b = drafts.behavior || '', s = drafts.subject || '', ac = drafts.activity || '';
                 rows.push(['-', '(공통 연습장)', b, neisBytes(b), s, neisBytes(s), ac, neisBytes(ac)]);
             }
-            students.forEach((st, idx) => {
+            students.forEach(st => {
                 const b = drafts[recordDraftKey('behavior', st)] || '';
                 const s = drafts[recordDraftKey('subject', st)] || '';
                 const ac = drafts[recordDraftKey('activity', st)] || '';
-                rows.push([String(idx + 1), st, b, neisBytes(b), s, neisBytes(s), ac, neisBytes(ac)]);
+                rows.push([String(roster.find(x => x.name === st)?.no ?? ''), bareName(st), b, neisBytes(b), s, neisBytes(s), ac, neisBytes(ac)]);
             });
             if (rows.length <= 1) { showToast('내보낼 학생 명단이나 작성된 생기부 초안이 없습니다.', 'error'); return; }
             const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
@@ -1084,10 +1095,11 @@
         const counselFilter = { student: '', q: '', pending: false };
         let counselSchedule = null;
 
-        function getCounsel() { const l = Storage.get('counsel_records', []); return Array.isArray(l) ? l : []; }
+        function getCounsel() { const l = Storage.get('counsel_records', []); return Array.isArray(l) ? withStudentNames(l) : []; }
+        function withStudentNames(list) { const known = parseNameList(Storage.get('class_names', '')); return list.map(r => r && typeof r.student === 'string' ? { ...r, student: studentName(r.student, known) } : r); }
         function saveCounsel(list) { return Storage.set('counsel_records', list); }
         // ---------- 출결 증빙 체크 (학생별 결석 종류·기간 → 받아야 할 서류·마감, 받음 체크, 누락 목록) ----------
-        function getAttendance() { const v = Storage.get('attendance_evidence', []); return Array.isArray(v) ? v.filter(validAttendanceRecord) : []; }
+        function getAttendance() { const v = Storage.get('attendance_evidence', []); return Array.isArray(v) ? withStudentNames(v.filter(validAttendanceRecord)) : []; }
         function attendanceDue(r) {
             const date = parseYMD(r.kind === 'sick' ? r.from : r.to);
             date.setDate(date.getDate() + (ATT_KINDS[r.kind]?.days || 5));
@@ -1150,7 +1162,7 @@
             ` + FOOTER_HTML;
         }
         function addAttendance() {
-            const student = (document.getElementById('att-student')?.value || '').trim().slice(0, 30);
+            const student = studentName(document.getElementById('att-student')?.value).slice(0, 30);
             const kind = document.getElementById('att-kind')?.value; let from = document.getElementById('att-from')?.value, to = document.getElementById('att-to')?.value;
             if (!student) { showToast('학생 이름을 넣어 주세요.', 'error'); return; }
             if (!validBackupDate(from) || !validBackupDate(to)) { showToast('날짜를 골라 주세요.', 'error'); return; }
@@ -1275,7 +1287,7 @@
         function saveCounselRecord() {
             const v = id => document.getElementById(id).value;
             const rawDate = v('cs-date');
-            const rec = { date: rawDate && !isNaN(parseYMD(rawDate)) ? rawDate : ymd(new Date()), student: v('cs-student').trim(), who: v('cs-who'), how: v('cs-how'), topic: v('cs-topic').trim(), summary: v('cs-summary').trim(), followup: v('cs-followup').trim() };
+            const rec = { date: rawDate && !isNaN(parseYMD(rawDate)) ? rawDate : ymd(new Date()), student: studentName(v('cs-student')), who: v('cs-who'), how: v('cs-how'), topic: v('cs-topic').trim(), summary: v('cs-summary').trim(), followup: v('cs-followup').trim() };
             if (!rec.student) { showToast('학생 이름을 입력해 주세요.', 'error'); return; }
             if (!rec.summary && !rec.topic) { showToast('주제나 상담 내용을 입력해 주세요.', 'error'); return; }
             const list = getCounsel();

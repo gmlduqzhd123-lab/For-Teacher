@@ -11,7 +11,7 @@ const between = (a, b) => { const i = all.indexOf(a), j = all.indexOf(b, i); ass
 const store = {};
 const ctx = vm.createContext({ console, Storage: { get: (k, d) => k in store ? store[k] : d, set: (k, v) => { store[k] = structuredClone(v); return true; } }, showToast() {}, getSettings: () => store.settings || {}, getClassNames: () => classNames, Intl, atob, btoa, TextEncoder, TextDecoder });
 let classNames = [];
-vm.runInContext(between('function pad2(', 'function koreanDate(') + between('const BACKUP_EXCLUDE', 'function backupData') + ['app-7-school', 'app-8-season'].map(f => fs.readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8')).join('\n'), ctx);
+vm.runInContext(between('function bareName(', 'function splitNames(') + between('function pad2(', 'function koreanDate(') + between('const BACKUP_EXCLUDE', 'function backupData') + ['app-7-school', 'app-8-season'].map(f => fs.readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8')).join('\n'), ctx);
 const run = code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, ctx) ?? 'null');
 const ics = (...ev) => run(`parseICS(${JSON.stringify(['BEGIN:VCALENDAR', ...ev.flatMap(e => ['BEGIN:VEVENT', ...e, 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n'))})`);
 const dates = (...ev) => ics(...ev).events.map(e => e.end ? `${e.date}~${e.end}` : e.date);
@@ -87,4 +87,5 @@ assert.equal(prep('2027-03-02', { yearRolledFrom: '2026' }), true); assert.equal
 
 // 9) 물어볼 것 노트: 명단에 있는 학생 이름 가리기
 classNames = ['김하늘', '이수']; assert.equal(run(`maskStudentNames('김하늘 연수 이수 문의')`), '○○ 연수 이수 문의');
+classNames = ['1.김하늘', '2번 박바다']; assert.equal(run(`maskStudentNames('김하늘과 박바다 문의')`), '○○과 ○○ 문의', '번호를 붙인 명단');
 console.log('School pack checks passed: .ics ranges/recurrence, storage limit, editor lines, contact matching, agenda, backup format, days off, new school year, name masking');
