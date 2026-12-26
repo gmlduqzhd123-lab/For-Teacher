@@ -340,11 +340,11 @@
             { code: 'jeju', name: '제주특별자치도교육청', url: 'https://www.jje.go.kr' }
         ];
         const EDUTECH_TOOLS = [
-            { name: "Canva (캔바)", desc: "수업 PPT · 학급 게시물 디자인 끝판왕", url: "https://www.canva.com", prompt: "초등 3학년 체육 수업 안전규칙 포스터 양식 찾아줘" },
+            { name: "Canva (캔바)", desc: "수업 PPT · 학급 게시물 디자인", url: "https://www.canva.com", prompt: "초등 3학년 체육 수업 안전규칙 포스터 양식 찾아줘" },
             { name: "Suno", desc: "학급송 · 계기교육 창작곡 AI", url: "https://suno.com", prompt: "초등학생이 부르기 쉬운 밝은 학급 규칙 동요 만들어줘" },
             { name: "Cursor AI", desc: "교실 미니 웹앱 코딩 AI 에디터", url: "https://cursor.sh", prompt: "바닐라 JS로 전자칠판에서 쓸 1분 구구단 퀴즈 웹앱 짜줘" },
             { name: "ChatGPT", desc: "가정통신문 초안 · 수업 아이디어 자동화", url: "https://chatgpt.com", prompt: "초등 운동회 학년군별 협동 릴레이 게임 아이디어 5가지 추천해줘" },
-            { name: "Padlet (패들릿)", desc: "모둠 활동 결과물 실시간 공유 보드", url: "https://padlet.com", prompt: "독서 토론 후 모둠별 한 줄 감상평과 질문을 포스트잇으로 붙여보세요" },
+            { name: "Padlet (패들릿)", desc: "모둠 활동 결과물을 함께 붙이는 게시판", url: "https://padlet.com", prompt: "독서 토론 후 모둠별 한 줄 감상평과 질문을 포스트잇으로 붙여보세요" },
             { name: "Kahoot! / 띵커벨", desc: "실시간 참여형 형성평가 퀴즈", url: "https://www.tkbell.co.kr", prompt: "오늘 배운 사회 단원 핵심 개념 OX 및 4지선다 퀴즈 10문항 출제" }
         ];
 
@@ -478,7 +478,7 @@
             { primary: 'situation', words: ['싸움이 났어요', '싸움', '싸웠어요', '애들이 싸워요', '아이들이 싸워요', '몸싸움', '주먹질을 했어요'], terms: [4, 2005, 2004], situations: [3], courses: [5], docs: ['t1'] },
             { words: ['기간제 구하기', '기간제 채용', '기간제 계약', '강사 구하기', '강사비', '시간강사 계약'], terms: [28, 29], situations: [], courses: [] },
             { words: ['단체보험', '실비 청구', '실손보험', '복지포인트'], terms: [31], situations: [], courses: [] },
-            { words: ['승진하려면', '승진', '승진 점수', '교감 되려면', '교감 승진', '교장 되려면'], terms: [8, 23, 21, 9], situations: [], courses: [], views: ['career'] },
+            { words: ['승진하려면', '승진', '승진 점수', '교감 되려면', '교감 승진', '교장 되려면'], terms: [8, 23, 21, 9], situations: [], courses: [] },
             { words: ['동료평가', '동료교원평가'], terms: [22, 3012], situations: [], courses: [] },
             { words: ['기프티콘', '커피 기프티콘', '커피 받아도 되나요'], terms: [3014], situations: [], courses: [] },
             { words: ['영화', '영화 틀어도 되나요', '영상 시청', '영화 감상'], terms: [3025], situations: [], courses: [] },
@@ -514,7 +514,7 @@
             { words: ['돌아가셨어요', '부모님 돌아가셨어요', '신혼여행', '이사 휴가'], terms: [3010, 3001], situations: [], courses: [] },
             { words: ['퇴직하고 싶어요', '그만두고 싶어요', '학교 그만두기', '퇴직 종류'], terms: [19, 17, 18, 37], situations: [], courses: [] },
             { words: ['수당 종류', '무슨 수당', '첫 월급'], terms: [32, 3005, 33, 30, 34, 3004], situations: [], courses: [] },
-            { words: ['근평', '근평 점수', '부장 점수'], terms: [23, 21, 22], situations: [], courses: [], views: ['career'] },
+            { words: ['근평', '근평 점수', '부장 점수'], terms: [23, 21, 22], situations: [], courses: [] },
             { words: ['예산 남았어요', '예산 남으면', '남은 예산'], terms: [54, 53, 3], situations: [], courses: [] },
             { words: ['공문 답장', '공문 회신', '공문 못 받았어요', '공문 접수', '공문 왔어요'], terms: [62, 65, 60], situations: [], courses: [] },
             { words: ['명렬표', '학생 명단', '학생 전화번호'], terms: [59, 58], situations: [14], courses: [] },
@@ -532,7 +532,7 @@
             { words: ['모둠', '모둠 정하기', '모둠 뽑기', '발표자 뽑기', '칠판', '타이머'], terms: [149], situations: [], courses: [], views: ['tools-class', 'tools-board'] },
             { words: ['시간표', '시간표 짜기', '시간표 만들기'], terms: [3039], situations: [], courses: [], views: ['timetable'] },
             { words: ['대체 강사', '대체강사', '수업 대신 들어갈 사람'], terms: [29, 28, 3008], situations: [], courses: [] },
-            { words: ['연구점수', '연구 점수', '가산점'], terms: [21, 9, 23], situations: [], courses: [], views: ['career'] },
+            { words: ['연구점수', '연구 점수', '가산점'], terms: [21, 9, 23], situations: [], courses: [] },
             { words: ['컴퓨터', '와이파이', '크롬북', '태블릿'], terms: [146, 57], situations: [], courses: [] },
             { words: ['녹색어머니', '학부모 봉사', '교통 지도', '교통지도'], terms: [40], situations: [], courses: [] },
             { words: ['유급', '조기진급'], terms: [90, 89], situations: [], courses: [] },
@@ -562,8 +562,8 @@
         // 용어 창의 '관련 도구와 양식'. 용어마다 직접 고른 것만 보이고, NO_TOOLS에 있는 용어는 칸을 숨김
         //   s01 상황 가이드 · w04 업무 순서 · t1 양식 · calc-att 계산기 · 그 밖은 화면 이름(MENU_PAGES)
         const TERM_TOOLS = {
-            1: 'w04', 2: 'career', 3: 's04 w06 t12', 4: 's03 w05 t1', 5: 's15', 6: 'w06 t12', 7: 'career', 8: 'career', 10: 's01 t3', 11: 'w04', 12: 'w04',
-            13: 'w04', 16: 's12 t16', 20: 'w04', 21: 'career', 22: 'year', 23: 'year', 25: 'career', 26: 'career', 27: 'career', 30: 'year', 
+            1: 'w04', 3: 's04 w06 t12', 4: 's03 w05 t1', 5: 's15', 6: 'w06 t12', 10: 's01 t3', 11: 'w04', 12: 'w04',
+            13: 'w04', 16: 's12 t16', 20: 'w04', 22: 'year', 23: 'year', 30: 'year', 
             49: 's11 t10', 50: 's01 s10 t3', 51: 'counsel s16', 52: 's13 t14', 56: 'w06 s04', 59: 's14 t13', 60: 'tools-doc', 65: 'tools-doc',
             68: 'tools-record', 69: 'tools-record', 70: 'tools-record', 71: 'tools-record', 72: 'tools-record', 73: 'tools-record', 74: 'tools-record',
             77: 'tools-record', 78: 'attendance t9 s10 calc-att', 79: 's06 t9 attendance calc-att', 80: 'attendance t7 t8 calc-trip', 81: 'attendance',
@@ -574,13 +574,15 @@
             134: 's11 t10', 135: 's11 t10', 140: 'w03 tools-edutech', 141: 'tools-edutech', 142: 'tools-edutech', 143: 'w03 tools-edutech',
             144: 'w03 tools-edutech', 145: 'tools-edutech', 147: 'start year tools-board', 149: 'tools-class timetable', 150: 's07 t20',
             151: 'tools-board year start',
-            1001: 's05 t15 calc-sick calc-duty', 1002: 's01 t3', 1003: 'career', 1004: 'w03 tools-edutech t13', 2001: 'tools-record s15 t17', 2002: 'w05',
+            1001: 's05 t15 calc-sick calc-duty', 1002: 's01 t3', 1004: 'w03 tools-edutech t13', 2001: 'tools-record s15 t17', 2002: 'w05',
             2003: 'w09', 2004: 's03 w05', 2005: 's03 w05', 3001: 't15 calc-duty', 3002: 's12 t16', 3003: 't15 calc-duty', 3007: 's17', 3008: 's05 t15',
             3009: 't15', 3010: 't15', 3017: 'year', 3018: 's16 counsel', 3019: 'counsel', 3020: 's18', 3022: 's16 counsel', 3023: 's07', 3024: 's14 t13',
             3026: 's04 w06 t12', 3027: 's19', 3030: 's12', 3034: 'start', 3035: 's20 counsel', 3037: 's21', 3038: 's15', 3039: 'timetable',
             3042: 'tools-record timetable', 3047: 'counsel'
         };
-        const NO_TOOLS = [9, 14, 15, 17, 18, 19, 24, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 53, 54, 55, 57, 58, 61, 62, 63, 64, 66, 67, 75, 76, 84, 85, 86, 87, 91, 98, 111, 112, 114, 115, 116, 117, 122, 125, 128, 129, 130, 132, 133, 136, 137, 138, 139, 146, 148, 152, 3004, 3005, 3006, 3011, 3012, 3013, 3014, 3015, 3016, 3021, 3025, 3028, 3029, 3031, 3032, 3033, 3036, 3040, 3041, 3043, 3044, 3045, 3046, 3048, 3049];
+        const NO_TOOLS = [2, 7, 8, 9, 14, 15, 17, 18, 19, 21, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 53, 54, 55, 57, 58, 61, 62, 63, 64, 66, 67, 75, 76, 84, 85, 86, 87, 91, 98, 111, 112, 114, 115, 116, 117, 122, 125, 128, 129, 130, 132, 133, 136, 137, 138, 139, 146, 148, 152, 1003, 3004, 3005, 3006, 3011, 3012, 3013, 3014, 3015, 3016, 3021, 3025, 3028, 3029, 3031, 3032, 3033, 3036, 3040, 3041, 3043, 3044, 3045, 3046, 3048, 3049];
+        // 우리 반 정보 창을 여는 버튼 이름은 여기 한 곳에서
+        function classInfoLabel() { const s = getSettings(); return s.schoolName || s.className || s.teacherName || getClassNames().length ? '우리 반 정보 고치기' : '우리 반 정보 넣기'; }
         const CALC_NAMES = { att: '출석일수 계산기', sick: '병가 일수 계산기', trip: '체험학습 일수 계산기', duty: '복무 신청 도우미' };
         function toolLink(key) {
             const [, kind, no] = /^([swt])(\d+)$/.exec(key) || [];
@@ -1273,10 +1275,10 @@
             ],
             2: [
                 { title: '전입·복직 · 업무분장 인수인계', sub: '새 학교 부임 인사 · 학년 및 부서 업무 파악', action: "openDetail(1)" },
-                { title: '신학기 우리 반 정보 넣기', sub: '학교·학반·명렬표 미리 등록하기', action: "openSetupWizard()" }
+                { title: '신학기 우리 반 정보 넣기', sub: '학교·학년반·학생 명단 미리 넣기', action: "openSetupWizard()" }
             ],
             3: [
-                { title: '3월 신학기 첫 주 체크리스트', sub: '응급연락망·알레르기 조사 · 시간표 세팅', action: "router.navigate('tools-board')" },
+                { title: '3월 신학기 첫 주 체크리스트', sub: '응급연락망·알레르기 조사 · 시간표 넣기', action: "router.navigate('tools-board')" },
                 { title: '1학기 학부모 상담주간 준비', sub: '상담 신청 안내장 발송 & 시간표 자동 배정', action: "router.navigate('counsel')" }
             ],
             4: [
@@ -1285,14 +1287,14 @@
             ],
             5: [
                 { title: '학생건강체력평가(PAPS) · 체육행사', sub: '측정 결과 통지표 양식 & 야외 안전점검', action: "router.navigate('tools-doc', 't5')" },
-                { title: '교외체험학습 신청·보고서 안내', sub: '사전 승인 원칙 및 연간 인정 일수 안내', action: "openDetail(120)" }
+                { title: '교외체험학습 신청·보고서 안내', sub: '신청서·보고서 양식과 안내 문구', action: "router.navigate('tools-doc', 't7')" }
             ],
             6: [
                 { title: '1학기 교과 세특·행특 사전 작성', sub: '나이스 바이트 계산 & 기재금지어 자동 점검', action: "router.navigate('tools-record')" },
                 { title: '1학기 출결 증빙서류 중간 점검', sub: '결석계·체험학습 보고서 누락 확인', action: "openDetail(80)" }
             ],
             7: [
-                { title: '1학기말 생기부·출결 마감 보드', sub: '동학년 상호 점검 체크리스트 바로 열기', action: "router.navigate('tools-board')" },
+                { title: '1학기말 생기부·출결 마감 체크리스트', sub: '동학년과 나눠 점검하기', action: "router.navigate('tools-board')" },
                 { title: '여름방학 직무연수 · 정근수당 확인', sub: '교육연수원 학점 등재 & 7월 급여 확인', action: "openDetail(30)" }
             ],
             8: [

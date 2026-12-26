@@ -548,7 +548,7 @@
                             <p class="now-status-sub text-sm text-blue-100 mt-1">-</p>
                             <div class="w-full md:w-72 bg-white/20 h-1.5 rounded-full overflow-hidden mt-3"><div class="now-status-bar bg-white h-full transition-all" style="width:0%"></div></div>
                         </div>
-                        <button data-act="openPresent" data-arg="clock" class="min-h-[40px] self-start md:self-center px-4 py-2.5 bg-white/15 hover:bg-white/25 rounded-xl text-sm font-bold"><i class="fa-solid fa-expand"></i> 교실 화면에 띄우기</button>
+                        <button data-act="openPresent" data-arg="clock" class="min-h-[40px] self-start md:self-center px-4 py-2.5 bg-white/15 hover:bg-white/25 rounded-xl text-sm font-bold"><i class="fa-solid fa-expand"></i> 전체 화면</button>
                     </div>
 
                     <div class="bg-white dark:bg-slate-800 p-2 sm:p-4 md:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
@@ -662,9 +662,9 @@
                         <button data-on-click="addTimer(-60)" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20">-1분</button>
                         <button data-act="toggleTimer" class="min-h-[40px] ${bigBtn} bg-blue-600 hover:bg-blue-500 min-w-[140px]"><span class="timer-toggle-label">시작</span></button>
                         <button data-act="addTimer" data-arg-num="60" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20">+1분</button>
-                        <button data-act="resetTimer" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20">리셋</button>
+                        <button data-act="resetTimer" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20">처음으로</button>
                     </div>
-                    <p class="text-slate-400 text-sm mt-6">스페이스: 시작/정지 · ↑↓: 1분 더하기/빼기 · R: 리셋 · Esc: 닫기</p>`;
+                    <p class="text-slate-400 text-sm mt-6">스페이스: 시작/정지 · ↑↓: 1분 더하기/빼기 · R: 처음으로 · Esc: 닫기</p>`;
             } else if (kind === 'pick') {
                 const hasNames = getClassNames().length > 0;
                 body = `<p class="text-2xl md:text-3xl text-slate-400 font-bold mb-6">오늘의 발표자는?</p>
@@ -672,14 +672,14 @@
                     <div class="flex flex-wrap gap-3 justify-center mt-10">
                         <button data-act="pickRandom" class="min-h-[40px] ${bigBtn} bg-rose-600 hover:bg-rose-500"><i class="fa-solid fa-wand-magic-sparkles"></i> 1명 뽑기</button>
                         <button data-act="resetPicked" class="min-h-[40px] ${bigBtn} bg-white/10 hover:bg-white/20 text-base">기록 초기화</button>
-                        ${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] ${bigBtn} bg-blue-600 hover:bg-blue-500 text-base"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}
+                        ${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] ${bigBtn} bg-blue-600 hover:bg-blue-500 text-base"><i class="fa-solid fa-users mr-1"></i>우리 반 정보 넣기</button>` : ''}
                     </div>
                     <p class="pick-remain text-slate-400 text-base mt-4"></p>
                     <p class="text-slate-500 text-sm mt-4">스페이스·엔터: 뽑기 · Esc: 닫기</p>`;
             } else if (kind === 'seats') {
                 if (!Storage.get('seat_result', null)?.names?.length && getClassNames().length > 0) generateSeats();
                 const hasNames = getClassNames().length > 0;
-                body = `<div class="mb-6 flex flex-wrap items-center gap-4 justify-center"><span class="px-10 sm:px-16 py-2.5 sm:py-3 bg-white/15 rounded-xl text-base sm:text-xl font-bold">교 탁</span><button data-on-click="generateSeats(); openPresent('seats');" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-shuffle mr-1"></i>다시 배치</button>${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-users mr-1"></i>학급 명단 등록하기</button>` : ''}</div><div id="present-seats-grid" class="w-full overflow-x-auto">${seatsHTML(Storage.get('seat_result', null), true)}</div>`;
+                body = `<div class="mb-6 flex flex-wrap items-center gap-4 justify-center"><span class="px-10 sm:px-16 py-2.5 sm:py-3 bg-white/15 rounded-xl text-base sm:text-xl font-bold">교 탁</span><button data-on-click="generateSeats(); openPresent('seats');" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-shuffle mr-1"></i>다시 배치</button>${!hasNames ? `<button data-on-click="closePresent(); openSetupWizard();" class="min-h-[40px] px-4 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-users mr-1"></i>우리 반 정보 넣기</button>` : ''}</div><div id="present-seats-grid" class="w-full overflow-x-auto">${seatsHTML(Storage.get('seat_result', null), true)}</div>`;
             } else if (kind === 'clock') {
                 body = `<div class="now-clock font-black tabular-nums leading-none" style="font-size:min(22vw,34vh)">--:--</div>
                     <p class="now-status-title font-extrabold mt-6" style="font-size:min(8vw,10vh)">-</p>
@@ -691,9 +691,9 @@
                 const note = getSettings().presentNote || '1. 교과서와 필기도구 준비하기\n2. 모둠별로 오늘의 탐구 주제 이야기 나누기\n3. 다 마친 모둠은 조용히 손들기 ';
                 body = `<div class="w-[min(92vw,960px)] text-left space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-sm sm:text-lg font-extrabold text-amber-300"><i class="fa-solid fa-chalkboard mr-2"></i>오늘의 활동 · 칠판 안내판 (직접 클릭해 수정하세요)</span>
+                        <span class="text-sm sm:text-lg font-extrabold text-amber-300"><i class="fa-solid fa-chalkboard mr-2"></i>오늘의 활동 · 칠판 안내판 (눌러서 고치세요)</span>
                         <div class="flex items-center gap-2">
-                            <button type="button" data-act="toggleTimer" class="min-h-[40px] px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 text-sm sm:text-base font-extrabold tabular-nums transition" title="클릭하여 타이머 시작/일시정지"><i class="fa-solid fa-stopwatch mr-1"></i><span class="timer-display-text">05:00</span></button>
+                            <button type="button" data-act="toggleTimer" class="min-h-[40px] px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 text-sm sm:text-base font-extrabold tabular-nums transition" title="눌러서 타이머 시작·멈춤"><i class="fa-solid fa-stopwatch mr-1"></i><span class="timer-display-text">05:00</span></button>
                             <span class="now-clock text-xl sm:text-2xl font-black text-slate-300 tabular-nums">--:--</span>
                         </div>
                     </div>
@@ -818,7 +818,7 @@
                         <div class="flex flex-wrap gap-2">
                             <button type="button" data-act="exportRecordsCSV" class="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow"><i class="fa-solid fa-file-csv mr-1"></i>학급 전체 엑셀(CSV) 내보내기</button>
                             <button type="button" data-act="openRecordAudit" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs font-bold"><i class="fa-solid fa-list-check mr-1"></i>반 전체 마감 점검</button>
-                            <button type="button" data-act="openSetupWizard" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-users mr-1"></i>학생 명단 편집</button>
+                            <button type="button" data-act="openSetupWizard" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-users mr-1"></i>${classInfoLabel()}</button>
                         </div>
                     </div>
 
@@ -839,7 +839,7 @@
                             const hasDraft = RECORD_AREAS.some(a => (allDrafts[recordDraftKey(a.id, st)] || '').trim().length > 0);
                             const active = recordStudent === st;
                             return `<button type="button" data-st="${escapeHTML(st)}" data-act="switchRecordStudent" data-arg-key="st" class="min-h-[40px] px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${active ? 'bg-blue-600 text-white shadow' : hasDraft ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}"><span>${idx + 1}. ${escapeHTML(st)}</span>${hasDraft ? '<i class="fa-solid fa-check text-xs"></i>' : ''}</button>`;
-                        }).join('')}</div>` : `<p class="text-xs text-slate-400">학급 세팅에서 학생 명단을 등록하면 번호순으로 한 명씩 클릭하며 생기부를 작성할 수 있어요.</p>`}
+                        }).join('')}</div>` : `<p class="text-xs text-slate-400">'우리 반 정보'에 학생 명단을 넣으면 번호순으로 한 명씩 눌러 쓸 수 있어요.</p>`}
                     </div>
 
                     <div class="flex flex-wrap gap-2">${RECORD_AREAS.map(a => {
@@ -951,7 +951,7 @@
             if (repeatedEnds.length) {
                 grouped['__repeat__'] = { rule: { level: '주의', msg: '같은 서술어 맺음이 3회 이상 반복되었어요. 다양한 표현으로 바꾸어 보세요.' }, words: new Set(repeatedEnds) };
             }
-            const fixBtnHTML = canAutoFix ? `<div class="pt-1"><button type="button" data-act="autoFixRecordText" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>원클릭 자동 교정 (연속 공백·특수문자·'~다.' 어미 정리)</button></div>` : '';
+            const fixBtnHTML = canAutoFix ? `<div class="pt-1"><button type="button" data-act="autoFixRecordText" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>한 번에 고치기 (연속 공백·특수문자·'~다.' 어미 정리)</button></div>` : '';
             box.innerHTML = Object.values(grouped).map(g => `<div class="flex items-start gap-2 text-xs"><span class="shrink-0 px-2 py-0.5 rounded-md font-bold ${g.rule.level === '금지' ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300' : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'}">${g.rule.level}</span><span class="text-slate-700 dark:text-slate-200">${escapeHTML(g.rule.msg)} <span class="text-slate-400">— ${escapeHTML([...g.words].slice(0, 5).join(', '))}</span></span></div>`).join('') + fixBtnHTML;
             if (!issues.length) { pv.classList.add('hidden'); return; }
             let html = '', pos = 0;
@@ -1120,10 +1120,10 @@
             const sorted = [...all].sort((a, b) => (a.received - b.received) || (attendanceDue(a) - attendanceDue(b)));
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
-                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">출결 증빙 체크 ${saveBadgeHTML(['attendance_evidence'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">결석 종류를 고르면 받아야 할 서류와 마감을 알려 주고, 받았는지 체크해 학기말 누락을 막아요.</p></div>
-                    <details class="privacy-note rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-100 leading-relaxed">
-                        <summary class="min-h-[44px] px-4 flex items-center gap-2 cursor-pointer list-none text-sm font-bold"><i class="fa-solid fa-lock" aria-hidden="true"></i>이 기기에만 저장돼요${Vault.state === 'unlocked' ? ' · 잠금 켜짐' : ''}<span class="ml-auto text-xs font-normal">자세히 ▾</span></summary>
-                        <div class="px-4 pb-4">학생 이름과 결석 기록은 서버로 보내지 않고 <b>이 기기에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 암호화되어 있어요.' : `<button type="button" data-nav="mybox" data-nav-param="vault" class="min-h-[40px] font-bold underline">나의 교직함 › 개인 기록 잠금</button>을 켜면 비밀번호로 암호화돼요.`} 서류 마감(결석 후 며칠 이내)은 일반적인 기준이며 <b>학교 학업성적관리규정</b>을 따르세요. 공식 출결 처리는 나이스에서 합니다.</div>
+                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">출결 증빙 체크</h2><p class="text-sm text-slate-500 dark:text-slate-400">결석 종류를 고르면 받아야 할 서류와 마감을 알려 주고, 받았는지 체크해 학기말 누락을 막아요.</p></div>
+                    <details class="privacy-note">
+                        <summary>${saveBadgeHTML(['attendance_evidence'])}<span>자세히</span></summary>
+                        <div><p>학생 이름과 결석 기록은 서버로 보내지 않고 <b>이 기기에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 암호화되어 있어요. ' : ''}서류 마감(결석 후 며칠 이내)은 일반적인 기준이며 <b>학교 학업성적관리규정</b>을 따르세요. 공식 출결 처리는 나이스에서 합니다.</p>${Vault.state === 'unlocked' ? '' : '<button type="button" class="term-link" data-nav="mybox" data-nav-param="vault">비밀번호로 잠그기</button>'}</div>
                     </details>
                     <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3">
                         <h3 class="text-sm font-bold text-slate-900 dark:text-white">결석 기록 추가</h3>
@@ -1194,10 +1194,10 @@
             const sopt = counselScheduleOpts();
             container.innerHTML = `
                 <div class="space-y-6 animate-fade-in">
-                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">상담 기록장 ${saveBadgeHTML(['counsel_records', 'counsel_schedule_opts'])}</h2><p class="text-sm text-slate-500 dark:text-slate-400">학부모·학생 상담 내용을 기록하고, 상담주간 일정표를 만들어요.</p></div>
-                    <details class="privacy-note rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-100 leading-relaxed">
-                        <summary class="min-h-[44px] px-4 flex items-center gap-2 cursor-pointer list-none text-sm font-bold"><i class="fa-solid fa-lock" aria-hidden="true"></i>이 기기에만 저장돼요${Vault.state === 'unlocked' ? ' · 잠금 켜짐' : ''}<span class="ml-auto text-xs font-normal">자세히 ▾</span></summary>
-                        <div class="px-4 pb-4">상담 기록은 서버로 전송되지 않고 <b>이 기기의 이 브라우저에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 비밀번호 암호화되어 있어요. ' : `비밀번호로 잠가 두려면 <button type="button" data-nav="mybox" data-nav-param="vault" class="underline font-bold">나의 교직함 › 개인 기록 잠금</button>을 켜세요. `}공용 PC에서는 쓰지 마시고, 기기를 바꿀 때는 아래 '암호화 백업'으로 옮기세요. 민감한 내용은 학교 공식 상담 기록(나이스 등) 지침을 우선 따르세요.</div>
+                    <div><h2 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1">상담 기록장</h2><p class="text-sm text-slate-500 dark:text-slate-400">학부모·학생 상담 내용을 기록하고, 상담주간 일정표를 만들어요.</p></div>
+                    <details class="privacy-note">
+                        <summary>${saveBadgeHTML(['counsel_records', 'counsel_schedule_opts'])}<span>자세히</span></summary>
+                        <div><p>상담 기록은 서버로 보내지 않고 <b>이 기기의 이 브라우저에만</b> 저장돼요. ${Vault.state === 'unlocked' ? '<b>개인 기록 잠금</b>으로 암호화되어 있어요. ' : ''}공용 PC에서는 쓰지 마시고, 기기를 바꿀 때는 아래 '암호화 백업'으로 옮기세요. 민감한 내용은 학교 공식 상담 기록(나이스 등) 지침을 우선 따르세요.</p>${Vault.state === 'unlocked' ? '' : '<button type="button" class="term-link" data-nav="mybox" data-nav-param="vault">비밀번호로 잠그기</button>'}</div>
                     </details>
                     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
                         <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3 self-start">

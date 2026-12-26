@@ -55,6 +55,8 @@
                 if (button.dataset.menuView === router.current) button.setAttribute('aria-current', 'page');
                 else button.removeAttribute('aria-current');
             });
+            const more = document.getElementById('menu-more');
+            more.open = !!more.querySelector('[aria-current]'); // 지금 보는 화면이 '더 보기' 안에 있을 때만 펼쳐 둠
             m.classList.remove('hidden');
             m.querySelector('.editorial-menu-panel').scrollTop = 0;
             document.querySelectorAll('[aria-controls="mobile-menu-modal"]').forEach(trigger => trigger.setAttribute('aria-expanded', 'true'));
@@ -66,7 +68,7 @@
             if (!m || m.classList.contains('hidden')) return;
             if (e.key === 'Escape') { e.stopPropagation(); closeMobileMenu(); return; }
             if (e.key !== 'Tab') return;
-            const buttons = [...m.querySelectorAll('button')].filter(el => getComputedStyle(el).display !== 'none');
+            const buttons = [...m.querySelectorAll('button, summary')].filter(el => getComputedStyle(el).display !== 'none' && (el.tagName === 'SUMMARY' || !el.closest('details:not([open])')));
             if (!buttons.length) return;
             if (e.shiftKey && document.activeElement === buttons[0]) { e.preventDefault(); buttons.at(-1).focus(); }
             else if (!e.shiftKey && document.activeElement === buttons.at(-1)) { e.preventDefault(); buttons[0].focus(); }
@@ -130,9 +132,8 @@
                 <div>
                     <div class="flex items-start justify-between gap-4 mb-5">
                         <div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-extrabold mb-2 whitespace-nowrap">우리 반 정보</span>
-                            <h3 id="setup-wizard-title" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">우리 반 학급·명단 통합 세팅</h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">입력한 내용은 서버로 전송되지 않고 선생님의 기기(브라우저)에만 안전하게 저장됩니다.</p>
+                            <h3 id="setup-wizard-title" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">우리 반 정보</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">적은 내용은 서버로 보내지 않고 이 기기에만 저장돼요. 문서 양식과 상담표에 저절로 들어갑니다.</p>
                         </div>
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
                     </div>
@@ -140,13 +141,13 @@
                         <label class="text-xs font-bold text-slate-600 dark:text-slate-300">학교명
                             <input id="wiz-school" value="${escapeHTML(s.schoolName || '')}" placeholder="예: 행복초등학교" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">
                         </label>
-                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">학반명
+                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">학년·반
                             <input id="wiz-class" value="${escapeHTML(s.className || '')}" placeholder="예: 3학년 2반" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">
                         </label>
-                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">담임 교사 성함
+                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">담임 선생님 이름
                             <input id="wiz-teacher" value="${escapeHTML(s.teacherName || '')}" placeholder="예: 김교사" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">
                         </label>
-                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">소속 시·도교육청 (지침·누리집 연동)
+                        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">소속 시·도교육청
                             <select id="wiz-office" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">
                                 <option value="">선택 안 함 (전국 공통)</option>
                                 ${EDUCATION_OFFICES.map(o => `<option value="${escapeHTML(o.code)}" ${(s.office || '') === o.code ? 'selected' : ''}>${escapeHTML(o.name)}</option>`).join('')}
@@ -155,16 +156,15 @@
                     </div>
                     <div class="mb-5">
                         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-                            <label for="wiz-names" class="text-xs font-bold text-slate-600 dark:text-slate-300">우리 반 학생 명렬표 <span class="font-normal text-slate-400 whitespace-nowrap">(뽑기·자리배치·생기부·상담 연동)</span></label>
-                            <button type="button" data-act="fillSampleClassNamesInWizard" class="text-xs font-extrabold text-blue-600 dark:text-blue-400 hover:underline shrink-0 whitespace-nowrap">예시 명렬표 채우기</button>
+                            <label for="wiz-names" class="text-xs font-bold text-slate-600 dark:text-slate-300">우리 반 학생 명단 <span class="font-normal text-slate-400 whitespace-nowrap">(뽑기·자리·생기부·상담에 쓰여요)</span></label>
+                            <button type="button" data-act="fillSampleClassNamesInWizard" class="text-xs font-extrabold text-blue-600 dark:text-blue-400 hover:underline shrink-0 whitespace-nowrap">예시 명단 채우기</button>
                         </div>
                         <textarea id="wiz-names" rows="4" placeholder="줄바꿈 또는 쉼표(,)로 구분해 입력해 주세요. (예: 1.강하늘, 2.김바다, 3.박별...)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">${escapeHTML(names.join(', '))}</textarea>
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100 dark:border-slate-700">
-                        <span class="text-xs text-slate-400"><i class="fa-solid fa-wand-magic-sparkles text-blue-500 mr-1"></i>가정통신문·알림장·상담표에 자동 입력됩니다.</span>
+                    <div class="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-700">
                         <div class="flex gap-2 shrink-0">
                             <button type="button" data-act="closeSetupWizard" class="whitespace-nowrap px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-bold">나중에</button>
-                            <button type="button" data-act="saveSetupWizard" class="whitespace-nowrap px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm"><i class="fa-solid fa-check mr-1"></i>저장하고 시작하기</button>
+                            <button type="button" data-act="saveSetupWizard" class="whitespace-nowrap px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm"><i class="fa-solid fa-check mr-1"></i>저장</button>
                         </div>
                     </div>
                 </div>`;
@@ -178,7 +178,7 @@
             const sch = document.getElementById('wiz-school'); if (sch && !sch.value.trim()) sch.value = '행복초등학교';
             const cls = document.getElementById('wiz-class'); if (cls && !cls.value.trim()) cls.value = '3학년 2반';
             const tch = document.getElementById('wiz-teacher'); if (tch && !tch.value.trim()) tch.value = '김교사';
-            showToast('체험용 예시 학급 정보와 20명 명렬표를 채웠습니다.', 'info');
+            showToast('체험용 예시 학급 정보와 학생 20명을 채웠습니다.', 'info');
         }
         // 내용 오류 신고 · 용어 추가 요청. 깃허브 이슈(공개)로 보내거나 내용을 복사해 다른 경로로 전달
         // 구글 설문을 만들면 formUrl에 주소를 넣음 → '설문으로 보내기'가 첫 번째 버튼이 됨.
@@ -332,7 +332,7 @@
             if (clsInput) clsInput.value = names.join(', ');
             pickedNames.clear();
             closeSetupWizard();
-            showToast(`학급 세팅 완료! (${className || '우리 반'} · 학생 ${names.length}명)`);
+            showToast(`우리 반 정보를 저장했어요. (${className || '우리 반'} · 학생 ${names.length}명)`);
             router.render();
         }
 
@@ -377,7 +377,7 @@
                 <div class="space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-extrabold mb-1.5">헷갈리는 일수·시간 1초 자동 계산</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-extrabold mb-1.5">일수와 시간 계산</span>
                             <h3 id="setup-wizard-title" class="text-xl font-black text-slate-900 dark:text-white">교무실 실무 계산기 · 복무 도우미</h3>
                         </div>
                         <button type="button" data-act="closeSetupWizard" aria-label="닫기" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
@@ -613,20 +613,18 @@
         const MENU_PAGES = [
             ['home', '홈', '검색 · 이번 주 할 일 · 곧 바뀌는 법령'],
             ['search', '검색', '대표 교직 용어 · 일상어·초성 검색 지원'],
-            ['situations', '상황 가이드', '돌발 상황별 대응 순서 · 통화 스크립트 · 양식 연결'],
+            ['situations', '상황 가이드', '돌발 상황별 대응 순서 · 통화 대본 · 양식 연결'],
             ['navigator', '업무 순서', '업무별로 먼저 할 일과 처리 순서 확인'],
-            ['map', '교직 지식맵', '연관 교직 개념 네트워크 탐색'],
             ['tools-doc', '문서 양식', '빈칸 채우기로 가정통신문·알림장·품의서 완성'],
             ['tools-class', '학급 도구', '타이머 · 발표자 뽑기 · 자리 배치기'],
             ['tools-board', '업무 체크리스트', '행사·신학기·생기부 체크리스트 및 동학년 공유'],
-            ['tools-edutech', '에듀테크 큐레이션', '수업 활용 AI 도구 및 추천 프롬프트'],
+            ['tools-edutech', '에듀테크 도구', '수업에 쓸 만한 앱과 질문 예시'],
             ['timetable', '시간표·종 알림', '주간 시간표 관리 및 수업 시작/종료 알림'],
             ['tools-record', '생기부 문장 도우미', '학생별 작성 · 나이스 바이트 · 금지어 점검 · 엑셀 저장'],
             ['counsel', '상담 기록장', '상담 기록 · 상담주간 시간표 자동 배정 · 암호화 백업'],
             ['attendance', '출결 증빙 체크', '결석 종류별 서류 · 제출 마감 · 누락 목록'],
             ['start', '역할별 시작 코스', '신규·담임·전입·부장 맞춤 순서 안내'],
             ['year', '교사의 1년', '월별 주요 학사·행정 업무 체크 및 달력(.ics) 내보내기'],
-            ['career', '교직 커리어맵', '수석교사 · 장학사 · 교감/교장 성장 경로'],
             ['quiz', '교직력 테스트', '실무 상황 판단 퀴즈 및 틀린 문제 복습'],
             ['card', '오늘의 교직카드', '하루 1개 대표 교직 키워드 학습'],
             ['mybox', '나의 교직함', '즐겨찾기 · 학급/교육청 설정 · 글자 크기 · 암호화 백업']
@@ -642,31 +640,31 @@
                 { badge: '우리 학교', icon: 'fa-people-roof', color: 'text-blue-600', title: '우리 학교 팩 · 학사일정 파일 가져오기', sub: '업무 담당(누구에게 묻나)과 학교 일정을 넣고 링크로 나누기', run: () => router.navigate('mybox', 'pack') },
                 { badge: '우리 학교', icon: 'fa-seedling', color: 'text-blue-600', title: '새 학년 준비 (명단·시간표·학사일정 바꾸기)', sub: '작년 반 자료를 백업하고 새 반으로 차례로 바꾸기', run: () => openYearPrep() },
                 { badge: '우리 학교', icon: 'fa-circle-question', color: 'text-blue-600', title: '물어볼 것 노트', sub: '처음 하는 업무의 질문을 모아 담당자별로 한 번에 묻기', run: () => router.navigate('mybox', 'ask') },
-                { badge: '전체 화면', icon: 'fa-stopwatch', color: 'text-blue-500', title: '수업 타이머 (전체화면 바로 열기)', sub: '교실 TV용 큰 숫자 타이머 · 1/3/5/10분 프리셋', run: () => openPresent('timer') },
-                { badge: '전체 화면', icon: 'fa-dice', color: 'text-blue-500', title: '발표자 뽑기 (전체화면 바로 열기)', sub: '우리 반 명렬표 연동 무작위 발표자 추첨', run: () => openPresent('pick') },
+                { badge: '전체 화면', icon: 'fa-stopwatch', color: 'text-blue-500', title: '수업 타이머 (전체화면 바로 열기)', sub: '교실 TV용 큰 숫자 타이머 · 1·3·5·10분 바로 시작', run: () => openPresent('timer') },
+                { badge: '전체 화면', icon: 'fa-dice', color: 'text-blue-500', title: '발표자 뽑기 (전체화면 바로 열기)', sub: '우리 반 명단에서 무작위로 뽑기', run: () => openPresent('pick') },
                 { badge: '전체 화면', icon: 'fa-chair', color: 'text-blue-500', title: '자리 배치표 (전체화면 바로 열기)', sub: '칠판 기준 자리표 확대 · 즉시 다시 섞기', run: () => openPresent('seats') },
                 { badge: '전체 화면', icon: 'fa-chalkboard', color: 'text-blue-600', title: '칠판 알림 메모 (전체화면 바로 열기)', sub: '오늘의 준비물·과제·아침 자습 안내를 TV에 크게 표시', run: () => openPresent('memo') },
                 { badge: '전체 화면', icon: 'fa-clock', color: 'text-blue-500', title: '현재 교시·시계 (전체화면 바로 열기)', sub: '시종 시간표 연동 현재 교시와 남은 시간 표시', run: () => openPresent('clock') },
-                { badge: '긴급 SOS', icon: 'fa-kit-medical', color: 'text-rose-600', title: '긴급 상황 SOS (부상·자해·학대·성폭력·학폭·민원)', sub: '전화 버튼, 먼저 할 일, 첫 통화 대본 1초 복사', run: () => openSosModal() },
+                { badge: '긴급 SOS', icon: 'fa-kit-medical', color: 'text-rose-600', title: '긴급 상황 SOS (부상·자해·학대·성폭력·학폭·민원)', sub: '전화 버튼, 먼저 할 일, 첫 통화 대본 복사', run: () => openSosModal() },
                 { badge: '실무 계산기', icon: 'fa-calculator', color: 'text-blue-600', title: '교무실 미니 계산기 3종 (출석일수 2/3 · 병가 6일 · 평일수)', sub: '수료 기준 출석일수와 진단서 기준 병가 누계를 즉시 계산', run: () => openCalcModal() },
                 { badge: '사용법 안내', icon: 'fa-circle-question', color: 'text-blue-600', title: '처음 오신 선생님을 위한 사용법', sub: '일상어 검색, SOS 대본, 전자칠판 모드, 암호화 백업 핵심 요약', run: () => openGuideModal() },
-                { badge: '학급 설정', icon: 'fa-wand-magic-sparkles', color: 'text-blue-600', title: '우리 반 정보 넣기', sub: '학교·학반·교사명·교육청·학생 명렬표 한 번에 등록', run: () => openSetupWizard() },
-                { badge: '백업/복원', icon: 'fa-shield-halved', color: 'text-blue-600', title: '전체 데이터 통합 암호화 백업·복원', sub: '마이박스 > 일반 설정 + 생기부 초안 + 상담 기록 원클릭 백업', run: () => router.navigate('mybox') },
+                { badge: '우리 반', icon: 'fa-wand-magic-sparkles', color: 'text-blue-600', title: '우리 반 정보 넣기', sub: '학교·학년반·이름·교육청·학생 명단', run: () => openSetupWizard() },
+                { badge: '백업/복원', icon: 'fa-shield-halved', color: 'text-blue-600', title: '전체 데이터 통합 암호화 백업·복원', sub: '나의 교직함에서 설정·생기부 초안·상담 기록을 한 파일로', run: () => router.navigate('mybox') },
                 { badge: '글자 크기', icon: 'fa-text-height', color: 'text-slate-600', title: '화면 글자 크기 배율 전환 (100% / 110% / 120%)', sub: '현재 배율을 다음 단계로 즉시 변경합니다', run: () => cycleFontScale() }
             ];
             MENU_PAGES.forEach(([id, title, desc]) => {
                 all.push({ badge: '메뉴 이동', icon: 'fa-compass', color: 'text-blue-500', title, sub: desc, run: () => router.navigate(id) });
             });
             DOC_TEMPLATES.forEach(t => {
-                all.push({ badge: '통신문/알림장', icon: 'fa-file-signature', color: 'text-blue-500', title: `[문서 서식] ${t.title}`, sub: '문서 양식 · 빈칸 채우기로 3초 완성', run: () => router.navigate('tools-doc', t.id) });
+                all.push({ badge: '통신문/알림장', icon: 'fa-file-signature', color: 'text-blue-500', title: `[문서 서식] ${t.title}`, sub: '문서 양식 · 빈칸만 채우면 완성', run: () => router.navigate('tools-doc', t.id) });
             });
             NAVIGATOR_COURSES.forEach(c => {
-                all.push({ badge: '실무 코스', icon: 'fa-route', color: 'text-blue-600', title: `[실무 내비게이터] ${c.title}`, sub: `${c.category || '실무'} · ${(c.steps || []).join(' → ')}`, run: () => router.navigate('navigator', c.publicId) });
+                all.push({ badge: '실무 코스', icon: 'fa-route', color: 'text-blue-600', title: `[업무 순서] ${c.title}`, sub: `${c.category || '실무'} · ${(c.steps || []).join(' → ')}`, run: () => router.navigate('navigator', c.publicId) });
             });
             SITUATIONS.forEach(s => {
                 all.push({ badge: '상황별 대처', icon: 'fa-bolt', color: 'text-blue-500', title: `[상황 가이드] ${s.title}`, sub: `${s.category || ''} · ${(s.steps || []).join(' → ')}`, run: () => router.navigate('situations', s.publicId) });
                 if (s.script) {
-                    all.push({ badge: '학부모 통화 대본', icon: 'fa-phone-volume', color: 'text-blue-600', title: `[통화 스크립트 복사] ${s.title}`, sub: s.script, run: () => copyText(s.script, '통화 스크립트를 복사했습니다.') });
+                    all.push({ badge: '학부모 통화 대본', icon: 'fa-phone-volume', color: 'text-blue-600', title: `[통화 대본 복사] ${s.title}`, sub: s.script, run: () => copyText(s.script, '통화 대본을 복사했어요.') });
                 }
             });
             const matched = !q ? all.slice(0, 28) : all.filter(item => {
@@ -682,7 +680,7 @@
                     naturalCmds.push({
                         badge: '즉시 실행', icon: 'fa-stopwatch', color: 'text-blue-500',
                         title: `${mins}분 타이머 즉시 시작 (전체화면)`,
-                        sub: `교실 TV 전체화면 타이머를 ${mins}분(${mins * 60}초)으로 세팅하고 바로 시작합니다`,
+                        sub: `교실 TV 전체화면 타이머를 ${mins}분(${mins * 60}초)으로 맞추고 바로 시작해요`,
                         run: () => { setTimerPreset(mins * 60); openPresent('timer'); startTimer(); }
                     });
                 }
@@ -699,7 +697,7 @@
                     naturalCmds.push({
                         badge: '즉시 계산', icon: 'fa-calculator', color: 'text-blue-600',
                         title: smartCalc.title,
-                        sub: `${smartCalc.sub} (클릭하면 상세 계산기 열기)`,
+                        sub: `${smartCalc.sub} (누르면 계산기가 열려요)`,
                         run: () => openCalcModal(smartCalc.tab)
                     });
                 }

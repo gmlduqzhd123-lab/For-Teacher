@@ -484,7 +484,7 @@
                             <div class="flex flex-wrap gap-2">
                                 ${[[60, '1분'], [180, '3분'], [300, '5분'], [600, '10분']].map(([sec, lbl]) => `<button type="button" data-act="setTimerPreset" data-arg-num="${sec}" class="min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold">${lbl}</button>`).join('')}
                                 <button type="button" data-act="toggleTimer" class="min-h-[40px] px-4 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold"><span class="timer-toggle-label">시작</span></button>
-                                <button type="button" data-act="resetTimer" class="min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold">리셋</button>
+                                <button type="button" data-act="resetTimer" class="min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold">처음으로</button>
                             </div>
                         </div>
                         <div class="p-5 rounded-3xl bg-white/10">

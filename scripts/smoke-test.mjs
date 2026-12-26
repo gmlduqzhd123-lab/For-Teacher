@@ -118,7 +118,7 @@ const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 const host = proxy ? 'smoke.test' : '127.0.0.1';
 const base = `http://${host}:${server.address().port}/`;
 
-const views = ['home', 'search', 'situations', 'navigator', 'map', 'year', 'career', 'quiz', 'card', 'mybox', 'start', 'tools-doc', 'tools-class', 'tools-board', 'tools-edutech', 'timetable', 'tools-record', 'counsel', 'attendance'];
+const views = ['home', 'search', 'situations', 'navigator', 'year', 'quiz', 'card', 'mybox', 'start', 'tools-doc', 'tools-class', 'tools-board', 'tools-edutech', 'timetable', 'tools-record', 'counsel', 'attendance'];
 const browser = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   ...(proxy ? { proxy: { server: proxy, bypass: host }, args: ['--ignore-certificate-errors', `--host-resolver-rules=MAP ${host} 127.0.0.1`] } : {}),
@@ -167,8 +167,23 @@ for (const viewport of viewports) {
       if (body.scrollWidth > body.clientWidth + 1) issues.push(`${name}: list window overflows`);
       closeSetupWizard();
     }
+    // 없앤 화면의 옛 주소는 검색으로, 교사의 1년은 휴대폰에서 이번 달만 펼침, 양식을 고르면 이름과 복사 버튼이 화면 안에 보임
+    for (const [old, param] of [['map', null], ['career', '승진']]) { const was = location.hash; history.replaceState(null, '', `#view=${old}`); const to = parseHash(); history.replaceState(null, '', was || '#'); if (to.view !== 'search' || to.param !== param) issues.push(`old address ${old} must open search`); }
+    const wide = innerWidth >= 768, area = document.getElementById('app-view').getBoundingClientRect();
+    router.navigate('year');
+    const openMonths = document.querySelectorAll('.year-month[open]').length, nowMonth = document.querySelector('.year-month.is-now');
+    if (document.querySelectorAll('.year-month').length !== 12 || openMonths !== (wide ? 12 : 1) || !nowMonth?.open) issues.push(`year screen opened ${openMonths} months`);
+    router.navigate('tools-doc'); document.querySelectorAll('.doc-pick-item')[2].click();
+    const inView = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= area.top - 2 && r.bottom <= area.bottom + 2; };
+    const copyButton = [...document.querySelectorAll('#doc-page [data-act="copyDocText"]')].find(el => el.getBoundingClientRect().height > 0);
+    if (!document.getElementById('doc-current-title').textContent || ![document.getElementById('doc-current-title'), document.querySelector('.doc-var-input'), copyButton].every(inView)) issues.push('a chosen form must show its name, first blank and copy button at once');
+    const typed = document.querySelector('.doc-var-input'); typed.value = '확인'; typed.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('doc-change').click();
+    if (!inView(document.querySelector('.doc-pick-item')) || document.querySelector('.doc-var-input').value !== '확인') issues.push('reopening the form list must keep what was typed');
+    for (const view of ['counsel', 'attendance']) { router.navigate(view); if (document.querySelectorAll('#app-view [data-save-badge]').length !== 1) issues.push(`${view}: storage notice must appear once`); }
+    router.navigate('home');
     const menu = document.getElementById('mobile-menu-modal').textContent;
-    for (const word of ['내 고정핀', '음성 검색', '빠른 이동', '이달의 브리핑', '출석·병가 계산기', '교직력 테스트', '역할별 시작 코스', '오늘 우리 반']) if (!menu.includes(word)) issues.push(`full menu must keep ${word}`);
+    for (const word of ['내 고정핀', '빠른 이동', '이달의 브리핑', '출석·병가 계산기', '교직력 테스트', '역할별 시작 코스', '오늘 우리 반']) if (!menu.includes(word)) issues.push(`full menu must keep ${word}`);
     return issues;
   });
   failures.push(...homeIssues.map(issue => `${viewport.width}px: ${issue}`));
@@ -418,10 +433,10 @@ for (const viewport of viewports) {
         menuButton.focus();
         menuButton.click();
         const headings = [...menu.querySelectorAll('.editorial-menu-group h3')].map(h => h.textContent.trim()).join('|');
-        if (headings !== '검색과 가이드|업무|수업과 기록|학습|설정' || menuButton.getAttribute('aria-expanded') !== 'true') issues.push(mode + ': mobile menu groups or open state');
+        if (headings !== '찾기|업무|수업과 기록|내 자료와 설정' || menuButton.getAttribute('aria-expanded') !== 'true') issues.push(mode + ': mobile menu groups or open state');
         if (panel.scrollWidth > panel.clientWidth + 1 || document.querySelector('.editorial-bottom-nav').scrollWidth > innerWidth) issues.push(mode + ': mobile menu overflows');
         const situation = menu.querySelector('[data-menu-view="situations"]');
-        if (situation.getBoundingClientRect().height < 44 || contrast(situation, situation.closest('section')) < 4.5) issues.push(mode + ': menu action size or contrast');
+        if (situation.getBoundingClientRect().height < 44 || contrast(situation, panel) < 4.5 || contrast(situation.querySelector('small'), panel) < 4.5) issues.push(mode + ': menu action size or contrast');
         situation.click();
         if (router.current !== 'situations' || !menu.classList.contains('hidden') || document.querySelector('#app-view h2').textContent !== '상황 가이드') issues.push(mode + ': menu route does not open the matching screen');
         headerInstall.focus();
