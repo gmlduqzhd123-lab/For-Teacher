@@ -362,7 +362,7 @@
         }
         // 이 노트는 기본 잠금 대상이 아니므로(넓게 잠그기를 켜야 잠김) 명단에 있는 학생 이름(3글자 이상)은 가려서 저장. 2글자 이름은 다른 낱말과 겹칠 수 있어 가리지 않음
         function maskStudentNames(text) {
-            return getClassNames().filter(n => n.length >= 3).sort((a, b) => b.length - a.length).reduce((t, n) => t.split(n).join('○○'), text);
+            return [...new Set(getClassNames().map(bareName))].filter(n => n.length >= 3).sort((a, b) => b.length - a.length).reduce((t, n) => t.split(n).join('○○'), text);
         }
         function addAskNote(text, who = '') {
             text = String(text || '').trim().slice(0, 200); who = String(who || '').trim().slice(0, 40);

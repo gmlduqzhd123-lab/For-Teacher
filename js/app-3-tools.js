@@ -528,7 +528,6 @@
         let selectedSeatIdx = null;
         function getSeatOpts() { return { cols: 6, pairMode: true, separate: '', front: '', ...Storage.get('seat_opts', {}) }; }
         function setSeatOpt(k, v) { const o = getSeatOpts(); o[k] = v; Storage.set('seat_opts', o); }
-        function parseNameList(s) { return String(s || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean); }
         function parseSeparateGroups(s) { return String(s || '').split(/\n/).map(line => line.split(/[-–~,\/]/).map(x => x.trim()).filter(Boolean)).filter(g => g.length >= 2); }
 
         function generateSeats() {
@@ -536,13 +535,12 @@
             if (names.length === 0) { showToast('이름을 입력해주세요.', 'error'); return; }
             selectedSeatIdx = null;
             const o = getSeatOpts(); const C = Math.max(2, Math.min(10, parseInt(o.cols) || 6));
-            const stripNum = s => String(s || '').replace(/^\d+[\s.)번-]*/, '').trim();
             const resolveSeatName = q => {
                 const raw = String(q || '').trim();
                 if (!raw) return null;
                 if (names.includes(raw)) return raw;
-                const clean = stripNum(raw);
-                return names.find(n => stripNum(n) === clean) || null;
+                const clean = bareName(raw);
+                return names.find(n => bareName(n) === clean) || null;
             };
             const frontRaw = parseNameList(o.front), groupsRaw = parseSeparateGroups(o.separate);
             const front = [...new Set(frontRaw.map(resolveSeatName).filter(Boolean))];
@@ -556,7 +554,7 @@
                 for (let i = 0; i < prevRes.names.length; i++) {
                     const ci = i % prevRes.cols;
                     if (ci % 2 === 0 && ci + 1 < prevRes.cols && i + 1 < prevRes.names.length) {
-                        const a = stripNum(prevRes.names[i]), b = stripNum(prevRes.names[i + 1]);
+                        const a = bareName(prevRes.names[i]), b = bareName(prevRes.names[i + 1]);
                         if (a && b) prevPairs.add([a, b].sort().join('||'));
                     }
                 }
@@ -580,7 +578,7 @@
                     for (let i = 0; i < slots.length; i++) {
                         const ci = i % C;
                         if (ci % 2 === 0 && ci + 1 < C && i + 1 < slots.length) {
-                            const key = [stripNum(slots[i]), stripNum(slots[i + 1])].sort().join('||');
+                            const key = [bareName(slots[i]), bareName(slots[i + 1])].sort().join('||');
                             if (prevPairs.has(key)) pairRepeats++;
                         }
                     }
@@ -1864,7 +1862,7 @@
                 out = out.split(value).join(entry.token);
             };
             const s = getSettings();
-            const names = [...new Set([...parseNameList(Storage.get('class_names', '')), typeof recordStudent === 'string' ? recordStudent : ''].map(n => String(n || '').trim()).filter(n => n.length >= 2))].sort((a, b) => b.length - a.length);
+            const names = [...new Set([...parseNameList(Storage.get('class_names', '')), typeof recordStudent === 'string' ? recordStudent : ''].map(bareName).filter(n => n.length >= 2))].sort((a, b) => b.length - a.length);
             names.forEach((name, i) => swap(name, `학생${i + 1}`));
             swap(String(s.schoolName || '').trim(), '학교명');
             swap(String(s.teacherName || '').trim(), '교사');
@@ -2002,7 +2000,7 @@
                 const q = normalizeSearch(query);
                 if (Vault.namesLocked()) return; // 명단과 비교할 수 없으면 검색어를 기록하지 않음
                 if (!this.enabled() || q.length < 2 || q.length > 30 || /\d|@/.test(q)) return;
-                const names = parseNameList(Storage.get('class_names', '')).map(n => normalizeSearch(n)).filter(n => n.length >= 2);
+                const names = parseNameList(Storage.get('class_names', '')).map(n => normalizeSearch(bareName(n))).filter(n => n.length >= 2);
                 if (names.some(n => q.includes(n))) return;
                 this.zeroTimer = setTimeout(() => {
                     const current = normalizeSearch(document.getElementById('main-search-input')?.value || '');

@@ -93,6 +93,25 @@
         // 편향 없는 셔플 (Fisher-Yates)
         function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+        // ---- 학급 명단: 적은 글은 그대로 저장하고, 읽을 때 번호와 이름을 나눔 ----
+        // '1.강하늘', '2번 김바다', '3) 박별', '4최바람' → 이름만. '1번', '1모둠'처럼 번호가 곧 이름이면 그대로
+        function bareName(text) {
+            return String(text || '').trim().replace(/^\d{1,5}(?:\s*번\s*[.):-]?\s*(?=[^\d\s])|\s*[.):-]\s*(?=\S)|\s+(?=\S)|(?=[가-힣]{2,4}$)(?!모둠|학년|번째))/, '').trim();
+        }
+        function splitNames(text) { return String(text || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean); }
+        // 번호를 떼면 이름이 같아지는 학생들은 적은 그대로 두어 서로 구별함
+        function parseNameList(text) {
+            const raw = splitNames(text), bare = raw.map(bareName);
+            return raw.map((n, i) => bare.indexOf(bare[i]) === bare.lastIndexOf(bare[i]) ? bare[i] : n);
+        }
+        // 예전에 번호째 저장한 기록('1.강하늘')을 지금 명단의 이름으로 바꿔 읽음
+        function studentName(name, known = parseNameList(Storage.get('class_names', ''))) { const n = String(name || '').trim(); return known.includes(n) ? n : bareName(n); }
+        function classRoster() {
+            const text = Storage.get('class_names', ''), raw = splitNames(text);
+            return parseNameList(text).map((name, i) => ({ name, no: bareName(raw[i]) !== raw[i] ? Number(/^\d+/.exec(raw[i])[0]) : /^\d/.test(raw[i]) ? null : i + 1 }));
+        }
+        function studentLabel(name, roster = classRoster()) { const r = roster.find(x => x.name === name); return r && r.no ? `${r.no}. ${bareName(name)}` : name; }
+
         const CHO_LIST = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
         function getChosung(str) { let r=""; for(let i=0; i<str.length; i++){ const c=str.charCodeAt(i)-44032; if(c>-1&&c<11172) r+=CHO_LIST[Math.floor(c/588)]; else r+=str.charAt(i); } return r; }
         function highlightText(text, query) { if(!query||!text) return escapeHTML(text); const sT=escapeHTML(text); const sQ=escapeHTML(query); try{ const r=new RegExp(`(${sQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'); return sT.replace(r, '<span class="bg-amber-200 dark:bg-amber-800 text-slate-900 dark:text-white px-0.5 rounded">$1</span>'); } catch(e){ return sT; } }

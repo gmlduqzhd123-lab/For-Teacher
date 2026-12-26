@@ -127,7 +127,6 @@
             const c = document.getElementById('setup-wizard-content');
             if (!m || !c) return;
             const s = getSettings();
-            const names = getClassNames();
             c.innerHTML = `
                 <div>
                     <div class="flex items-start justify-between gap-4 mb-5">
@@ -159,7 +158,7 @@
                             <label for="wiz-names" class="text-xs font-bold text-slate-600 dark:text-slate-300">우리 반 학생 명단 <span class="font-normal text-slate-400 whitespace-nowrap">(뽑기·자리·생기부·상담에 쓰여요)</span></label>
                             <button type="button" data-act="fillSampleClassNamesInWizard" class="text-xs font-extrabold text-blue-600 dark:text-blue-400 hover:underline shrink-0 whitespace-nowrap">예시 명단 채우기</button>
                         </div>
-                        <textarea id="wiz-names" rows="4" placeholder="줄바꿈 또는 쉼표(,)로 구분해 입력해 주세요. (예: 1.강하늘, 2.김바다, 3.박별...)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">${escapeHTML(names.join(', '))}</textarea>
+                        <textarea id="wiz-names" rows="4" placeholder="쉼표나 줄바꿈으로 나눠 적어 주세요. 번호는 없어도 돼요. (예: 강하늘, 김바다, 박별)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white">${escapeHTML(splitNames(Storage.get('class_names', '')).join(', '))}</textarea>
                     </div>
                     <div class="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-700">
                         <div class="flex gap-2 shrink-0">
@@ -324,7 +323,7 @@
             const teacherName = (document.getElementById('wiz-teacher')?.value || '').trim();
             const office = (document.getElementById('wiz-office')?.value || '').trim();
             const rawNames = (document.getElementById('wiz-names')?.value || '');
-            const names = parseNameList(rawNames);
+            const names = splitNames(rawNames);
             const cur = getSettings();
             if (!Storage.set('settings', { ...cur, schoolName, className, teacherName, office })) return;
             if (!Storage.set('class_names', names.join(', '))) return;
