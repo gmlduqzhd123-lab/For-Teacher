@@ -130,7 +130,7 @@ assert.equal(metadata.contentVersion, `${terms.version}-${terms.updatedAt}`);
 const extraTerms = JSON.parse(fs.readFileSync(new URL('../data/terms-extra.json', import.meta.url), 'utf8'));
 assert.equal(metadata.extraTermsUpdatedAt, extraTerms.updatedAt);
 assert.equal(metadata.extraTermsVersion, extraTerms.version);
-assert.equal(Object.keys(metadata.items).length, terms.terms.length + extraTerms.terms.length + terms.situations.length + extraTerms.situations.length + terms.courses.length);
+assert.equal(Object.keys(metadata.items).length, terms.terms.length + extraTerms.terms.length + terms.situations.length + extraTerms.situations.length + terms.courses.length + extraTerms.courses.length);
 // 덧붙인 상황 가이드: 번호는 16부터 빈칸 없이, 공개 ID가 기준 상황과 겹치지 않음
 extraTerms.situations.forEach((s, i) => {
   const n = terms.situations.length + 1 + i;
@@ -145,7 +145,7 @@ for (const entry of metadata.reviewPriority || []) {
 }
 const sourceIds = new Set(metadata.sources.map(src => src.id));
 assert.equal(sourceIds.size, metadata.sources.length);
-for (const src of metadata.sources) assert.match(src.url, /^https:\/\/(www\.law\.go\.kr|www\.moe\.go\.kr|gogo\.sen\.go\.kr|www\.mohw\.go\.kr|www\.goe\.go\.kr|www\.keris\.or\.kr|star\.moe\.go\.kr|www\.sports\.or\.kr|www\.kdca\.go\.kr|health\.kdca\.go\.kr|school\.cbe\.go\.kr|www\.cbe\.go\.kr|www\.gbe\.kr|dbedu\.sen\.go\.kr|www\.epki\.go\.kr|okep\.moe\.go\.kr)\//);
+for (const src of metadata.sources) assert.match(src.url, /^https:\/\/(www\.law\.go\.kr|www\.moe\.go\.kr|gogo\.sen\.go\.kr|www\.mohw\.go\.kr|www\.goe\.go\.kr|www\.keris\.or\.kr|star\.moe\.go\.kr|www\.sports\.or\.kr|www\.kdca\.go\.kr|health\.kdca\.go\.kr|school\.cbe\.go\.kr|www\.cbe\.go\.kr|www\.gbe\.kr|dbedu\.sen\.go\.kr|www\.epki\.go\.kr|okep\.moe\.go\.kr|www\.korea\.kr|www\.110\.go\.kr|d4u\.stop\.or\.kr)\//);
 for (const item of Object.values(metadata.items)) {
   assert.ok(['needs-review', 'reviewed', 'needs-update'].includes(item.reviewStatus));
   if (item.changedAt !== undefined) { assert.match(item.changedAt, /^\d{4}-\d{2}-\d{2}$/); assert.ok(['fix', 'add'].includes(item.changeType)); assert.ok(item.change && item.change.length <= 60); }
@@ -244,7 +244,7 @@ for (const query of ['학생이 다쳤어요', '다침']) assert(search.rankTerm
 { // 문의처: 용어마다 TERM_ASK에 한 번씩, 전화번호는 공식 페이지에서 확인한 전국 번호만 (근거: docs/DEVELOPING.md)
   const TERM_ASK = new Function(`${between('const TERM_ASK = [', 'function termAsk')}; return TERM_ASK;`)();
   assert.deepEqual(TERM_ASK.flatMap(r => r[2]).sort((a, b) => a - b), [...terms.terms, ...extraTerms.terms].map(t => t.id).sort((a, b) => a - b), '문의처를 정하지 않았거나 두 번 적은 용어 (js/app-1-core.js TERM_ASK)');
-  const known = ['109', '112', '117', '119', '126', '1388', '1395', '1588-4321', '1600-7440'];
+  const known = ['109', '112', '117', '119', '126', '1388', '1395', '1336', '1342', '1366', '1588-4321', '1600-7440'];
   for (const [school, external] of TERM_ASK) {
     assert.ok(school || external, '교내와 교육청·외부가 모두 비어 있음');
     for (const [n] of `${school} ${external}`.matchAll(/\d[\d-]*/g)) assert.ok(known.includes(n), `확인하지 않은 전화번호: ${n}`);
@@ -265,7 +265,7 @@ for (const query of ['학생이 다쳤어요', '다침']) assert(search.rankTerm
     assert(!baseKeywords.has(t.keyword), `terms-extra 용어 이름이 기준 용어와 겹침: ${t.keyword}`);
   }
   const links = JSON.parse(fs.readFileSync(new URL('../data/public-links.json', import.meta.url), 'utf8'));
-  const sitCount = links.situations.length + JSON.parse(fs.readFileSync(new URL('../data/terms-extra.json', import.meta.url), 'utf8')).situations.length, courseCount = links.courses.length;
+  const sitCount = links.situations.length + JSON.parse(fs.readFileSync(new URL('../data/terms-extra.json', import.meta.url), 'utf8')).situations.length, courseCount = links.courses.length + JSON.parse(fs.readFileSync(new URL('../data/terms-extra.json', import.meta.url), 'utf8')).courses.length;
   for (const link of SEARCH_LINKS) {
     for (const id of link.terms) assert(termIds.has(id), `검색 연결 '${link.words[0]}'의 용어 번호 ${id}가 terms.json·terms-extra.json에 없음`);
     for (const n of link.situations) assert(n >= 1 && n <= sitCount, `검색 연결 '${link.words[0]}'의 상황 번호 ${n}`);

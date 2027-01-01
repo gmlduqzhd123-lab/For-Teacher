@@ -20,7 +20,7 @@
 - 화면 문구나 기능을 고칠 때는 위 표에서 해당 화면의 `js/app-*.js`를 고칩니다. 8개 파일은 `index.html`이 순서대로 불러오는 고전 스크립트라 함수·변수를 서로 그대로 씁니다(빌드 없음). 새 파일을 추가하면 `index.html`, `sw.js`의 `CORE`, `scripts/app-parts.mjs`의 개수를 함께 고칩니다.
 - 파일 맨 위(바로 실행되는 줄)에서는 뒤 파일의 함수를 부르지 마세요. 함수 안에서 부르는 것은 괜찮습니다.
 - 새 화면은 `css/app.css`의 공용 클래스(`.ui-card`, `.ui-chip`, `.ui-btn-primary`, `.ui-label`)를 쓰고, 버튼은 아래 '버튼 연결' 방식으로 적습니다.
-- 용어 내용은 `terms.json`, 덧붙인 용어와 상황 가이드(16번부터)는 `data/terms-extra.json`, 검수 기록은 `scripts/content-review.mjs`(→ `docs/CONTENT_REVIEW.md`)로 고칩니다.
+- 용어 내용은 `terms.json`, 덧붙인 용어, 상황 가이드(16번부터), 업무 순서(`courses`, 11번부터)는 `data/terms-extra.json`, 검수 기록은 `scripts/content-review.mjs`(→ `docs/CONTENT_REVIEW.md`)로 고칩니다.
 
 ## 자동 점검
 
@@ -102,8 +102,10 @@ PR을 열거나 main에 올리면 GitHub Actions(**자동 점검**)가 돌아갑
 - 근거는 법령이나 교육부·교육청 등 공식 기관 자료만 씁니다. 받아 주는 주소는 `scripts/usability-check.mjs`에 있습니다. 근거 조문을 넣은 뒤에는 `node scripts/law-check.mjs --save`를 실행합니다.
 - **관련 도구와 양식**은 `js/app-1-core.js`의 `TERM_TOOLS`에 용어마다 직접 적은 것만 보입니다. 붙일 것이 없으면 `NO_TOOLS`에 번호를 넣습니다. 둘 중 한 곳에 없으면 검사에서 멈춥니다. 링크 이름은 상황 가이드·업무 순서·양식의 실제 제목에서 저절로 만들어집니다.
 - **누구에게 물어볼까요?**는 `js/app-1-core.js`의 `TERM_ASK`에서 용어마다 정합니다. 부서 이름은 지역마다 다르므로 '교육지원청 학적 담당'처럼 적습니다. 물어볼 곳이 없으면 빈칸으로 두면 그 줄이 숨습니다.
-- 전화번호는 공식 페이지에서 확인한 **전국 번호**만 넣고, 새 번호는 `scripts/usability-check.mjs`의 `known`에도 더합니다. 2026-12-25에 확인한 근거: 1395 [정책브리핑](https://www.korea.kr/multi/visualNewsView.do?newsId=148929752), 1588-4321 [인사혁신처](https://www.mpm.go.kr/mpm/info/compens/compens02), 126 [국세청](https://www.nts.go.kr), 1600-7440 [교육부 인증센터](https://www.epki.go.kr/faq/view.do?m=0504&boardSeq=100874). (1600-8787은 경기도교육청 번호라 쓰지 않음)
+- 전화번호는 공식 페이지에서 확인한 **전국 번호**만 넣고, 새 번호는 `scripts/usability-check.mjs`의 `known`에도 더합니다. 2026-12-25에 확인한 근거: 1395 [정책브리핑](https://www.korea.kr/multi/visualNewsView.do?newsId=148929752), 1342 [정책브리핑](https://www.korea.kr/multi/visualNewsView.do?newsId=148967250), 1336 [정부민원안내 110](https://www.110.go.kr/data/counselView.do?num=A01_659799), 1366 [중앙디지털성범죄피해자지원센터](https://d4u.stop.or.kr/ko/support/content/info), 1588-4321 [인사혁신처](https://www.mpm.go.kr/mpm/info/compens/compens02), 126 [국세청](https://www.nts.go.kr), 1600-7440 [교육부 인증센터](https://www.epki.go.kr/faq/view.do?m=0504&boardSeq=100874). (1600-8787은 경기도교육청 번호라 쓰지 않음)
 - **관련 교직어**는 `js/app-1-core.js`의 `SEARCH_LINKS`에서 함께 묶인 용어가 나옵니다. 묶인 것이 없으면 같은 분류에서 고르므로, 꼭 보여 줄 용어가 있으면 `related`에 이름을 적습니다.
+- **자주 묻는 질문**(`faq`)과 **준비할 서류**(`docs`)는 기준 용어면 `js/data.js`의 `TERM_ENRICH_MAP`, 덧붙인 용어면 `enrich`에 넣습니다. 비어 있으면 그 칸이 숨습니다.
+- `SEARCH_LINKS`에는 '보상'처럼 다른 낱말 속에 들어가는 짧은 말을 넣지 마세요('연가보상비' 검색에 섞입니다).
 - 선생님이 쓸 만한 말은 `SEARCH_LINKS`에 넣고 `scripts/search-cases.json`에 기대하는 결과를 적습니다.
 
 ## 휴대폰 뒤로 버튼
