@@ -172,8 +172,8 @@
 
         // 양식 고르기: 분류 버튼과 최근 쓴 양식 (드롭다운은 그대로)
         const DOC_GROUPS = [
-            { id: 'parent', label: '학부모 안내', ids: ['t5', 't6', 't7', 't9', 't11', 't13', 't14', 't16', 't18', 't19', 't20'] },
-            { id: 'safety', label: '건강·안전·학폭', ids: ['t1', 't3', 't8', 't10'] },
+            { id: 'parent', label: '학부모 안내', ids: ['t5', 't6', 't7', 't9', 't11', 't13', 't14', 't16', 't18', 't19', 't20', 't22', 't23'] },
+            { id: 'safety', label: '건강·안전·학폭', ids: ['t1', 't3', 't8', 't10', 't21'] },
             { id: 'admin', label: '품의·복무·기록', ids: ['t2', 't4', 't12', 't15', 't17'] }
         ];
         function recentDocs() { try { const v = JSON.parse(localStorage.getItem('gb1000_doc_recent') || '[]'); return Array.isArray(v) ? v.filter(id => typeof id === 'string') : []; } catch (_) { return []; } }

@@ -300,14 +300,14 @@
                 return { title: '처음 준비할 것', help: '첫 주에 넣어 두면 편한 것들이에요.', items: [
                     { title: '우리 반 정보·명단', sub: (s.schoolName || s.className || s.teacherName) && n ? `입력 완료 · ${n}명` : '서식 자동 입력의 출발점', action: 'openSetupWizard()' },
                     { title: '시간표 넣기', sub: '지금 몇 교시인지, 종 알림', action: "router.navigate('timetable')" },
-                    { title: '문서 양식', sub: '가정통신문·품의서 20종', action: "router.navigate('tools-doc')" },
+                    { title: '문서 양식', sub: '가정통신문·품의서 23종', action: "router.navigate('tools-doc')" },
                     { title: '상담 기록장', sub: '학부모 상담 기록과 일정', action: "router.navigate('counsel')" }
                 ] };
             }
             return { title: '기록과 문서', help: '기록은 이 기기에만 저장돼요.', items: [
                 { title: '생기부 문장 도우미', sub: '글자 수 계산, 기재 금지어 점검', action: "router.navigate('tools-record')" },
                 { title: '상담 기록장', sub: '상담주간 일정표와 상담 기록', action: "router.navigate('counsel')" },
-                { title: '문서 양식', sub: '가정통신문·품의서·알림장 20종', action: "router.navigate('tools-doc')" },
+                { title: '문서 양식', sub: '가정통신문·품의서·알림장 23종', action: "router.navigate('tools-doc')" },
                 { title: '출결 증빙 체크', sub: '결석계·체험학습 보고서 받을 것', action: "router.navigate('attendance')" },
                 { title: '업무 체크리스트', sub: '동학년과 함께 쓰는 점검표', action: "router.navigate('tools-board')" }
             ] };

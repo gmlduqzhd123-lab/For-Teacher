@@ -533,7 +533,7 @@
                     <div class="home-rows guide-rows">
                         <section><h4>일상어로 검색하세요</h4><p>공문 용어가 떠오르지 않아도 "학생이 다쳤어요", "물건 살 때"처럼 찾으면 됩니다. 신규·저경력 필수 용어만 모아 볼 수도 있어요.</p></section>
                         <section><h4>급할 때는 긴급 상황 SOS</h4><p>부상, 자해, 학대, 학교폭력, 강한 민원처럼 급한 일에 필요한 전화 버튼과 먼저 할 일, 보호자에게 할 말이 나옵니다.</p></section>
-                        <section><h4>수업과 문서</h4><p>타이머, 발표자 뽑기, 자리 배치를 전자칠판에 띄울 수 있어요. 문서 양식 20종과 생기부 글자 수·기재 금지어 점검도 있습니다.</p></section>
+                        <section><h4>수업과 문서</h4><p>타이머, 발표자 뽑기, 자리 배치를 전자칠판에 띄울 수 있어요. 문서 양식 23종과 생기부 글자 수·기재 금지어 점검도 있습니다.</p></section>
                         <section><h4>기록은 이 기기에만</h4><p>학생 명단과 상담 기록은 서버로 보내지 않습니다. 나의 교직함에서 암호를 건 파일로 백업하세요.</p></section>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2"><p class="editorial-help kbd-hint">어디서나 Ctrl+K를 누르면 빠른 이동이 열려요.</p><button type="button" data-act="openSetupWizard" class="ui-btn-primary ml-auto">우리 반 정보 넣기</button></div>
