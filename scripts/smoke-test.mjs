@@ -161,6 +161,7 @@ for (const viewport of viewports) {
     if (!/근거 법령 조문 \d+곳 확인/.test(document.querySelector('.home-hero').textContent)) issues.push('home must show when the laws were checked');
     const laws = upcomingLaws(new Date(2026, 11, 25));
     if (!laws.length || upcomingLaws(new Date(2099, 0, 1)).length) issues.push('upcoming laws must drop out after their date');
+    if (startedLaws(new Date(2027, 0, 10)).length !== 1 || startedLaws(new Date(2027, 1, 5)).length) issues.push('started laws must stay for a month');
     for (const [name, open] of [['laws', () => openUpcomingLaws()], ...['records', 'monthly', 'pins', 'first'].map(k => [k, () => openHomeSheet(k)])]) {
       open(); if (modal.classList.contains('hidden') || !document.getElementById('setup-wizard-title')) issues.push(`${name}: list window must open`);
       for (const bad of window.__checkActions()) issues.push(`${name}: button is not connected: ${bad}`);

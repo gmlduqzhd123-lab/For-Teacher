@@ -119,6 +119,15 @@
         }
         // 예전에 번호째 저장한 기록('1.강하늘')을 지금 명단의 이름으로 바꿔 읽음
         function studentName(name, known = parseNameList(Storage.get('class_names', ''))) { const n = String(name || '').trim(); return known.includes(n) ? n : bareName(n); }
+        // 글 속에서 학생 이름을 찾는 방법: 온전한 이름('강하늘'), 띄어 쓴 이름('강 하늘'), 성을 뺀 이름('하늘이가')
+        // 성을 뺀 이름은 다른 낱말의 일부가 아니게 앞에 한글이 없을 때만 찾음. 외자 이름은 온전한 이름만 찾음
+        // 묶음 1은 앞 글자, 묶음 2가 이름. 뒤돌아보기 (?<!…)는 iOS 16.3 이하에서 앱이 멈추므로 쓰지 않음
+        const LONG_SURNAMES = /^(?:남궁|황보|제갈|선우|사공|독고|서문|동방)/;
+        function namePatterns(name) {
+            const n = bareName(name); if (!/^[가-힣]{2,5}$/.test(n)) return n.length >= 2 ? [new RegExp(`()(${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'g')] : [];
+            const cut = n.length >= 4 && LONG_SURNAMES.test(n) ? 2 : 1, family = n.slice(0, cut), given = n.slice(cut);
+            return [new RegExp(`()(${n})`, 'g'), ...(given.length >= 2 ? [new RegExp(`(^|[^가-힣])(${family}\\s+${given})`, 'g'), new RegExp(`(^|[^가-힣])(${given})`, 'g')] : [])];
+        }
         function classRoster() {
             const text = Storage.get('class_names', ''), raw = splitNames(text);
             return parseNameList(text).map((name, i) => ({ name, no: bareName(raw[i]) !== raw[i] ? Number(/^\d+/.exec(raw[i])[0]) : /^\d/.test(raw[i]) ? null : i + 1 }));
@@ -391,7 +400,7 @@
         let PUBLIC_LINKS = { situations: [], courses: [] };
         let CONTENT_META = null;
         const SEARCH_LINKS = [
-            { words: ['학부모 민원', '민원', '민원 대응', '민원 응대', '보호자 민원'], terms: [97, 101], situations: [2, 8], courses: [9] },
+            { words: ['퇴근 후 연락', '밤에 연락', '주말 연락', '학부모 민원', '민원', '민원 대응', '민원 응대', '보호자 민원'], terms: [97, 101], situations: [2, 8], courses: [9] },
             { words: ['나이스 출결', '출결 입력', '출결 마감', '출결 처리'], terms: [83, 80, 5], situations: [6], courses: [] },
             { words: ['연수 시간', '연수 이수', '연수 학점', '연수 실적'], terms: [112, 114, 3013], situations: [], courses: [] },
             { words: ['졸업식', '졸업 처리', '졸업장'], terms: [88], situations: [], courses: [] },
@@ -433,7 +442,7 @@
             { words: ['담임수당', '교직수당', '보직수당'], terms: [3005], situations: [], courses: [] },
             { words: ['성과급', '성과상여금'], terms: [3006, 22, 23], situations: [], courses: [] },
             { words: ['아동학대 신고', '아동학대', '학대', '학대 의심', '멍이 들었어요', '맞고 왔어요'], terms: [3007, 3027], situations: [17], courses: [] },
-            { words: ['보결', '보강 수업', '결강', '보결수당', '보결 수당'], terms: [3008, 8, 28], situations: [], courses: [] },
+            { words: ['보결', '보강 수업', '결강', '보결수당', '보결 수당'], terms: [3008, 28], situations: [], courses: [] },
             // 줄임말·입말. docs = 문서 양식 번호, views = 함께 보여 줄 화면
             { words: ['시간외수당', '시간외 수당', '시간외 근무', '초근', '초과근무수당', '야근'], terms: [3004, 5], situations: [], courses: [] },
             { primary: 'situation', words: ['애가 안 와요', '아이가 안 와요', '학생이 안 와요', '학생이 안 왔어요', '아이가 학교에 안 와요', '학생이 학교에 안 와요', '등교를 안 했어요', '등교 안 했어요', '전화를 안 받아요', '전화 안 받아요', '연락이 안 돼요', '학생 가출', '가출'], terms: [79, 80, 83], situations: [6], courses: [], docs: ['t9'] },
@@ -472,8 +481,8 @@
             { primary: 'situation', words: ['자해', '자살', '죽고 싶어요', '죽고 싶대요', '죽고 싶다고 해요', '손목 자해', '손목 상처', '위기학생', '우울', '생명존중'], terms: [3018, 51, 3019], situations: [16], courses: [], views: ['counsel'] },
             { words: ['학맞통', '통합지원', '교육복지', '도움이 필요한 학생', '가정 형편', '저소득'], terms: [3019, 104], situations: [], courses: [] },
             { words: ['성폭력', '성희롱', '성추행', '성범죄', '성교육', '불법촬영', '디지털 성범죄'], terms: [3020, 4], situations: [18], courses: [] },
-            { words: ['다문화', '다문화 학생', '외국인 학생', '이주배경', '중도입국', '한국말을 못해요', '한국어를 못해요', '한국어 교육'], terms: [3021, 84, 85], situations: [], courses: [] },
-            { words: ['ADHD', '정서행동', '정서행동검사', '정서행동특성검사', '관심군', '마음건강', '심리검사', '산만해요', '주의력'], terms: [3022, 51, 3018], situations: [], courses: [], views: ['counsel'] },
+            { words: ['탈북', '탈북 학생', '북한이탈', '다문화', '다문화 학생', '외국인 학생', '이주배경', '중도입국', '한국말을 못해요', '한국어를 못해요', '한국어 교육'], terms: [3021, 84, 85], situations: [], courses: [] },
+            { words: ['틱', '틱장애', '틱 증상', 'ADHD', '정서행동', '정서행동검사', '정서행동특성검사', '관심군', '마음건강', '심리검사', '산만해요', '주의력'], terms: [3022, 51, 3018], situations: [], courses: [], views: ['counsel'] },
             { words: ['도난', '돈이 없어졌어요', '물건이 없어졌어요', '훔쳤어요', '소지품 검사', '가방 검사', '물건 분실', '휴대폰 압수', '핸드폰 압수', '물건 압수'], terms: [3023, 150], situations: [7], courses: [] },
             { words: ['초상권', '학생 사진', '사진 올리기', '사진 게시', '사진 동의', '학급 SNS', '학급 밴드', '졸업앨범'], terms: [3024, 59], situations: [14], courses: [] },
             { words: ['저작권', '영상 틀어주기', '영화 보여주기', '유튜브 틀어주기', '폰트', '학습지 공유', '음악 틀기'], terms: [3025], situations: [], courses: [] },
@@ -517,7 +526,7 @@
             { words: ['학급문고', '도서관', '책 빌리기'], terms: [48, 3026], situations: [], courses: [] },
             { words: ['교무회의', '교직원 회의', '직원회의'], terms: [152, 148], situations: [], courses: [] },
             { words: ['주말 출근', '주말 근무', '휴일 근무'], terms: [3004, 3033], situations: [], courses: [] },
-            { words: ['휴대폰 수거', '핸드폰 수거', '휴대폰 걷기', '교실 분리', '수업 방해 분리'], terms: [150, 3023, 97], situations: [7], courses: [], docs: ['t20'] },
+            { words: ['휴대폰 사용', '핸드폰 사용', '수업 중 휴대폰', '생활지도 거부', '지도에 안 따라요', '휴대폰 수거', '핸드폰 수거', '휴대폰 걷기', '교실 분리', '수업 방해 분리'], terms: [150, 3023, 97], situations: [7], courses: [], docs: ['t20'] },
             { words: ['업무 떠넘기기', '일을 떠넘겨요', '업무 과다'], terms: [3028, 152, 3029], situations: [], courses: [] },
             { words: ['부장 하기 싫어요', '부장 거절'], terms: [3005, 152], situations: [], courses: [] },
             { words: ['돌봄 대기', '돌봄 신청', '돌봄 자리'], terms: [137, 45], situations: [], courses: [] },
@@ -537,11 +546,11 @@
             { words: ['봉사시간', '봉사 시간'], terms: [71, 2001], situations: [], courses: [] },
             { words: ['시험지', '단원평가', '채점', '시험 출제'], terms: [75, 74, 76], situations: [], courses: [] },
             { words: ['성적', '성적 처리', '성적 입력'], terms: [2001, 73, 75], situations: [15], courses: [] },
-            { words: ['부장 맡으래요', '보직교사', '정보부장', '부장교사', '업무분장'], terms: [3005, 151, 152], situations: [], courses: [] },
+            { words: ['부장 맡으래요', '부장 수당', '보직 수당', '보직교사', '정보부장', '부장교사', '업무분장'], terms: [3005, 151, 152], situations: [], courses: [] },
             { words: ['회의록', '협의록'], terms: [65, 60], situations: [], courses: [] },
             { primary: 'situation', words: ['지출결의', '영수증', '영수증 분실', '법카', '법인카드', '도서 구입', '택배'], terms: [3, 56, 3026], situations: [4], courses: [6], except: [3023, 150] },
             { words: ['병가', '병가 며칠', '병가 진단서', '병원 갔다 와도', '병원 가려면', '수술', '입원'], terms: [1001, 3001, 78], situations: [5], courses: [] },
-            { words: ['아이 병원', '자녀 병원', '우리 아이가 아파요', '가족 간호'], terms: [3010, 3011, 3030], situations: [], courses: [] },
+            { words: ['자녀돌봄', '자녀 돌봄', '가족돌봄휴가', '자녀 학교 행사', '아이 병원', '자녀 병원', '우리 아이가 아파요', '가족 간호'], terms: [3010, 3011, 3030], situations: [], courses: [] },
             { words: ['조퇴하고 싶어요', '조퇴할게요', '일찍 퇴근', '늦게 출근', '늦잠'], terms: [3001, 1001, 35], situations: [5], courses: [], except: [87] },
             { words: ['돌아가셨어요', '부모님 돌아가셨어요', '신혼여행', '이사 휴가'], terms: [3010, 3001], situations: [], courses: [] },
             { words: ['퇴직하고 싶어요', '그만두고 싶어요', '학교 그만두기', '퇴직 종류'], terms: [19, 17, 18, 37], situations: [], courses: [] },
@@ -562,7 +571,7 @@
             { words: ['보건교사', '보건 교사', '보건선생님'], terms: [50, 1002], situations: [1], courses: [] },
             { words: ['생일 파티', '생일잔치', '간식 나눠주기', '간식 줘도 되나요'], terms: [135, 3026], situations: [11], courses: [] },
             { words: ['모둠', '모둠 정하기', '모둠 뽑기', '발표자 뽑기', '칠판', '타이머'], terms: [149], situations: [], courses: [], views: ['tools-class', 'tools-board'] },
-            { words: ['시간표', '시간표 짜기', '시간표 만들기'], terms: [3039], situations: [], courses: [], views: ['timetable'] },
+            { words: ['교과전담', '교과 전담', '전담 교사', '전담 시간', '시간표', '시간표 짜기', '시간표 만들기'], terms: [3039], situations: [], courses: [], views: ['timetable'] },
             { words: ['대체 강사', '대체강사', '수업 대신 들어갈 사람'], terms: [29, 28, 3008], situations: [], courses: [] },
             { words: ['연구점수', '연구 점수', '가산점'], terms: [21, 9, 23], situations: [], courses: [] },
             { words: ['컴퓨터', '와이파이', '크롬북', '태블릿'], terms: [146, 57], situations: [], courses: [] },

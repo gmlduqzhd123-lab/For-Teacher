@@ -401,6 +401,7 @@ button.home-row:hover > span, .home-row > button:hover { color: var(--paper-acce
 .home-sheet-row span { color: var(--paper-muted); font-size: 0.9375rem; line-height: 1.45; }
 .home-sheet-row:hover b { color: var(--paper-accent); }
 .home-law { padding: 16px 0; border-bottom: 1px solid var(--paper-line); font-size: 0.9375rem; line-height: 1.6; }
+.home-sheet-part { margin: 8px 0 0; font-size: 1.0625rem; font-weight: 700; }
 .home-law h4 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
 .home-law p { margin: 4px 0 0; }
 .home-law .home-law-when { color: var(--paper-accent); font-weight: 600; }
