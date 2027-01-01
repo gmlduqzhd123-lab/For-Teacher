@@ -331,6 +331,8 @@
         }
         // 곧 바뀌는 법령 (data/law-status.json upcoming): 시행일이 지나면 저절로 빠짐
         const upcomingLaws = (now = new Date()) => LAW_STATUS.upcoming.filter(u => u && u.title && u.date > ymd(now)).sort((a, b) => a.date.localeCompare(b.date));
+        const LAW_KEEP_DAYS = 30; // 시행된 뒤에도 이만큼은 '최근 시행'으로 보여 줌
+        const startedLaws = (now = new Date()) => { const from = new Date(now); from.setDate(from.getDate() - LAW_KEEP_DAYS); return LAW_STATUS.upcoming.filter(u => u && u.title && u.date <= ymd(now) && u.date > ymd(from)).sort((a, b) => b.date.localeCompare(a.date)); };
         const dotDate = s => { const d = parseYMD(s); return isNaN(d) ? '' : `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
         const lawName = u => `${u.short || u.law} 제${String(u.article).replace(/^(\d+)(의\d+)?$/, '$1조$2')}`;
         function openLawItem(id) {
@@ -343,7 +345,8 @@
                 const t = kind === 'term' ? DB.find(d => d.id === Number(key)) : SITUATIONS.find(s => s.publicId === id); if (!t) return '';
                 return `<button type="button" class="ui-chip" data-law-item="${escapeHTML(id)}" data-act="openLawItem" data-arg-key="lawItem">${escapeHTML(t.keyword || t.title)}</button>`;
             };
-            openSheet('곧 바뀌는 법령', '이 앱이 근거로 쓰는 법령 가운데 시행일이 정해진 것이에요. 시행되면 관련 내용을 다시 확인해 고쳐요.', `<div class="home-rows">${upcomingLaws().map(u => `<section class="home-law"><h4>${escapeHTML(u.title)}</h4><p class="home-law-when">${escapeHTML(lawName(u))}, ${dotDate(u.date)} 시행</p><p>${escapeHTML(u.text)}</p><div>${u.items.map(link).join('')}</div></section>`).join('')}</div>`);
+            const card = u => `<section class="home-law"><h4>${escapeHTML(u.title)}</h4><p class="home-law-when">${escapeHTML(lawName(u))}, ${dotDate(u.date)} 시행</p><p>${escapeHTML(u.text)}</p><div>${u.items.map(link).join('')}</div></section>`, started = startedLaws();
+            openSheet('바뀌는 법령', '이 앱이 근거로 쓰는 법령이에요. 시행되면 관련 내용을 다시 확인해 고쳐요.', `${started.length ? `<h4 class="home-sheet-part">최근 시행됐어요</h4><div class="home-rows">${started.map(card).join('')}</div><h4 class="home-sheet-part">곧 바뀌어요</h4>` : ''}<div class="home-rows">${upcomingLaws().map(card).join('')}</div>`);
         }
         // 우리 반 정보를 넣은 선생님: 학교·지금 교시·다음 일정을 한 줄로
         function homeStatusHTML(s) {
@@ -359,7 +362,7 @@
                     </section>`;
         }
         function renderHome(container) {
-            const s = getSettings(), laws = upcomingLaws();
+            const s = getSettings(), laws = [...startedLaws(), ...upcomingLaws()], today = ymd(new Date());
             container.innerHTML = `
                 <div class="editorial-home animate-fade-in">
                     <section class="home-hero" aria-label="교직 업무 검색">
@@ -393,9 +396,9 @@
                                 <div class="home-head"><h3>이번 주 할 일</h3><button type="button" data-nav="year">모두 보기</button></div>
 ${weeklyAgendaHTML()}
                             </section>
-                            ${laws.length ? `<section aria-label="곧 바뀌는 법령">
-                                <div class="home-head"><h3>곧 바뀌는 법령</h3><button type="button" data-act="openUpcomingLaws">모두 보기</button></div>
-                                <div class="home-rows">${laws.slice(0, 3).map(u => `<button type="button" class="home-row" data-act="openUpcomingLaws"><span>${escapeHTML(u.title)}</span><small>${dotDate(u.date)}</small></button>`).join('')}</div>
+                            ${laws.length ? `<section aria-label="바뀌는 법령">
+                                <div class="home-head"><h3>바뀌는 법령</h3><button type="button" data-act="openUpcomingLaws">모두 보기</button></div>
+                                <div class="home-rows">${laws.slice(0, 3).map(u => `<button type="button" class="home-row" data-act="openUpcomingLaws"><span>${escapeHTML(u.title)}</span><small${u.date <= today ? ' class="is-soon"' : ''}>${u.date <= today ? '시행 ' : ''}${dotDate(u.date)}</small></button>`).join('')}</div>
                                 ${recentChangesHomeHTML()}
                             </section>` : recentChangesHomeHTML()}
                         </div>

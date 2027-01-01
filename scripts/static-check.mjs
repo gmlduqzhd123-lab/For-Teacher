@@ -34,5 +34,7 @@ for (const ref of new Set(localRefs.filter(r => /\.(js|css)$/.test(r)))) if (!co
 const required = JSON.parse(APP_PARTS.map(read).join('\n').match(/const required = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
 for (const file of required) if (!core.includes(file)) problems.push(`offline check expects ${file} but sw.js does not cache it`);
 
+// 정규식 뒤돌아보기는 iOS 16.3 이하에서 파일 전체가 실행되지 않음
+for (const file of APP_PARTS) if (read(file).split('\n').some(line => !/^\s*\/\//.test(line) && /\(\?<[!=]/.test(line))) problems.push(`${file}: 정규식 (?<! …) (?<= …)는 쓰지 않음 (오래된 아이폰)`);
 if (problems.length) { console.error(problems.map(p => `✗ ${p}`).join('\n')); process.exit(1); }
 console.log(`Static checks passed: JSON, syntax (${core.length} cached files), references.`);

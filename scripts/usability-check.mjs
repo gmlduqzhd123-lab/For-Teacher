@@ -101,7 +101,7 @@ denyWrites = false;
 // 번호를 붙인 명단: 이름만 가려내고, AI로 보낼 글에서 이름을 가리고, 예전에 번호째 저장된 기록을 같은 학생으로 이음
 {
   const data = {}, store = { get: (k, d) => k in data ? structuredClone(data[k]) : d, set: (k, v) => { data[k] = structuredClone(v); return true; } };
-  const roster = new Function('Storage', 'getSettings', `let recordStudent = ''; const ATT_KINDS = {}; ${between('function bareName(', 'const CHO_LIST')} ${between('function aiMask(', 'function openAiAssist(')} ${between('function getRecordDrafts(', 'function getRecordLimit(')} ${between('function getCounsel(', 'function saveCounsel(')} return { bareName, parseNameList, classRoster, studentLabel, studentName, aiMask, aiUnmask, getRecordDrafts, getCounsel };`)(store, () => ({ teacherName: '김교사', schoolName: '행복초등학교' }));
+  const roster = new Function('Storage', 'getSettings', `let recordStudent = ''; const ATT_KINDS = {}; ${between('function bareName(', 'const CHO_LIST')} ${between('function aiMask(', 'function openAiAssist(')} ${between('function getRecordDrafts(', 'function getRecordLimit(')} ${between('function getCounsel(', 'function saveCounsel(')} return { bareName, parseNameList, classRoster, studentLabel, studentName, aiMask, aiUnmask, addressLike, getRecordDrafts, getCounsel };`)(store, () => ({ teacherName: '김교사', schoolName: '행복초등학교' }));
   for (const [raw, name] of [['1.강하늘', '강하늘'], ['2번 김바다', '김바다'], ['3) 박별', '박별'], ['4 최바람', '최바람'], ['5이슬', '이슬'], ['12번.한봄', '한봄'], ['10101 정가을', '정가을'], ['강하늘', '강하늘'], ['1번', '1번'], ['3모둠', '3모둠'], ['7', '7']]) assert.equal(roster.bareName(raw), name, raw);
   assert.deepEqual(roster.parseNameList('1.김민수, 2.강하늘\n15.김민수'), ['1.김민수', '강하늘', '15.김민수'], '이름이 같은 학생은 번호로 구별');
   data.class_names = '1.강하늘, 2.김바다, 4.박별';
@@ -109,6 +109,8 @@ denyWrites = false;
   assert.equal(roster.studentLabel('박별'), '4. 박별');
   const text = '강하늘은 김바다와 행복초등학교에서 잘 지냄', sent = roster.aiMask(text);
   assert(!/강하늘|김바다|행복초등학교/.test(sent.masked), sent.masked); assert.equal(roster.aiUnmask(sent.masked, sent.map), text);
+  for (const t of ['하늘이는 바다와 잘 지냄. 강 하늘 학생, 강하늘군', '박별과 하늘이, 우리하늘', '강하늘 하늘이 강  하늘']) { const m = roster.aiMask(t); assert(!/(?<![가-힣])하늘|강하늘|(?<![가-힣])바다|박별/.test(m.masked), m.masked); assert.equal(roster.aiUnmask(m.masked, m.map), t); }
+  assert.deepEqual([roster.addressLike('서울시 강남구 역삼동 12-3에 삶').length, roster.addressLike('행복로 12').length, roster.addressLike('101동 502호').length, roster.addressLike('모둠으로 3번 발표함. 서로 도움').length], [1, 1, 1, 0]);
   data.record_drafts = { behavior: '공통', 'student:1.강하늘:behavior': '가', 'student:2.김바다:behavior': '나', 'student:김바다:behavior': '다', 'student:4.박별:subject': '라', 'student:박별:subject': '' };
   assert.deepEqual(roster.getRecordDrafts(), { behavior: '공통', 'student:강하늘:behavior': '가', 'student:2.김바다:behavior': '나', 'student:김바다:behavior': '다', 'student:박별:subject': '라' }, '서로 다른 글은 둘 다 남김');
   data.counsel_records = [{ id: 'a', student: '1.강하늘' }, { id: 'b', student: '강하늘' }];

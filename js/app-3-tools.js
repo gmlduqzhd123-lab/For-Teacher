@@ -1833,12 +1833,22 @@
             };
             const s = getSettings();
             const names = [...new Set([...parseNameList(Storage.get('class_names', '')), typeof recordStudent === 'string' ? recordStudent : ''].map(bareName).filter(n => n.length >= 2))].sort((a, b) => b.length - a.length);
-            names.forEach((name, i) => swap(name, `학생${i + 1}`));
+            // 같은 학생이라도 적힌 모양마다 표를 따로 붙여('학생1', '학생1-2') 되돌릴 때 원래 글 그대로 돌아오게 함
+            const forms = names.map(() => 0);
+            [0, 1, 2].forEach(step => names.forEach((name, i) => { const re = namePatterns(name)[step]; if (re) out = out.replace(re, (_, before, v) => {
+                let entry = map.find(m => m.value === v && m.who === i);
+                if (!entry) { forms[i]++; entry = { token: `[학생${i + 1}${forms[i] > 1 ? `-${forms[i]}` : ''}]`, value: v, who: i }; map.push(entry); }
+                return before + entry.token;
+            }); }));
             swap(String(s.schoolName || '').trim(), '학교명');
             swap(String(s.teacherName || '').trim(), '교사');
             const patterns = [[/\d{6}-?[1-4]\d{6}/g, '주민번호'], [/01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}/g, '전화번호'], [/0\d{1,2}-\d{3,4}-\d{4}/g, '전화번호'], [/[\w.+-]+@[\w-]+\.[\w.-]+/g, '이메일']];
             patterns.forEach(([re, label]) => { out = out.replace(re, m => { const n = map.filter(x => x.token.startsWith(`[${label}`)).length + 1; const token = `[${label}${n}]`; map.push({ token, value: m }); return token; }); });
             return { masked: out, map };
+        }
+        // 주소처럼 보이는 글: 자동으로 가리지 않고, 보내기 전에 찾아서 알려 줌
+        function addressLike(text) {
+            return [...new Set(String(text || '').match(/[가-힣]{1,6}(?:시|도|군|구)\s+[가-힣0-9]{1,8}(?:시|군|구|읍|면|동|로|길)(?:\s*[가-힣0-9]{1,8}(?:읍|면|동|리|로|길))?(?:\s*\d+(?:-\d+)?)?|[가-힣0-9]{2,10}(?:대로|로|길)\s?\d+(?:-\d+)?(?!\d|\s?(?:번(?!길)|회|개|명|일|분|시|점|등|차|학년|월|년|교시|장|권|쪽|가지|%|단계))|\d{1,4}동\s?\d{1,4}호/g) || [])].filter(a => !/으로\s?\d/.test(a)).slice(0, 5);
         }
         function aiUnmask(text, map) { let out = String(text || ''); map.forEach(m => { out = out.split(m.token).join(m.value); }); return out; }
         function openAiAssist(targetId, mode = 'record') {
@@ -1863,6 +1873,7 @@
                     <div>
                         <p class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">보낼 내용 (개인정보 가림 ${map.length}곳)</p>
                         <pre id="ai-masked" class="${field} whitespace-pre-wrap break-words max-h-40 overflow-y-auto font-sans">${escapeHTML(masked || '(글이 비어 있어요. 먼저 초안을 써 주세요.)')}</pre>
+                        ${addressLike(masked).length ? `<p class="field-error" role="alert">주소처럼 보이는 글이 있어요: ${addressLike(masked).map(escapeHTML).join(', ')}. 필요 없으면 지우고 다시 열어 주세요.</p>` : ''}
                         <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">학급 명단에 없는 이름·별명, 주소 등은 자동으로 가려지지 않아요. 보내기 전에 위 내용을 꼭 확인하세요.</p>
                     </div>
                     <div id="ai-result-box" class="hidden">

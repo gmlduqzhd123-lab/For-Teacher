@@ -25,11 +25,12 @@ export const fingerprint = text => crypto.createHash('sha256').update(text).dige
 const pad = (n, w) => String(n).padStart(w, '0');
 async function look([law, jo, ui]) {
   const url = jo ? `https://www.law.go.kr/LSW/lsLinkProc.do?lsNm=${encodeURIComponent(law)}&joNo=${pad(jo, 4)}${pad(ui, 2)}000&mode=11` : `https://www.law.go.kr/행정규칙/${encodeURIComponent(law.replace(/\s/g, ''))}`;
+  const spare = jo ? url : `https://www.law.go.kr/LSW/admRulLinkProc.do?admRulNm=${encodeURIComponent(law)}&mode=20`; // 행정규칙은 짧은 주소가 안 열릴 때가 있어 번갈아 시도
   let why = '';
   for (let n = 0; n < TRIES; n++) {
     if (n) await new Promise(done => setTimeout(done, 1500 * n));
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT), headers: { 'user-agent': 'Mozilla/5.0 (compatible; law-check)' } });
+      const res = await fetch(n % 2 ? spare : url, { signal: AbortSignal.timeout(TIMEOUT), headers: { 'user-agent': 'Mozilla/5.0 (compatible; law-check)' } });
       const html = await res.text();
       if (!jo) { const m = /\[시행 [^\]]+\]\s*\[[^\]]+\]/.exec(strip(html)); if (m) return { eff: /시행 ([^\]]+)/.exec(m[0])[1], hash: fingerprint(m[0].replace(/\s/g, '')), url }; why = '머리글을 찾지 못함'; continue; }
       const a = articleText(html); if (a) return { eff: a.eff, hash: fingerprint(a.text), url }; why = `조문을 찾지 못함(${res.status})`;

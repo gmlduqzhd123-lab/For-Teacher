@@ -362,7 +362,10 @@
         }
         // 이 노트는 기본 잠금 대상이 아니므로(넓게 잠그기를 켜야 잠김) 명단에 있는 학생 이름(3글자 이상)은 가려서 저장. 2글자 이름은 다른 낱말과 겹칠 수 있어 가리지 않음
         function maskStudentNames(text) {
-            return [...new Set(getClassNames().map(bareName))].filter(n => n.length >= 3).sort((a, b) => b.length - a.length).reduce((t, n) => t.split(n).join('○○'), text);
+            const names = [...new Set(getClassNames().map(bareName))].filter(n => n.length >= 3).sort((a, b) => b.length - a.length);
+            // 성을 뺀 이름은 되돌릴 수 없는 글이라, 뒤에 조사나 끝이 올 때만 가림 ('지우개'의 '지우'는 그대로)
+            const end = '(?=(?:이?(?:가|는|를|랑|와|도|의|에게|한테)|은|을|과|야|아|군|양)?(?:[^가-힣]|$))';
+            return [0, 1, 2].reduce((t, step) => names.reduce((x, n) => { const re = namePatterns(n)[step]; return re ? x.replace(step === 2 ? new RegExp(re.source + end, 'g') : re, '$1○○') : x; }, t), text);
         }
         function addAskNote(text, who = '') {
             text = String(text || '').trim().slice(0, 200); who = String(who || '').trim().slice(0, 40);
